@@ -2,6 +2,17 @@
 
 *Drafted 2026-11-11 (from the read-only project audit, `docs/audits/2026-11-11-project-audit.md`; the list of items was set by the owner at the audit triage). A plan, not a decision: nothing here has been done.*
 
+*2026-11-30 (the final pass, trimmed; owner-decided 2026-11-30; assistant-drafted).* **The pass ran as a docs-only change** (branch `docs/final-pass-2026-12-01`), plus one `.gitattributes` line.
+- **Done:**
+  - The full traceability re-read ("Also check", 2026-11-23): NFR-5 is now met; met 15, partly met 8, not yet built 0, open 1, optional 3.
+  - Item 1: the report's body brought up to the current build (§1, §4, §4.6, §8 and §10), and the 16 body-section status lines marked final.
+  - From item 3: a fresh GCP total in the report body (§4.7, from the owner's 2026-11-23 reading in the sprint log), and the `.gitattributes` line `web/data/results.json text eol=lf`.
+  - §7 of the report: ADR-125.
+  - Limitations L-111 and L-112 appended.
+- **Deferred to after 12-05, owner-decided, not done:** item 2 (the CI counts in three documents), item 4 (the Sprint 6.5 summary row) and item 5 (link or copy the audit tables). Reason: repository housekeeping that no grader-facing document or slide depends on, with four evenings before the final.
+- **Decided, no change:** the results page keeps its fixed strings ("Current build, 2026-10-28", "Whole project, 2026-10-01 to 10-28") and its pinned GCP quote. It describes what was measured on that build (report §10). Changing them is a spec change and a redeploy, which the code freeze rules out. The fresh total is in the report body only, so `scripts/build_results_data.py`, `web/data/results.json` and `tests/unit/test_results_data.py` are unchanged.
+- **Not changed:** `deploy/RUNBOOK_DEMO.md:481` is left for the runbook rewrite after the deck (owner-decided 2026-11-30).
+
 **The pass is one planned pull request,** because the report, the results page's data and a test that pins it must change together (item 3 below); done piecemeal, CI fails between the pieces. The final submission with the documentation packet is 2026-12-05 (ADR-117). Window B, the grading window, is 2026-12-01 to 12-12 (ADR-107, ADR-118).
 
 **Rules that apply while doing it.** Dated entries in the risk register, sprint log and decisions log are append-only (`CLAUDE.md`), so items that touch them are new dated notes, not edits. The evaluation report's body sections are a draft until this pass and may be edited; its Limitations log entries are append-only. `docs/academic/` is the owner's and is not touched.
