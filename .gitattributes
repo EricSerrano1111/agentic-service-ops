@@ -34,3 +34,7 @@ models/forecast/volume_v2/*.json -text
 
 # Prompt files are hashed by the evaluation-freeze test (ADR-103): LF in every checkout.
 services/*/prompts/*.md text eol=lf
+
+# The results page's data is generated from the report's sources and compared byte for byte:
+# LF in every checkout (docs/final-pass-checklist.md, item 3; audit F-11).
+web/data/results.json text eol=lf
