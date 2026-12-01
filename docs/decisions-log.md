@@ -128,14 +128,15 @@
 | 114 | FR-03's third and final attempt: `route_v6` unchanged, with a higher thinking level for routing (pre-registered) | Accepted — superseded in part by ADR-115; result 2026-10-22: no-go, FR-03 unmet; superseded in part by ADR-116 |
 | 115 | FR-03 attempt: the zero-thinking stop drops a level, and stops the session only when every level above `minimal` shows zero thinking (supersedes ADR-114 in part) | Accepted |
 | 116 | `route_v6` becomes the default router on held-out evidence (post hoc; not an FR-03 attempt; FR-03 stays not met) | Accepted |
-| 117 | The final package is code, a documentation packet and a live demonstration; the 6.5 presentation scope widens to six items, including the answer journey; calendar to 12-05 (supersedes ADR-113 and ADR-044 in part) | Accepted — superseded in part by ADR-118 and ADR-119 |
+| 117 | The final package is code, a documentation packet and a live demonstration; the 6.5 presentation scope widens to six items, including the answer journey; calendar to 12-05 (supersedes ADR-113 and ADR-044 in part) | Accepted — superseded in part by ADR-118, ADR-119 and ADR-125 |
 | 118 | Window A is not opened: graders review `05` and `06` without the live system; the 6.5 deploy waits only for `06`'s submission (supersedes ADR-107 and ADR-117 in part) | Accepted |
 | 119 | The demonstration runs live only; no backup recording (supersedes ADR-117 in part) | Accepted — superseded in part by ADR-123 |
 | 120 | Cold-start hardening for the deployed services: startup CPU boost, a 120 s startup window, liveness without the database (supersedes ADR-081 and ADR-099 in part) | Accepted |
 | 121 | The deploy pipeline's step images are pinned by digest; the Cloud SDK steps pin `591.0.0-slim`, the last image with `python3` on its PATH | Accepted |
 | 122 | Warm instances for the demonstration: minimum instances of 1 on all six services around the live run and the day-before rehearsal, set at the service level (supersedes ADR-107 in part) | Accepted — superseded in part by ADR-123 |
-| 123 | The demonstration slot (12-05, 14:00 Central) and a full rehearsal on 2026-11-23 (supersedes ADR-119 and ADR-122 in part) | Accepted |
+| 123 | The demonstration slot (12-05, 14:00 Central) and a full rehearsal on 2026-11-23 (supersedes ADR-119 and ADR-122 in part) | Accepted — superseded in part by ADR-125 |
 | 124 | No grader invite for Window B, and `ops-db` stopped except for two sittings (supersedes ADR-107 in part) | Accepted |
+| 125 | A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part) | Accepted |
 
 ---
 
@@ -4375,3 +4376,39 @@ After a start, one question through the gateway confirms the data path before th
   - If the grader asks to use the system after the presentation, there is no invite and `ops-db` is stopped. Opening one is a decision for the owner then.
 - **The daily cap on 12-05 has no grader draw.** The runbook's A5 line "ask the grader whether they plan to use the system that day" no longer applies.
 - **Records:** `deploy/RUNBOOK_GRADING.md` (note of 2026-11-23); `deploy/RUNBOOK_DEMO.md` (the slot note); `docs/sprint-log.md`.
+
+### ADR-125 — A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part)
+*Date: 2026-11-30. Owner-decided 2026-11-30; assistant-drafted. Supersedes ADR-117 in part: only its line "**No slide file is required** (owner, from the course requirements). The deployed UI carries the demonstration's visuals." as it bears on the presentation's medium, and its rejected alternative "*A separate slide deck* (rejected): not required, and it duplicates what the UI can show live." The course fact that no slide file is required is unchanged. Everything else in ADR-117 stands. Supersedes ADR-123 in part: only the third bullet of its Decision 3, the click-through of the tabs of "What's behind the agents" on 2026-12-04. ADR-119 is unchanged: the demonstration runs live, with no recording.*
+
+**Context:**
+- ADR-117 (2026-10-22) predates the course agenda and criteria the owner gave on 2026-11-23 (R-09, update of 2026-11-23; `deploy/RUNBOOK_DEMO.md`, the slot note). Part 1 must cover an overview of the project and its objectives, key design decisions, the success criteria, a walk-through of the application covering all features promised at the start of the term, and key metrics that prove the success criteria were met. "Quality of the presentation per the rubric" is graded.
+- The owner presents as a guest on a Zoom call the instructor hosts (owner, 2026-11-23).
+- At the 2026-11-23 rehearsal the owner found navigating the GitHub tabs frustrating (`evals/results/rehearsal/2026-11-23/summary.md`, section 11).
+- P-E (the script-run rule, which includes the limit of 30:00 for Part 1) was not scored (the same summary, section 3). A deck gives fixed segments to time against.
+
+**Decision:**
+1. **Part 1 uses a PowerPoint deck (`.pptx`), built by the owner, for the framing parts:** the overview and objectives, success criteria, architecture, design decisions, data and security, models, metrics against the success criteria, the requirements scorecard and limitations.
+2. **The walk-through of the system stays live in the browser** (ADR-119), in one block.
+3. **No repository tabs in the presentation.** The tab plan of segment 6a is replaced.
+4. **No internal IDs on any slide** (the same rule as the spoken lines). Every figure on a slide comes from `docs/evaluation-report.md` or the results page, with its source in the speaker notes, except the requirements-scorecard counts, which come from `docs/requirements-traceability.md` after the full re-read.
+5. **The owner sets the deck's slide order and timings as the deck is built.** They are recorded in the runbook when final, in a later note. The tentative flow is in the sprint-log note of 2026-11-30 and is **not decided here**.
+6. **Screen sharing: share one whole monitor, not one window,** so that switching between the deck and the browser needs no new share. Do Not Disturb is on and no terminal is on that monitor. Any second window (for example the re-warm window) stays on a monitor that is not shared. This replaces the runbook's "browser window only" sharing text (`deploy/RUNBOOK_DEMO.md`, the 2026-11-23 note on the screen-share test, line 166, and step A4, line 169; line numbers at `7ced065`).
+7. **The 2026-12-04 check tests sharing a whole monitor and skips the tab click-through.**
+
+**Not decided here (open; the owner decides):**
+- **An appendix slide with the dated results of the 2026-11-23 rehearsal,** for use only if the live system fails. ADR-119 rejected a recorded backup because it does not meet the live-demonstration requirement. A slide would not meet it either; it would only be an aid while recovering.
+
+**Alternatives considered:**
+- *Repository tabs, as the runbook had them.* Rejected on the evidence of 2026-11-23.
+- *A single markdown summary page in the repository.* Not chosen: it is still a repository tab, and it gives no pacing structure.
+- *A page in the deployed UI.* Not now: `web/` is frozen until after the demonstration. A "Data and models" page stays an option after 2026-12-12.
+- *The Claude Slides artifact type.* Not chosen: the owner asked for PowerPoint.
+
+**Required versus portfolio value.** **Neither, strictly.** The course requires no slide file (ADR-117). The deck serves the graded presentation quality and the 30-minute cap.
+
+**Consequences:**
+- **The runbook changes once the deck is final,** in a later note that is not part of this change: its "No slides" statement, its tab list, segment 6a and Q&A's "open the matching tab" guidance. Decisions 6 and 7 apply from now.
+- **The scorecard counts on the deck are valid only after the full re-read of `docs/requirements-traceability.md`** (`docs/final-pass-checklist.md`, "Also check at the pass"). It had not been done on 2026-11-30; it is scheduled for 2026-12-01.
+- **The deck must be ready by the evening of 2026-12-03,** because the timed run-through of 2026-12-04 has to use the real Part 1.
+- **The code freeze holds.** The deck changes no service, and nothing deploys.
+- **Records:** `docs/sprint-log.md` (note of 2026-11-30); `deploy/RUNBOOK_DEMO.md` (one note at the top).
