@@ -564,6 +564,14 @@ tested live (§8). No screenshot was taken of that live test.
 
 There is no recording and no fallback video (owner, 2026-10-29; ADR-119): the demonstration runs live.
 
+*2026-12-01 (local test session; owner-decided 2026-12-01; assistant-drafted.)* **Wordings for typed questions, from the local test session (L-113).** The counts are of questions asked on 2026-12-01 on the local stack, which runs the same service code as the deployed build; not tested deployed.
+- **Avoid, failed:** a range ending in August 2026 ("from September 2023 through August 2026": refused, 9 of 9); "full history" (answered for July 2026 only, marked verified, 7 of 12); "the past six months" for sentiment (starts 2026-03-02 instead of 03-01, 4 of 6).
+- **Avoid, the same rule applies, not tested:** "in August 2026", "Q3 2026", "in 2026", "since September 2023", "in 2023"; "all time", "ever", "overall", "so far"; "past three months", "last 12 months".
+- **Safe, answered correctly:** "last month", "last quarter", "in July 2026", "in June 2026", "next 8 weeks", "in December", and no period at all (July 2026 is assumed, and the answer says so). The sentiment question typed in the 2026-11-23 note above ("...lately?") used 2026-03-01 to 2026-08-30 on 2026-11-23.
+- The scripted questions in this runbook use none of the avoid wordings; the risk is a question typed from the audience.
+- If a typed question gets a wrong period or a refusal, read the 'Interpreted as' line aloud: it shows the dates used; this is a recorded limitation (L-113).
+- The requirements scorecard (segment 9) is now **13 met, 10 partly met, 1 open, 3 optional**, of 27 (13 / 10 / 1 / 3); FR-06 and FR-07 moved from met to partly met (`docs/requirements-traceability.md`). This supersedes the counts in that segment's bullet.
+
 | Problem | What to do |
 |---|---|
 | An answer takes over 30 s | Say it's a cold start (R-05), and narrate the journey while waiting. Measured: 26 to 61 s on 2026-10-28, inside the 120 s ceiling. |
