@@ -3,6 +3,8 @@
 Written 2026-10-29 (ADR-117 item 6; owner inputs 2026-10-29; assistant-drafted). Not yet run. Windows
 PowerShell 5.1, from the repo root, with `.venv` built. Every `gcloud` command carries `--project`.
 
+*2026-11-30 (ADR-125; owner-decided 2026-11-30; assistant-drafted.)* **ADR-125 (2026-11-30): a PowerPoint deck replaces the repository tabs for the framing parts of Part 1; the walk-through stays live.** The tab list, segment 6a and the related Q&A guidance are superseded and will be rewritten when the deck is final. On 12-04, test sharing a whole monitor, and skip the tab click-through.
+
 **Owner inputs, 2026-10-29.**
 - **Format:** live over Zoom, the owner sharing the screen.
 - **Slot:** 60 minutes. Part 1 is a 30-minute overview. Part 2 is 10 to 20 minutes of instructor questions. The

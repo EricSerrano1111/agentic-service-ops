@@ -1314,6 +1314,31 @@ now written; they record the planning decisions above.*
   - **Not done:** segment splits and Part 1's total time; per-tab anchor checks (the owner found navigating the GitHub tabs frustrating); the Zoom check (the demonstration is on a Zoom call the instructor hosts, the owner joining as a guest; A4's `[TBD]` stays until the 12-04 check, which gains a screen-share test); Part 3's per-question browser times (the owner reported "within 3 s"). The 12-04 check gains a timed solo run-through of Part 1 (note under A3).
   - **Observations:** a crawler-like page load during the idle wait (self-declared `meta-webindexer/1.1` user agent, unverified; no invite involved; no action); the segment 6 sentiment example split once in the G2 smoke check (a router outcome, `split_required`; it answered on the resend). The owner is considering a slide deck in place of the tab plan (ADR-117 lists a separate slide deck among its rejected alternatives; no decision, no ADR).
   - **Records:** `evals/results/rehearsal/2026-11-23/`; `docs/deploy-window-log.md`; the note under ADR-122 in `docs/decisions-log.md`; L-106; R-05; `deploy/RUNBOOK_DEMO.md` notes of 2026-11-23.
+- **A PowerPoint deck for the presentation (ADR-125), and the state check of 2026-11-30.**
+  *2026-11-30 (ADR-125; owner-decided 2026-11-30; assistant-drafted.)* **A PowerPoint deck carries the framing parts of Part 1; the walk-through of the system stays live** (ADR-125; supersedes ADR-117 and ADR-123 in part). From now, the 2026-12-04 check tests sharing a whole monitor and skips the tab click-through. A docs-only change; the code freeze holds.
+  - **Flow: tentative, owner-decided 2026-11-30; to be edited as the deck is built.** Two switches (deck, then live, then deck); 28:00 planned, 2:00 in hand.
+
+    | Part | Shown | Minutes |
+    |---|---|---|
+    | Title | deck | 0:15 |
+    | Problem and objectives | deck | 1:30 |
+    | The four success criteria | deck | 1:00 |
+    | Architecture and one question's journey | deck | 2:30 |
+    | Key design decisions | deck | 3:00 |
+    | Data and security | deck | 1:30 |
+    | **Live walk-through** | **browser** | **10:30** |
+    | The models behind the agents | deck | 2:00 |
+    | Each success criterion against its result | deck | 3:00 |
+    | Requirements scorecard | deck | 1:30 |
+    | Limitations and what I'd do differently | deck | 1:00 |
+    | Close | deck | 0:15 |
+    | **Total** | | **28:00** |
+
+  *2026-11-30 (state check, gate G0; read only; assistant-drafted.)* **Final pass not run as of 2026-11-30 (G0); traceability re-read scheduled 12-01** (the schedule is owner-decided 2026-11-30). The pass is due 2026-12-01.
+  - **Done:** the 2026-11-23 rehearsal records are on `main` (PR #107, with its correction `af08ee2`); the 2026-11-23 cost reading is in this log, marked not used; the repo copies of `05` and `06` are full documents (`d02147b`); nothing in the records shows they match what was submitted, and no note closing F-08 was found.
+  - **Not done, `docs/final-pass-checklist.md`:** item 1 (the report's body is not brought up to the current build); item 2 (the three documents still cite the CI counts at `fa2c7cd`); item 3 (the results page's GCP figure is unchanged, `.gitattributes` has no `eol=lf` line for `web/data/results.json`, no decision on the page's fixed strings was found, and the evaluation report has no newer GCP total); item 4 (no Sprint 6.5 row); item 5 (no decision found; §8 still holds the copied table).
+  - **Not done, traceability:** the last full re-read is that of 2026-10-18 and the file's last commit is 2026-10-22. The counts match its rows. The notes on FR-19, NFR-4 and NFR-5 still place fixes in a bundle that the evaluation report (§10) shows deployed on 2026-10-28, so the re-read may change a status.
+  - **Demonstration runbook:** no consolidated, current-state version was found on `main`; it is still the layered file last changed on 2026-11-23. Of seven items checked, five are in it. A note that instances take about 1.5 minutes to come up is not (the runbook says about 2 minutes, from the first call to the last probe), and tab 2 has no link. Neither is changed here.
 
 - **The L-78 Cloud SQL suites:** their fixtures need the superuser's credentials, which was refused (Z2a, step 7 note above); housekeeping.
 - **Renewing the `owner-laptop-2` invite about 10-30,** because a renewal tonight would expire before Window A (it expires about 10-27 and Window A opens 10-31, ADR-107).
