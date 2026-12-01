@@ -1346,6 +1346,14 @@ now written; they record the planning decisions above.*
   - **Evaluation report:** the body brought up to the current build (§1, §4, §4.6, §8, §10); a fresh GCP total in §4.7 ($19.70 since the project began, read 2026-11-23); ADR-125 in §7; L-111 and L-112 appended; the 16 body-section status lines marked final 2026-11-30.
   - **Deferred to after 12-05, not done:** `docs/final-pass-checklist.md` items 2, 4 and 5 (reason recorded there).
   - **No change:** the results page's fixed strings and pinned GCP quote.
+- **Local test session for `05`'s unrun cases, 2026-12-01.**
+  *2026-12-01 (local test session; owner present; assistant-drafted).* `05`'s local cases run on the local stack at `d4706d5`. No GCP command; the code freeze held. 108 questions of an owner-set cap of 110, three runs for each model-dependent case. Records: `evals/results/local-tests/2026-12-01/` (`summary.md`, `plan.md`, `ledger.jsonl`).
+  - **Results:** 21 pass, 7 fail, 3 partial, 8 not run; TS-09-A could not run and keeps its earlier partial.
+  - **The fails are all date handling:** TS-05-A, 05-C, 05-D, 06-A and 06-B (a range ending "August 2026" is refused; "full history" is often answered for July 2026 only and marked verified), and TS-01-B and 07-B ("past six months" starting 2026-03-02).
+  - **TS-17-B passed** with each of the three specialists stopped in turn.
+  - **One database change** (owner-decided): the owner ran the sentiment backfill, 7,105 rows into the local derived predictions table; its fingerprint matches the recorded deployed one.
+  - **Owner-decided:** the cap raised from 40 to 110 before the first question; rulings on seven readings made after the answers were seen (six after the first block, TS-15-B at the close); TS-17-B extended to stop reporting.
+  - **Owner-decided at the close:** L-113 (some date wording is refused or answered for a different period) and an update under L-112 added to `docs/evaluation-report.md`; TS-15-B ruled partial; FR-06 and FR-07 moved from met to partly met in `docs/requirements-traceability.md` (met 13, partly met 10, not yet built 0, open 1, optional 3); a dated note with demo-day wording added to `deploy/RUNBOOK_DEMO.md`.
 
 - **The L-78 Cloud SQL suites:** their fixtures need the superuser's credentials, which was refused (Z2a, step 7 note above); housekeeping.
 - **Renewing the `owner-laptop-2` invite about 10-30,** because a renewal tonight would expire before Window A (it expires about 10-27 and Window A opens 10-31, ADR-107).
