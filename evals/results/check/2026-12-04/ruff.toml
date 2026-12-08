@@ -1,0 +1,5 @@
+# ledger_q1_q2.py is a session record, committed as it was written: long lines are not fixed.
+extend = "../../../../pyproject.toml"
+
+[lint]
+extend-ignore = ["E501"]

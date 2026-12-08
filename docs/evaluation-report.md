@@ -317,6 +317,7 @@ The built system differs from the submitted documents `02` (Detailed Requirement
 **`03`**
 - The calendar and the deploy window (2026-11-02 to 11-04) were moved by ADR-078 and ADR-082 (2026-10-05, 10-08), ADR-093 (10-10), ADR-109 (10-15), ADR-113 (10-18) and ADR-117 (10-22). The final date, 12-05, is unchanged.
 - `03` plans a final presentation. The final package is code, a documentation packet and a live demonstration (ADR-117, which supersedes ADR-044 in part). The course requires no slide file; ADR-125 (2026-11-30, superseding ADR-117 in part) adds a PowerPoint deck for the presentation's framing parts, and the walk-through of the system stays live (ADR-119).
+  *2026-12-08 (ADR-126; assistant-drafted.)* "The course requires no slide file" is out of date: the PowerPoint deck became a required, submitted deliverable (ADR-126; the instructor's announcement of 2026-11-30, owner-reported).
 
 **`04`**
 - TA-16 quotes the stop date 2026-11-04. ADR-078 moves the deploy window to 2026-10-12 to 10-14 (sprint log, 2026-10-05, recorded twice).
@@ -356,6 +357,8 @@ The built system differs from the submitted documents `02` (Detailed Requirement
 | 11 | Cost guardrails and caps | Required | **Met, deployed** | Caps tested and read from the live services; the owner's console readings (2026-10-16) give budget alerts at $10, $50 and $80, a $7.85 prepaid balance and $3.15 GCP cost to date. The caps are per process, so the balance is the real ceiling. |
 | 12 | README, diagram, setup from clean | Required | **Not met** | Step 3 (`docker compose up -d postgres`) fails on a missing `GOOGLE_AI_API_KEY` the README never mentions at that step; the diagram is a placeholder. *2026-10-18 (S6-R1; owner-decided 2026-10-16; assistant-drafted.) Re-run: setup half **met, offline only** (every step before the key-and-weights step passes, and the README warns before it); the diagram is now Mermaid source in the README, not validated (no Node here) and not yet seen rendered. Verdict stays **Not met** until the owner confirms the render; see "Fresh-clone record, re-run 2026-10-18".* *2026-10-18 (S6-R1 follow-up; owner-decided 2026-10-18; assistant-drafted.) The owner saw the diagram render on GitHub, and it validated with mermaid-cli 11.4.2 in headless Chromium with no errors (branch commit `8b55192`). Verdict now **Met, offline only**; ticked in `architecture.md` §7.* |
 
+*2026-12-08 (assistant-drafted; from the CI job logs).* Row 7's counts are those of an earlier commit. CI on `main` at `e038d8a` (run 46725463599, success) ran unit 3068 passed and 3 skipped, and integration 1096 passed and 31 skipped.
+
 Re-verdicts after the 2026-10-28 deploy window; the table above is kept as the 2026-10-16 audit.
 
 | # | Item | Old verdict | New verdict | Basis |
@@ -371,6 +374,8 @@ Re-verdicts after the 2026-10-28 deploy window; the table above is kept as the 2
 *Sources:* `docs/production-grade-audit.md` (summary table; "Re-verdicts after the 6.5 deploy window (2026-10-28)"; "Notes after the 2026-10-30 deploy session"), `docs/architecture.md` §7, `docs/deploy-window-log.md` (2026-10-28, 2026-10-30), L-89, L-105 and L-106 below.
 
 **Status:** draft 2026-10-28. **Status:** final 2026-11-30.
+
+*2026-12-08 (owner-decided 2026-12-06; assistant-drafted.)* The authoritative item tables are in `docs/production-grade-audit.md` and `docs/audits/2026-11-11-project-audit.md`; the copy in this section is kept as submitted. The report was submitted on 2026-12-05, and from here its body is a record: changes are dated notes, not edits.
 
 ## 9. Threats to validity
 
@@ -1567,6 +1572,8 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 
 - *2026-11-11 (deprecations check; owner-read 2026-11-11; assistant-drafted.)* The deprecations page has moved: `https://ai.google.dev/gemini-api/docs/deprecations` now answers `301` to `https://aistudio.google.com/docs/deprecations` (read-only `curl`, audit finding F-01). Read by the owner on 2026-11-11 at the new address: `gemini-3.5-flash-lite` shows no shutdown date and is listed as active. No shutdown date before 2026-12-12 (R-15). `temperature=0.0` is still sent. Standing. The demonstration runbook still fetches the old address (`deploy/RUNBOOK_DEMO.md:91-95`, F-01); that change goes to the next session, ADR-122.
 
+- *2026-12-08 (assistant-drafted; `evals/results/check/2026-12-04/summary.md`.)* Read on 2026-12-04 before the check: the deprecations page's row for `gemini-3.5-flash-lite` gave July 21, 2026 with no shutdown date announced (owner-confirmed).
+
 ### L-105 — The gateway sends no cache headers and builds redirects with the wrong scheme; a deploy does not reset a manual traffic pin (2026-10-28)
 - **What:** three defects found in the 6.5 deploy window, in the serving and deploy path. None changes an answer.
   - **No `Cache-Control` on the gateway's HTML, JS or CSS** (`ETag` and `Last-Modified` only). A browser may reuse a page it fetched earlier, so a returning viewer can see the pre-deploy UI until a hard reload. The owner's first view of the new build was the old UI (no notice, no examples, no other pages). The cause is inferred from the headers, not observed in the owner's browser.
@@ -1726,6 +1733,8 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **What this does not show.** It adds six more passing cold starts on the ADR-120 configuration. It does not show the failure cannot occur: 10-30 went from passing to failing within one session with nothing changed on our side.
 - **Still to come:** the short cold look on **2026-12-04** (one reporting question after the services have been idle for 20 minutes or more, with no warm instances; `deploy/RUNBOOK_DEMO.md`, the note under A3). The status line above stands until then.
 - **Recorded in:** `evals/results/rehearsal/2026-11-23/`; `docs/deploy-window-log.md`, 2026-11-23; R-05 (update 2026-11-23, the full rehearsal). Status: **open**.
+
+- *2026-12-08 (assistant-drafted; `evals/results/check/2026-12-04/summary.md`.)* **A cold reading on 2026-12-04, build `8ec22db`:** the first question took 51.3 s in the browser and was answered and verified. Behind a gateway already warm, the orchestrator, reporting and QA started in series (startup probes passed 8.2 s, 23.1 s and 14.6 s after their starts), and sentiment's first start later took 23.1 s. No probe failure was logged. One observation. The status line is not changed by this note.
 
 ### L-107 — The deploy pipeline's step image had no `python3`: the 2026-11-10 deploy failed at `deploy-qa` (2026-11-10)
 *2026-11-10 (L-106 verification session; owner present; assistant-drafted. No fix and no ADR.)* **Evidence only.**

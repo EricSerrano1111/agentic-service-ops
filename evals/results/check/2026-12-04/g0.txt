@@ -1,0 +1,99 @@
+﻿G0 read at 2026-12-04 20:28:14 local; UTC 2026-12-05T02:28:14Z
+=== ops-gateway
+ops-gateway-00005-m67	100	ops-gateway-00005-m67
+spec.traffic: {
+  "spec": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  }
+}
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-orchestrator
+ops-orchestrator-00012-t27	100	ops-orchestrator-00012-t27
+spec.traffic: {
+  "spec": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  }
+}
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-reporting
+ops-reporting-00010-xtq	100	ops-reporting-00010-xtq
+spec.traffic: {
+  "spec": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  }
+}
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-sentiment
+ops-sentiment-00006-8jp	100	ops-sentiment-00006-8jp
+spec.traffic: {
+  "spec": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  }
+}
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-forecast
+ops-forecast-00006-nsf	100	ops-forecast-00006-nsf
+spec.traffic: {
+  "spec": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  }
+}
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-qa
+ops-qa-00007-w9l	100	ops-qa-00007-w9l
+spec.traffic: {
+  "spec": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  }
+}
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== trigger deploy-reporting-slice disabled:
+True
+=== ops-db:
+STOPPED	NEVER
+=== invite (id column stripped): owner-laptop-6 active, expires 2026-12-08T05:54:24Z (2026-12-07 23:54 Central)
+=== deprecations row: gemini-3.5-flash-lite / July 21, 2026 / No shutdown date announced (pass)
+=== logging read, resource.type=cloud_run_revision, freshness 30m, at 02:31:58Z: no lines from any service (all six idle 30+ min, gateway included)
+=== repo: main, clean, HEAD e038d8a = origin/main

@@ -116,9 +116,9 @@
 | 102 | The Sprint 5 interpretation gate: `qa_interp_v3` failed (a) in run 1; the check stays advisory with `qa_interp_v2` | Accepted |
 | 103 | Evaluation freeze for Sprint 5: the system Prompt X measures | Accepted — superseded in part by ADR-104 |
 | 104 | Deployed model calls use the paid key for the evaluation and grading window | Accepted |
-| 105 | Grading availability: `ops-db` stopped by default, started for announced windows; the paid key stays on (builds on ADR-104 and ADR-083; supersedes nothing) | Accepted — superseded in part by ADR-110 |
+| 105 | Grading availability: `ops-db` stopped by default, started for announced windows; the paid key stays on (builds on ADR-104 and ADR-083; supersedes nothing) | Accepted — superseded in part by ADR-110 and ADR-127 |
 | 106 | Sprint 6.5 scope is decided at the Sprint 6 close (supersedes ADR-093 in part) | Accepted — superseded in part by ADR-109 and ADR-113 |
-| 107 | Grading windows and grader access (extends ADR-105; supersedes nothing that still holds) | Accepted — superseded in part by ADR-118, ADR-122 and ADR-124 |
+| 107 | Grading windows and grader access (extends ADR-105; supersedes nothing that still holds) | Accepted — superseded in part by ADR-118, ADR-122 and ADR-124 and ADR-127 |
 | 108 | Trace ID end to end, log redaction, retry error logging (extends ADR-088 and ADR-097; supersedes nothing) | Accepted |
 | 109 | Sprint 6 runs 2026-10-15 to 10-25; the buffer starts 10-26 (supersedes ADR-093's Sprint 6 dates and ADR-106 in part) | Accepted — superseded in part by ADR-113 |
 | 110 | Owner verification sessions outside grading windows (supersedes ADR-105 in part) | Accepted — superseded in part by ADR-111 |
@@ -128,15 +128,17 @@
 | 114 | FR-03's third and final attempt: `route_v6` unchanged, with a higher thinking level for routing (pre-registered) | Accepted — superseded in part by ADR-115; result 2026-10-22: no-go, FR-03 unmet; superseded in part by ADR-116 |
 | 115 | FR-03 attempt: the zero-thinking stop drops a level, and stops the session only when every level above `minimal` shows zero thinking (supersedes ADR-114 in part) | Accepted |
 | 116 | `route_v6` becomes the default router on held-out evidence (post hoc; not an FR-03 attempt; FR-03 stays not met) | Accepted |
-| 117 | The final package is code, a documentation packet and a live demonstration; the 6.5 presentation scope widens to six items, including the answer journey; calendar to 12-05 (supersedes ADR-113 and ADR-044 in part) | Accepted — superseded in part by ADR-118, ADR-119 and ADR-125 |
+| 117 | The final package is code, a documentation packet and a live demonstration; the 6.5 presentation scope widens to six items, including the answer journey; calendar to 12-05 (supersedes ADR-113 and ADR-044 in part) | Accepted — superseded in part by ADR-118, ADR-119 and ADR-125 and ADR-126 |
 | 118 | Window A is not opened: graders review `05` and `06` without the live system; the 6.5 deploy waits only for `06`'s submission (supersedes ADR-107 and ADR-117 in part) | Accepted |
 | 119 | The demonstration runs live only; no backup recording (supersedes ADR-117 in part) | Accepted — superseded in part by ADR-123 |
 | 120 | Cold-start hardening for the deployed services: startup CPU boost, a 120 s startup window, liveness without the database (supersedes ADR-081 and ADR-099 in part) | Accepted |
 | 121 | The deploy pipeline's step images are pinned by digest; the Cloud SDK steps pin `591.0.0-slim`, the last image with `python3` on its PATH | Accepted |
 | 122 | Warm instances for the demonstration: minimum instances of 1 on all six services around the live run and the day-before rehearsal, set at the service level (supersedes ADR-107 in part) | Accepted — superseded in part by ADR-123 |
 | 123 | The demonstration slot (12-05, 14:00 Central) and a full rehearsal on 2026-11-23 (supersedes ADR-119 and ADR-122 in part) | Accepted — superseded in part by ADR-125 |
-| 124 | No grader invite for Window B, and `ops-db` stopped except for two sittings (supersedes ADR-107 in part) | Accepted |
-| 125 | A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part) | Accepted |
+| 124 | No grader invite for Window B, and `ops-db` stopped except for two sittings (supersedes ADR-107 in part) | Accepted — superseded in part by ADR-127 |
+| 125 | A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part) | Accepted — superseded in part by ADR-126 |
+| 126 | The PowerPoint deck is a required, submitted deliverable (supersedes ADR-117 and ADR-125 in part) | Accepted |
+| 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
 
 ---
 
@@ -4412,3 +4414,68 @@ After a start, one question through the gateway confirms the data path before th
 - **The deck must be ready by the evening of 2026-12-03,** because the timed run-through of 2026-12-04 has to use the real Part 1.
 - **The code freeze holds.** The deck changes no service, and nothing deploys.
 - **Records:** `docs/sprint-log.md` (note of 2026-11-30); `deploy/RUNBOOK_DEMO.md` (one note at the top).
+
+### ADR-126 — The PowerPoint deck is a required, submitted deliverable (supersedes ADR-117 and ADR-125 in part)
+*Date: 2026-12-04 (drafted; recorded after the demonstration). Owner-reported (the instructor's announcement of 2026-11-30); assistant-drafted 2026-12-04 at the owner's request; the owner confirms it at the post-demonstration PR. Supersedes ADR-117 in part: only its line "**No slide file is required** (owner, from the course requirements)" and its Context bullet "The course's final requirements are code, a documentation packet (with optional revisions of earlier documents) and a live demonstration, not a slide file", as statements of the course's requirements. Supersedes ADR-125 in part: only its "**Required versus portfolio value.** **Neither, strictly.** The course requires no slide file (ADR-117)…" and its sentence "The course fact that no slide file is required is unchanged." Everything else in ADR-117 and ADR-125 stands, including ADR-125's decisions 1 to 7 (the deck's role, the live walk-through, no repository tabs, no internal IDs on any slide, whole-monitor sharing). ADR-119 is unchanged: the demonstration runs live, with no recording.*
+
+**Context:**
+- **Owner-reported:** on 2026-11-30 the instructor announced that a PowerPoint is mandatory and is submitted with the final documentation.
+- ADR-125, dated the same day, still recorded the course fact as "no slide file is required" and classed the deck as neither required nor portfolio value. That classification rested on ADR-117's statement of the course requirements (2026-10-22), which the announcement replaces.
+- The deck already exists as the framing part of Part 1 (ADR-125, decision 1). This entry changes its status, not its content or its role in the presentation.
+
+**Decision:**
+1. **The PowerPoint deck (`.pptx`) is a required deliverable.** It is submitted with the final documentation, as part of the final package due 2026-12-05 at 23:59 Central (ADR-117, the slot note of 2026-11-23 in `deploy/RUNBOOK_DEMO.md`).
+2. **The demonstration stays live** (ADR-119; ADR-125, decision 2). The deck does not replace the live walk-through, and no recording is added.
+
+**Not decided here (open; the owner decides):**
+- `[OWNER]` Whether the submitted file is the deck exactly as presented, and whether ADR-125's slide rules (no internal IDs; every figure traceable, with its source in the speaker notes; decision 4) are restated as rules for the submitted document. They already apply to the deck as shown.
+
+**Alternatives considered:**
+- *Keep ADR-125's classification and treat the announcement as advisory.* Rejected: the owner reports it as mandatory, and a missing required file would fail a graded deliverable.
+- *Edit ADR-117 and ADR-125 in place.* Not allowed: past entries are append-only (`CLAUDE.md`, "Keeping docs in sync with the code").
+
+**Required versus portfolio value.** **Required** (course requirement, owner-reported 2026-11-30).
+
+**Consequences:**
+- **The final package is code, a documentation packet with the PowerPoint deck, and a live demonstration.** Statements that the course requires no slide file are now out of date. They are dated text and are not edited; each document that states the requirement gets a dated note or, for `01` and `02`, a synced line with a revision-history row:
+  - `deploy/RUNBOOK_DEMO.md:17` ("No slides (ADR-117)"), already flagged for rewrite by ADR-125;
+  - `docs/architecture.md:390` and `:408` (§10, "with no slide file");
+  - `docs/evaluation-report.md:319` ("The course requires no slide file");
+  - `docs/risk-register.md` and `docs/sprint-log.md`, if a line there states the requirement (both matched "slide file" on 2026-12-04, at `e038d8a`; to be read before any note is added).
+- **`docs/academic/03` to `06`** are the owner's: they are not edited here. Any of them that lists the final package's parts will need to name the deck. `00-Weekly-Status-Reports.md` is not touched.
+- **The deck is submitted in the form the course asks for.** The file name, format and where it is submitted are `[OWNER]` facts and are not recorded here.
+- **No service changes and nothing deploys.** The code freeze holds.
+- **Records:** `docs/sprint-log.md` (a note for the current sprint); `deploy/RUNBOOK_DEMO.md` (one dated note at the top).
+
+### ADR-127 — The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part)
+*Date: 2026-12-06 (decided); written 2026-12-08. Owner-decided 2026-12-06; assistant-drafted. Supersedes in part: ADR-105 ("started for announced windows"), ADR-107 (Window B, 2026-12-01 to 12-12, and the grading-window procedure as a requirement) and ADR-124 (decision 2, `ops-db` limited to two sittings in Window B). Everything else in them stands.*
+
+**Context:**
+- The live demonstration ran on 2026-12-05, 14:00 Central (ADR-123). Every course deliverable is submitted and the owner's graduation requirements are complete (owner-reported 2026-12-06). The instructor grades the system as it was delivered.
+- The submitted code zip was built from `e038d8a` (owner-reported). The deployed build is `8ec22db` (build `8b6493d8-5004-4e9a-9627-4e68a9dab296`). No service code differs between them: `git diff --stat 8ec22db e038d8a -- services packages web ml models data deploy ":(exclude,glob)deploy/**/*.md"` prints nothing (run 2026-12-08). Runbook markdown under `deploy/` did change (`RUNBOOK_DEMO.md`, `RUNBOOK_GRADING.md`, `RUNBOOK_V.md`).
+- The code freeze (owner rule, `docs/sprint-log.md`, 2026-11-11, clarified 2026-11-12) existed so that `main` matched the deployed commit through the demonstration.
+- Window B (ADR-107) nominally runs to 2026-12-12, and ADR-124 limits `ops-db` to two sittings in it; both sittings were held (2026-12-04 and 2026-12-05; `evals/results/check/2026-12-04/`, `evals/results/demo/2026-12-05/`).
+- On 2026-12-04 the `ops-db` stop did not land at first. The first try, Git Bash syntax typed in PowerShell, failed with no change. A second try registered no operation, probably because of an unanswered Y/n prompt (not confirmed). The read-backs showed the instance still running, and the stop landed when it was run with `--quiet` (`evals/results/check/2026-12-04/`).
+
+**Decision:**
+1. **The code freeze is lifted from 2026-12-06.** Merges and deploys do not wait for grading.
+2. **The submitted state is tagged `submission-2026-12-05` at `e038d8a`.** The tag marks what was submitted. It is not the deployed build; the deployed build stays `8ec22db` until the next deploy.
+3. **Grading windows end.** Window B and ADR-124's two-sitting limit no longer apply, and `deploy/RUNBOOK_DEMO.md` is historical.
+4. **What stays:**
+   - `ops-db` is stopped by default (ADR-105). Every live session is an ADR-110 owner session: the paid balance read in the console first ($5 or more), `ops-db` started and stopped in one sitting, and an entry in `docs/deploy-window-log.md`.
+   - No minimum instances unless a session needs them; when raised, they are lowered and read back before `ops-db` stops (ADR-122's order).
+   - The build trigger `deploy-reporting-slice` stays disabled except during a session's own build (ADR-083, ADR-105).
+   - **State-changing GCP commands are run by the owner at `!` (Git Bash) in Claude Code, with the literal project id `a2a-agentic-service-ops-gcp`, no shell variables, and `--quiet` on Cloud SQL patches.** Each command must finish printing, and a read-back confirms it, never the CLI's return code (the 2026-12-04 lesson above).
+   - Pass/fail rules, caps and stop rules are written before any run that can change an answer.
+
+**Alternatives considered:**
+- *Keep the freeze until Window B ends (2026-12-12).* Rejected: the grader grades the delivered system, and the tag preserves the submitted state exactly.
+- *Retire the hosting now.* Not decided here: it follows the recorded walkthrough, as its own decision.
+
+**Required versus portfolio value.** Neither: it is process. It makes the submitted state checkable (the tag) and keeps the cost rules once the course's reasons for them are gone.
+
+**Consequences:**
+- Answer-changing fixes (the date defect, L-113, first) are stated against the evaluated system (ADR-103) and against the submitted state (the tag).
+- The owner invite `owner-laptop-6` expired on 2026-12-07. A later live session needs a new owner invite, created in the owner's own terminal, never at `!`.
+- The service fixes listed in `docs/final-pass-checklist.md`, "After the demonstration (code)", are no longer blocked by the freeze. None is scheduled by this entry.
+- **Records:** `docs/sprint-log.md` (course close-out, 2026-12-06); `docs/risk-register.md` (R-09, R-10, R-21 closed); `deploy/RUNBOOK_DEMO.md` and `deploy/RUNBOOK_GRADING.md` (notes written 2026-12-08).

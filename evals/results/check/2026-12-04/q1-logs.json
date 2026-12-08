@@ -1,0 +1,2672 @@
+[
+ {
+  "httpRequest": {
+   "latency": "5.158143049s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "1082",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/",
+   "responseSize": "7894",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b21000efdf01c70696d",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:57.988411906Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "30c1afc9e356c27d",
+  "timestamp": "2026-12-05T02:46:52.494139Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/55e544dc9b6eed5af445b11716b4890a",
+  "traceSampled": true
+ },
+ {
+  "insertId": "6b137b1c000833ff8a00dffa",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4",
+   "scaling_reason": "AUTOSCALING"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:46:52.546623346Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.",
+  "timestamp": "2026-12-05T02:46:52.537599Z"
+ },
+ {
+  "insertId": "6b137b2000081ec74485c0d7",
+  "jsonPayload": {
+   "color_message": "Started server process [\u001b[36m%d\u001b[0m]",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Started server process [1]",
+   "service": "gateway",
+   "trace_id": null,
+   "ts": "2026-12-05T02:46:56.532+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:56.538414147Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:56.532167Z"
+ },
+ {
+  "insertId": "6b137b2000081f575a0fc836",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Waiting for application startup.",
+   "service": "gateway",
+   "trace_id": null,
+   "ts": "2026-12-05T02:46:56.533+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:56.872687052Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:56.532311Z"
+ },
+ {
+  "insertId": "6b137b2000082135248c70ed",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Application startup complete.",
+   "service": "gateway",
+   "trace_id": null,
+   "ts": "2026-12-05T02:46:56.533+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:56.872687052Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:56.532789Z"
+ },
+ {
+  "insertId": "6b137b20000825fadeca6539",
+  "jsonPayload": {
+   "color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)",
+   "service": "gateway",
+   "trace_id": null,
+   "ts": "2026-12-05T02:46:56.535+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:56.872687052Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:56.534010Z"
+ },
+ {
+  "insertId": "6b137b21000e664b939f49e1",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:46:58.200120513Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "STARTUP HTTP probe succeeded after 2 attempts for container \"gateway\" on port 8080 path \"/healthz\".",
+  "timestamp": "2026-12-05T02:46:57.943691Z"
+ },
+ {
+  "insertId": "6b137b21000e702c963e0587",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:46:58.200120513Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "LIVENESS HTTP probe succeeded for container \"gateway\" on port 8080 path \"/healthz\". Only the first successful liveness probe per revision is logged.",
+  "timestamp": "2026-12-05T02:46:57.946220Z"
+ },
+ {
+  "insertId": "6b137b21000edaac38299228",
+  "jsonPayload": {
+   "duration_ms": 26.5,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "9ccd8d38a5fb4e32b3b51478442354a6",
+   "ts": "2026-12-05T02:46:57.974+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:57.973484Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.013020530s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "942",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/3gmvq45e8k5s9.css",
+   "responseSize": "12559",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b220001679207887d42",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "ece5c954bcf74993",
+  "timestamp": "2026-12-05T02:46:58.076470Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/6ae6b63073b52ee2fd172056d8705759"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.013916153s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "911",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/12jg43355bbw3.js",
+   "responseSize": "33059",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b2200016aaa5e7128d9",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "7b33a3154a99d156",
+  "timestamp": "2026-12-05T02:46:58.076892Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/235ced656bb3fff6fd172056d8705796"
+ },
+ {
+  "insertId": "6b137b2200016b60448ce268",
+  "jsonPayload": {
+   "duration_ms": 11.5,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/3gmvq45e8k5s9.css",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "91ad39e34cea4893b8c7fcc80e0eb4f0",
+   "ts": "2026-12-05T02:46:58.093+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.093024Z"
+ },
+ {
+  "insertId": "6b137b2200016eeafef78c43",
+  "jsonPayload": {
+   "duration_ms": 12.7,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/12jg43355bbw3.js",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "04dbad50d79046359ce03020190d1d27",
+   "ts": "2026-12-05T02:46:58.094+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.093930Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.023342421s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "911",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/1ai8gtzvn4_07.js",
+   "responseSize": "171708",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b220001f5e3c278d13a",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "a4889eb7b2453529",
+  "timestamp": "2026-12-05T02:46:58.102033Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/2b952708b3247fcbfd172056d8705aaf"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.031115897s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "922",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+   "responseSize": "10986",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b220002393d5cba8cb8",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "b6e75c00e18c18f3",
+  "timestamp": "2026-12-05T02:46:58.112164Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/672e3984c9903ffffd172056d8705ba3"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.025290786s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "911",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/2rop_-u_jj3rs.js",
+   "responseSize": "17892",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b22000222c46884e275",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "03cbde5875e2c307",
+  "timestamp": "2026-12-05T02:46:58.112424Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/fce91984e22cb6bafd172056d8705c1d"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.024709649s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "911",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/01s_f_3qlcqtb.js",
+   "responseSize": "230777",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b22000238e7a98c57b4",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "b879cfe6c7b9b538",
+  "timestamp": "2026-12-05T02:46:58.112515Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/fee48fa443911b66fd172056d8705b66"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.031256907s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "912",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/_next/static/chunks/2c709oe7-qe__.js",
+   "responseSize": "16016",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b220002395648ac4c32",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.323571055Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "0be821f8a7209fd2",
+  "timestamp": "2026-12-05T02:46:58.112519Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/4496e4f5831280d9fd172056d8705be0"
+ },
+ {
+  "insertId": "6b137b220002118c23476df4",
+  "jsonPayload": {
+   "duration_ms": 18.2,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/2rop_-u_jj3rs.js",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "684c178d932a4feb85d5becc00cc1d09",
+   "ts": "2026-12-05T02:46:58.136+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.135564Z"
+ },
+ {
+  "insertId": "6b137b22000225b5ad7cdc5b",
+  "jsonPayload": {
+   "duration_ms": 33.3,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/1ai8gtzvn4_07.js",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "e1ccba0f856c4253baf2979ea0e8fba4",
+   "ts": "2026-12-05T02:46:58.140+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.140725Z"
+ },
+ {
+  "insertId": "6b137b2200023423b0430ce0",
+  "jsonPayload": {
+   "duration_ms": 19.8,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/01s_f_3qlcqtb.js",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "e7e789ad154c4e68b13a19974d94630f",
+   "ts": "2026-12-05T02:46:58.145+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.144419Z"
+ },
+ {
+  "insertId": "6b137b2200023f431f83f830",
+  "jsonPayload": {
+   "duration_ms": 29.6,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "4acf71384ee6458199938a47555134d7",
+   "ts": "2026-12-05T02:46:58.148+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.147267Z"
+ },
+ {
+  "insertId": "6b137b22000240556a1edea2",
+  "jsonPayload": {
+   "duration_ms": 30,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/_next/static/chunks/2c709oe7-qe__.js",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "b886ded881b24221be8475cd00385082",
+   "ts": "2026-12-05T02:46:58.148+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.204379253Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.147541Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.011946178s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "722",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/favicon.ico",
+   "responseSize": "8281",
+   "serverIp": "34.143.72.2",
+   "status": 404,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b220005378bf04d15c4",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:58.655411163Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "WARNING",
+  "spanId": "97f77c98b0257464",
+  "timestamp": "2026-12-05T02:46:58.327727Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/f9519ba719fbdabfa3fe8eaf379c8a20"
+ },
+ {
+  "insertId": "6b137b220005382d80d1c1a1",
+  "jsonPayload": {
+   "duration_ms": 10.5,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/favicon.ico",
+   "service": "gateway",
+   "status": 404,
+   "trace_id": "b8071b8da0c24991b020ae05c4c78989",
+   "ts": "2026-12-05T02:46:58.342+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:58.535902008Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:58.342061Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "1.457126499s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "POST",
+   "requestSize": "820",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/auth/exchange",
+   "responseSize": "677",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b23000c7c4e66b31934",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:59.987034774Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "ab4eb7946bc6b8b4",
+  "timestamp": "2026-12-05T02:46:58.358781Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/4c793077fe2fbb1ca3fe8eaf379c88e8"
+ },
+ {
+  "httpRequest": {
+   "latency": "1.409577523s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "723",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/favicon.ico",
+   "responseSize": "8281",
+   "serverIp": "34.143.72.2",
+   "status": 404,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b23000c8a2955ba1b92",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:59.987034774Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "WARNING",
+  "spanId": "e9b72dd93398c2d4",
+  "timestamp": "2026-12-05T02:46:58.407422Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/2760c0dcc3a21edea3fe8eaf379c858e"
+ },
+ {
+  "insertId": "6b137b23000c757c61c33e08",
+  "jsonPayload": {
+   "invite_label": "owner-laptop-6",
+   "level": "INFO",
+   "logger": "gateway",
+   "msg": "exchange ok",
+   "service": "gateway",
+   "trace_id": "fa037b2cd3e8445a83c040f82c536c4a",
+   "ts": "2026-12-05T02:46:59.817+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:59.870828762Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:59.816508Z"
+ },
+ {
+  "insertId": "6b137b23000c8034fff07cd6",
+  "jsonPayload": {
+   "duration_ms": 1457.5,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/auth/exchange",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "fa037b2cd3e8445a83c040f82c536c4a",
+   "ts": "2026-12-05T02:46:59.820+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:59.870828762Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:59.819252Z"
+ },
+ {
+  "insertId": "6b137b23000c8d4ddf8c41fb",
+  "jsonPayload": {
+   "duration_ms": 3.9,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/favicon.ico",
+   "service": "gateway",
+   "status": 404,
+   "trace_id": "f23cc85e2bfe4e83a85556b7012174a2",
+   "ts": "2026-12-05T02:46:59.824+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:46:59.870828762Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:59.822605Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "0.006364941s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "GET",
+   "requestSize": "813",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/api/session",
+   "responseSize": "454",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137b23000df80c0ae023f0",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:46:59.987034774Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "13f5abee6f7954e8",
+  "timestamp": "2026-12-05T02:46:59.906713Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/5c1ee3b419931ab9a3fe8eaf379c8d6d"
+ },
+ {
+  "insertId": "6b137b23000df94ba393a249",
+  "jsonPayload": {
+   "duration_ms": 3.7,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/api/session",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "797ff8172b9b4a16972da84e9616636c",
+   "ts": "2026-12-05T02:46:59.917+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:47:00.203658787Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:46:59.915787Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "51.245724928s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "redacted",
+   "requestMethod": "POST",
+   "requestSize": "992",
+   "requestUrl": "https://ops-gateway-587647038690.us-central1.run.app/api/ask",
+   "responseSize": "2350",
+   "serverIp": "34.143.72.2",
+   "status": 200,
+   "userAgent": "redacted"
+  },
+  "insertId": "6b137be6000dd59e9f8c1f0d",
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:50:14.912286907Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "78f6c5dfa4bd81a3",
+  "timestamp": "2026-12-05T02:49:23.649335Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/592a3c661cdf6cf617fc55f601eab91e",
+  "traceSampled": true
+ },
+ {
+  "httpRequest": {
+   "latency": "50.775113397s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "2600:1900:0:2d0e::",
+   "requestMethod": "POST",
+   "requestSize": "1329",
+   "requestUrl": "https://ops-orchestrator-587647038690.us-central1.run.app/ask",
+   "responseSize": "2429",
+   "serverIp": "2600:1900:4245:200::",
+   "status": 200,
+   "userAgent": "python-httpx/0.28.1"
+  },
+  "insertId": "6b137be6000db62ffce0d46b",
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:50:14.905761964Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "6286e17a2a563686",
+  "timestamp": "2026-12-05T02:49:23.873479Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/407a3fc06233bc4ee51219c4178701a9",
+  "traceSampled": true
+ },
+ {
+  "insertId": "6b137bb3000e1259afc1692f",
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84",
+   "scaling_reason": "AUTOSCALING"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:23.930715883Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.",
+  "timestamp": "2026-12-05T02:49:23.922201Z"
+ },
+ {
+  "insertId": "6b137bba000e0ac50944969a",
+  "jsonPayload": {
+   "color_message": "Started server process [\u001b[36m%d\u001b[0m]",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Started server process [1]",
+   "service": "orchestrator",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:30.921+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:30.925188240Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:30.920261Z"
+ },
+ {
+  "insertId": "6b137bba000e0b09651144c9",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Waiting for application startup.",
+   "service": "orchestrator",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:30.921+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:30.925188240Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:30.920329Z"
+ },
+ {
+  "insertId": "6b137bba000e0c345666ee0b",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Application startup complete.",
+   "service": "orchestrator",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:30.922+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:31.258535318Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:30.920628Z"
+ },
+ {
+  "insertId": "6b137bba000e10898daf1429",
+  "jsonPayload": {
+   "color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)",
+   "service": "orchestrator",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:30.923+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:31.258535318Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:30.921737Z"
+ },
+ {
+  "insertId": "6b137bbc0002239b0f76789d",
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:32.254248757Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "STARTUP HTTP probe succeeded after 3 attempts for container \"orchestrator\" on port 8080 path \"/healthz\".",
+  "timestamp": "2026-12-05T02:49:32.140187Z"
+ },
+ {
+  "insertId": "6b137bbc00022a15286454bf",
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:32.254248757Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "LIVENESS HTTP probe succeeded for container \"orchestrator\" on port 8080 path \"/healthz\". Only the first successful liveness probe per revision is logged.",
+  "timestamp": "2026-12-05T02:49:32.141845Z"
+ },
+ {
+  "insertId": "6b137bbc00022ecea23026f1",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "orchestrator",
+   "msg": "ask received",
+   "question_chars": 52,
+   "service": "orchestrator",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:32.144+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:32.261564516Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:32.143054Z"
+ },
+ {
+  "insertId": "6b137bbd00027c4a083fd885",
+  "jsonPayload": {
+   "attempts": 1,
+   "billed": true,
+   "cost_usd": 0.000555,
+   "input_tokens": 1401,
+   "latency_s": 1.02,
+   "level": "INFO",
+   "logger": "llm",
+   "mode": "paid",
+   "model": "gemini-3.5-flash-lite",
+   "msg": "llm call",
+   "outcome": "ok",
+   "output_tokens": 54,
+   "price_source": "https://ai.google.dev/gemini-api/docs/pricing",
+   "service": "orchestrator",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:33.163+00:00",
+   "waited_s": 0
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:33.259186311Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:33.162890Z"
+ },
+ {
+  "insertId": "6b137bbd00027d14a45fc4c7",
+  "jsonPayload": {
+   "candidates": [],
+   "domains": [
+    "reporting"
+   ],
+   "level": "INFO",
+   "logger": "orchestrator",
+   "model": "gemini-3.5-flash-lite",
+   "msg": "route decision",
+   "prompt_sha": "a160b528247b",
+   "prompt_version": "route_v6",
+   "reason_chars": 85,
+   "reason_sha": "fcabaf02f926",
+   "route": "reporting",
+   "service": "orchestrator",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:33.164+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:33.259186311Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:33.163092Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "22.810304840s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "2600:1900:0:2d12::800",
+   "requestMethod": "GET",
+   "requestSize": "1229",
+   "requestUrl": "https://ops-reporting-587647038690.us-central1.run.app/.well-known/agent-card.json",
+   "responseSize": "1696",
+   "serverIp": "2600:1900:4240:200::",
+   "status": 200,
+   "userAgent": "python-httpx/0.28.1"
+  },
+  "insertId": "6b137bd50008efe1a29da811",
+  "labels": {
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:49:57.592467838Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "231a309c0b58ff54",
+  "timestamp": "2026-12-05T02:49:34.390076Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/f78cf79c9fefb04583deca51a8fdfb12",
+  "traceSampled": true
+ },
+ {
+  "insertId": "6b137bbe0006da1e434fa0b5",
+  "labels": {
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d",
+   "scaling_reason": "AUTOSCALING"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:34.456651092Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.",
+  "timestamp": "2026-12-05T02:49:34.449054Z"
+ },
+ {
+  "insertId": "6b137bc6000e4109883b8918",
+  "jsonPayload": {
+   "color_message": "Started server process [\u001b[36m%d\u001b[0m]",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Started server process [1]",
+   "service": "mcp_incidents",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:42.934+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:42.939561484Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:42.934153Z"
+ },
+ {
+  "insertId": "6b137bc6000e412e7a40e448",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Waiting for application startup.",
+   "service": "mcp_incidents",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:42.935+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:42.939561484Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:42.934190Z"
+ },
+ {
+  "insertId": "6b137bc70000879868075dcf",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "mcp.server.streamable_http_manager",
+   "msg": "StreamableHTTP session manager started",
+   "service": "mcp_incidents",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:43.035+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:43.274049456Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:43.034712Z"
+ },
+ {
+  "insertId": "6b137bc700008811d5dae9b4",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Application startup complete.",
+   "service": "mcp_incidents",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:43.035+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:43.274049456Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:43.034833Z"
+ },
+ {
+  "insertId": "6b137bc700008dbab6f151c2",
+  "jsonPayload": {
+   "color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Uvicorn running on http://0.0.0.0:8101 (Press CTRL+C to quit)",
+   "service": "mcp_incidents",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:43.037+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:43.274049456Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:43.036282Z"
+ },
+ {
+  "insertId": "6b137bca000254531ca214aa",
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:46.159793899Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "STARTUP HTTP probe succeeded after 4 attempts for container \"mcp-incidents\" on port 8101 path \"/readyz\".",
+  "timestamp": "2026-12-05T02:49:46.152659Z"
+ },
+ {
+  "insertId": "6b137bca000262e0dc927f96",
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:46.491564674Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "LIVENESS HTTP probe succeeded for container \"mcp-incidents\" on port 8101 path \"/healthz\". Only the first successful liveness probe per revision is logged.",
+  "timestamp": "2026-12-05T02:49:46.156384Z"
+ },
+ {
+  "insertId": "6b137bd40005c6ed78b8f21a",
+  "jsonPayload": {
+   "color_message": "Started server process [\u001b[36m%d\u001b[0m]",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Started server process [1]",
+   "service": "agent_reporting",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:56.378+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:56.387342426Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:56.378605Z"
+ },
+ {
+  "insertId": "6b137bd40005c7a19326ba52",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Waiting for application startup.",
+   "service": "agent_reporting",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:56.379+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:56.718126428Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:56.378785Z"
+ },
+ {
+  "insertId": "6b137bd40005cc9c073c5294",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Application startup complete.",
+   "service": "agent_reporting",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:56.379+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:56.718126428Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:56.380060Z"
+ },
+ {
+  "insertId": "6b137bd40005ccb32d7f2b78",
+  "jsonPayload": {
+   "color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)",
+   "service": "agent_reporting",
+   "trace_id": null,
+   "ts": "2026-12-05T02:49:56.380+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:56.718126428Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:56.380083Z"
+ },
+ {
+  "insertId": "6b137bd50008a6b474fdda25",
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:57.573743293Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "STARTUP HTTP probe succeeded after 4 attempts for container \"agent-reporting\" on port 8080 path \"/readyz\".",
+  "timestamp": "2026-12-05T02:49:57.566964Z"
+ },
+ {
+  "insertId": "6b137bd50008b744c3d54541",
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:57.909216617Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "LIVENESS HTTP probe succeeded for container \"agent-reporting\" on port 8080 path \"/healthz\". Only the first successful liveness probe per revision is logged.",
+  "timestamp": "2026-12-05T02:49:57.571204Z"
+ },
+ {
+  "insertId": "6b137bd50008ba8cf0a67572",
+  "jsonPayload": {
+   "duration_ms": 0.5,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/.well-known/agent-card.json",
+   "service": "agent_reporting",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:57.572+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:57.720248644Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:57.572044Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "1.407871980s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "2600:1900:0:2d12::800",
+   "requestMethod": "POST",
+   "requestSize": "1686",
+   "requestUrl": "https://ops-reporting-587647038690.us-central1.run.app/",
+   "responseSize": "1883",
+   "serverIp": "2600:1900:4240:200::",
+   "status": 200,
+   "userAgent": "python-httpx/0.28.1"
+  },
+  "insertId": "6b137bd7000053b71b253ef9",
+  "labels": {
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:49:59.256195946Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "72f9096742e169a1",
+  "timestamp": "2026-12-05T02:49:57.604020Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/f2df2e3ef1a9446983deca51a8fdfb96",
+  "traceSampled": true
+ },
+ {
+  "insertId": "6b137bd500096f32dafec421",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "agent_reporting",
+   "msg": "task received",
+   "question_chars": 52,
+   "service": "agent_reporting",
+   "task_id": "a9c3b12f-4030-4f39-b076-62b9ce46df0b",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:57.618+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:57.720248644Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:57.618290Z"
+ },
+ {
+  "insertId": "6b137bd60008b1c7e6b5673b",
+  "jsonPayload": {
+   "attempts": 1,
+   "billed": true,
+   "cost_usd": 0.000658,
+   "input_tokens": 1492,
+   "latency_s": 0.952,
+   "level": "INFO",
+   "logger": "llm",
+   "mode": "paid",
+   "model": "gemini-3.5-flash-lite",
+   "msg": "llm call",
+   "outcome": "ok",
+   "output_tokens": 84,
+   "price_source": "https://ai.google.dev/gemini-api/docs/pricing",
+   "service": "agent_reporting",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:58.570+00:00",
+   "waited_s": 0
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:58.716697815Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:58.569799Z"
+ },
+ {
+  "insertId": "6b137bd60008b2759d4f0d7f",
+  "jsonPayload": {
+   "account_named": false,
+   "as_of": "2026-08-30",
+   "end": "2026-07-31",
+   "group_by": null,
+   "level": "INFO",
+   "logger": "agent_reporting",
+   "metric": "sla_compliance",
+   "model": "gemini-3.5-flash-lite",
+   "msg": "question parsed",
+   "parsed_end": "2026-07-31",
+   "parsed_start": "2026-07-01",
+   "prompt_sha": "de3af35b3682",
+   "prompt_version": "parse_v4",
+   "range_assumed": false,
+   "region": "northeast",
+   "service": "agent_reporting",
+   "start": "2026-07-01",
+   "technician_named": false,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:58.571+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:58.716697815Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:58.569973Z"
+ },
+ {
+  "insertId": "6b137bd6000a5056ca682fdb",
+  "jsonPayload": {
+   "account_id": null,
+   "duration_ms": 94.6,
+   "end": "2026-07-31",
+   "group_by": null,
+   "level": "INFO",
+   "logger": "mcp_incidents",
+   "msg": "tool call",
+   "region": "northeast",
+   "service": "mcp_incidents",
+   "start": "2026-07-01",
+   "technician_id": null,
+   "tool": "get_sla_compliance",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:58.676+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:58.716697815Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:58.675926Z"
+ },
+ {
+  "insertId": "6b137bd6000a5a0c3ddeda98",
+  "jsonPayload": {
+   "duration_ms": 101.1,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/mcp",
+   "service": "mcp_incidents",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:58.679+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:58.716697815Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:58.678412Z"
+ },
+ {
+  "insertId": "6b137bd6000a7cd6e2347bc4",
+  "jsonPayload": {
+   "duration_ms": 2.7,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/mcp",
+   "service": "mcp_incidents",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:58.688+00:00"
+  },
+  "labels": {
+   "container_name": "mcp-incidents",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:58.716697815Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:58.687318Z"
+ },
+ {
+  "insertId": "6b137bd7000049ab17acea54",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "agent_reporting",
+   "metric": "sla_compliance",
+   "msg": "task completed",
+   "service": "agent_reporting",
+   "task_id": "a9c3b12f-4030-4f39-b076-62b9ce46df0b",
+   "tool": "get_sla_compliance",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:59.019+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:59.049771880Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:59.018859Z"
+ },
+ {
+  "insertId": "6b137bd7000051d21c7e377c",
+  "jsonPayload": {
+   "duration_ms": 1406.3,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/",
+   "service": "agent_reporting",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:49:59.021+00:00"
+  },
+  "labels": {
+   "container_name": "agent-reporting",
+   "instanceId": "00e8a408bd79eaa24a9a0ccd3dd2753686815ad8b83981ea2af3154cb4c687659e76c23f4267d821f7387272ddf4f2c40ad5b01c5e2ca76b990e9b829d8f0b81d62a61d5e80e79210b15885fc3ea6b64f3815d0a68846d021d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:49:59.049771880Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-reporting",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-reporting-00010-xtq",
+    "service_name": "ops-reporting"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:49:59.020946Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "14.359033560s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "2600:1900:0:2d12::800",
+   "requestMethod": "GET",
+   "requestSize": "1207",
+   "requestUrl": "https://ops-qa-587647038690.us-central1.run.app/.well-known/agent-card.json",
+   "responseSize": "1225",
+   "serverIp": "2600:1901:81d4:200::",
+   "status": 200,
+   "userAgent": "python-httpx/0.28.1"
+  },
+  "insertId": "6b137be5000b48792c50a901",
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:50:13.746790570Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "46d1c2253d179cef",
+  "timestamp": "2026-12-05T02:49:59.100723Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/7bfcd8850ae61bddd1d60c6ce3a10f6f",
+  "traceSampled": true
+ },
+ {
+  "insertId": "6b137bd700027febd1ee6f2d",
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d",
+   "scaling_reason": "AUTOSCALING"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:49:59.170833992Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.",
+  "timestamp": "2026-12-05T02:49:59.163819Z"
+ },
+ {
+  "insertId": "6b137be3000374b69776c23b",
+  "jsonPayload": {
+   "color_message": "Started server process [\u001b[36m%d\u001b[0m]",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Started server process [1]",
+   "service": "agent_qa",
+   "trace_id": null,
+   "ts": "2026-12-05T02:50:11.226+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:11.232052049Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:11.226486Z"
+ },
+ {
+  "insertId": "6b137be3000374e350dfdf43",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Waiting for application startup.",
+   "service": "agent_qa",
+   "trace_id": null,
+   "ts": "2026-12-05T02:50:11.227+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:11.232052049Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:11.226531Z"
+ },
+ {
+  "insertId": "6b137be30003765bdfe40d7c",
+  "jsonPayload": {
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Application startup complete.",
+   "service": "agent_qa",
+   "trace_id": null,
+   "ts": "2026-12-05T02:50:11.227+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:11.566868311Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:11.226907Z"
+ },
+ {
+  "insertId": "6b137be300037a4ff46191d8",
+  "jsonPayload": {
+   "color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)",
+   "level": "INFO",
+   "logger": "uvicorn.error",
+   "msg": "Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)",
+   "service": "agent_qa",
+   "trace_id": null,
+   "ts": "2026-12-05T02:50:11.228+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:11.566868311Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:11.227919Z"
+ },
+ {
+  "insertId": "6b137be5000afe93d913e79f",
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:50:13.727098715Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "STARTUP HTTP probe succeeded after 5 attempts for container \"agent-qa\" on port 8080 path \"/readyz\".",
+  "timestamp": "2026-12-05T02:50:13.720531Z"
+ },
+ {
+  "insertId": "6b137be5000b09a16cd90af9",
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+  "receiveTimestamp": "2026-12-05T02:50:14.060418545Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "textPayload": "LIVENESS HTTP probe succeeded for container \"agent-qa\" on port 8080 path \"/healthz\". Only the first successful liveness probe per revision is logged.",
+  "timestamp": "2026-12-05T02:50:13.723361Z"
+ },
+ {
+  "insertId": "6b137be5000b0fed50b7ee6e",
+  "jsonPayload": {
+   "duration_ms": 0.5,
+   "level": "INFO",
+   "logger": "access",
+   "method": "GET",
+   "msg": "request",
+   "path": "/.well-known/agent-card.json",
+   "service": "agent_qa",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:13.725+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:13.897043211Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:13.724973Z"
+ },
+ {
+  "httpRequest": {
+   "latency": "1.116901373s",
+   "protocol": "HTTP/1.1",
+   "remoteIp": "2600:1900:0:2d12::800",
+   "requestMethod": "POST",
+   "requestSize": "2499",
+   "requestUrl": "https://ops-qa-587647038690.us-central1.run.app/",
+   "responseSize": "2640",
+   "serverIp": "2600:1901:81d4:200::",
+   "status": 200,
+   "userAgent": "python-httpx/0.28.1"
+  },
+  "insertId": "6b137be6000d6ef43f68e500",
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Frequests",
+  "receiveTimestamp": "2026-12-05T02:50:15.086975029Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "severity": "INFO",
+  "spanId": "9840bb22b6144614",
+  "timestamp": "2026-12-05T02:50:13.752126Z",
+  "trace": "projects/a2a-agentic-service-ops-gcp/traces/05c9757c6885a45b650b5afc28dbd3ae",
+  "traceSampled": true
+ },
+ {
+  "insertId": "6b137be5000bb80afeb22327",
+  "jsonPayload": {
+   "domain": "reporting",
+   "kind": "answer",
+   "level": "INFO",
+   "logger": "agent_qa",
+   "msg": "task received",
+   "service": "agent_qa",
+   "task_id": "9b853598-c1ee-483b-b60c-af48668e712f",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:13.768+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:13.897043211Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:13.768010Z"
+ },
+ {
+  "insertId": "6b137be6000d5c419d165b4b",
+  "jsonPayload": {
+   "attempts": 1,
+   "billed": true,
+   "cost_usd": 0.000594,
+   "input_tokens": 1629,
+   "latency_s": 1.063,
+   "level": "INFO",
+   "logger": "llm",
+   "mode": "paid",
+   "model": "gemini-3.5-flash-lite",
+   "msg": "llm call",
+   "outcome": "ok",
+   "output_tokens": 42,
+   "price_source": "https://ai.google.dev/gemini-api/docs/pricing",
+   "service": "agent_qa",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.876+00:00",
+   "waited_s": 0
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.898115537Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.875585Z"
+ },
+ {
+  "insertId": "6b137be6000d5cc06e15a919",
+  "jsonPayload": {
+   "differs_in": [],
+   "domain": "reporting",
+   "faithful": true,
+   "level": "INFO",
+   "logger": "agent_qa",
+   "model": "gemini-3.5-flash-lite",
+   "msg": "interpretation judged",
+   "prompt_sha": "5199ef6684d5",
+   "prompt_version": "qa_interp_v2",
+   "service": "agent_qa",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.876+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.898115537Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.875712Z"
+ },
+ {
+  "insertId": "6b137be6000d629a8e921af8",
+  "jsonPayload": {
+   "advisory_failed": [],
+   "failed_checks": [],
+   "level": "INFO",
+   "logger": "agent_qa",
+   "msg": "task completed",
+   "rating_check": null,
+   "service": "agent_qa",
+   "task_id": "9b853598-c1ee-483b-b60c-af48668e712f",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.878+00:00",
+   "verdict": "pass"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.898115537Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.877210Z"
+ },
+ {
+  "insertId": "6b137be6000d6c75744e580f",
+  "jsonPayload": {
+   "duration_ms": 1114.7,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/",
+   "service": "agent_qa",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.880+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd6a4dcffcf0ca894f4f0685193e897803a7906951b1de26e2f4c33b452bc871e963cb64f12aa4ca34bb1b6a5e2f33529dbc70b906cc32ca1e8f60d8e60d3ffaa3d5128e81f431d1190fa791c0a4172a6627403d"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.898115537Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-qa",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-qa-00007-w9l",
+    "service_name": "ops-qa"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.879733Z"
+ },
+ {
+  "insertId": "6b137be6000d87a01f8a5950",
+  "jsonPayload": {
+   "advisory_failed": [],
+   "attempt": 1,
+   "cost_usd": 0.001807,
+   "domain": "reporting",
+   "failed_checks": [],
+   "level": "INFO",
+   "logger": "orchestrator",
+   "msg": "qa verdict",
+   "service": "orchestrator",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.887+00:00",
+   "verdict": "pass"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.892604434Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.886688Z"
+ },
+ {
+  "insertId": "6b137be6000d8823961a50b4",
+  "jsonPayload": {
+   "cost_usd": 0.001807,
+   "duration_ms": 42743.9,
+   "level": "INFO",
+   "logger": "orchestrator",
+   "model_calls": 3,
+   "msg": "ask answered",
+   "outcome": "answered",
+   "route": "reporting",
+   "service": "orchestrator",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.888+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.892604434Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.886819Z"
+ },
+ {
+  "insertId": "6b137be6000d8c37b0539f20",
+  "jsonPayload": {
+   "duration_ms": 42745.4,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/ask",
+   "service": "orchestrator",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.889+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bd05660bc4ab6dbc25fa81ee7a7a99ac5f28278d48b75196488bbc54e71fc1893faa53d4709c59ba37cd088836786343751bc1d9a5bacabcd31add7f830974f82436a33612660d17d2a75ddedae8befcc3f2975f84"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:15.225861454Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-orchestrator",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-orchestrator-00012-t27",
+    "service_name": "ops-orchestrator"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.887863Z"
+ },
+ {
+  "insertId": "6b137be6000dcdc1016b6a29",
+  "jsonPayload": {
+   "invite_label": "owner-laptop-6",
+   "level": "INFO",
+   "logger": "gateway",
+   "msg": "ask answered",
+   "outcome": "answered",
+   "qa_status": "verified",
+   "question_chars": 52,
+   "service": "gateway",
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.905+00:00",
+   "upstream_trace_id": "47d13a256943416abe88e8b96c9312d7"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:14.913726490Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.904641Z"
+ },
+ {
+  "insertId": "6b137be6000dd704f3405c2a",
+  "jsonPayload": {
+   "duration_ms": 51249,
+   "level": "INFO",
+   "logger": "access",
+   "method": "POST",
+   "msg": "request",
+   "path": "/api/ask",
+   "service": "gateway",
+   "status": 200,
+   "trace_id": "47d13a256943416abe88e8b96c9312d7",
+   "ts": "2026-12-05T02:50:14.907+00:00"
+  },
+  "labels": {
+   "instanceId": "00e8a408bdebd92ce8503d7cf94a49c23aac136e90d19c2d2f12fef5a410f4af807b7e92f4195c346bd2a88c81da694d42f6e3670bbd0fd93e6f10bcd90a196ac7975439582a72b0ab4e514a61821f4a3f02da8e105b31dc9556e4"
+  },
+  "logName": "projects/a2a-agentic-service-ops-gcp/logs/run.googleapis.com%2Fstdout",
+  "receiveTimestamp": "2026-12-05T02:50:15.245707476Z",
+  "resource": {
+   "labels": {
+    "configuration_name": "ops-gateway",
+    "location": "us-central1",
+    "project_id": "a2a-agentic-service-ops-gcp",
+    "revision_name": "ops-gateway-00005-m67",
+    "service_name": "ops-gateway"
+   },
+   "type": "cloud_run_revision"
+  },
+  "timestamp": "2026-12-05T02:50:14.907012Z"
+ }
+]

@@ -762,3 +762,33 @@ The owner also ran one out-of-band read: `docker manifest inspect` of the pinned
 **Cost.** Warm time 1 h 16 min 27 s from the first raise call to the last lowering call; about $0.78 at ADR-122's list rate ($0.6156 an hour), or about $0.84 counted from each instance's start to its shutdown. The ledger's 21 questions cost $0.0305 at list price. `ops-db` ran about 2 h 11 min.
 
 **Closing state (read 20:52, and the shutdowns to 20:58:29).** Trigger `deploy-reporting-slice` disabled; `ops-db` `STOPPED` `NEVER`; no minimum instances on any service; the six serving revisions as at the start (gateway `00005-m67`, orchestrator `00012-t27`, reporting `00010-xtq`, sentiment `00006-8jp`, forecast `00006-nsf`, QA `00007-w9l`); no instance running. The invite `owner-laptop-6` is active and expires 2026-12-07.
+
+## The check, 2026-12-04 (ADR-123, ADR-124; ADR-110 owner session; owner present; assistant-drafted)
+
+*2026-12-08 (assistant-drafted from `evals/results/check/2026-12-04/summary.md`).* An evening session, about 20:30 Central instead of 09:00 (owner-decided 2026-12-04). No warm instances, no minimum raised, nothing deployed.
+
+**Who ran what.** The owner ran every state-changing command (the `ops-db` start and stop) and typed every question. The assistant ran only `describe`, `list` and `logging read`.
+
+**`ops-db`.** Start run by the owner at 20:34; the operation started 02:35:21Z and read `DONE` at 02:44:09Z (8 min 48 s), then `RUNNABLE ALWAYS` on two reads. **The stop did not land at first:** a try with Git Bash syntax in PowerShell failed with no change, and a second registered no operation (probably an unanswered Y/n prompt; not confirmed). Run again at `!` with `--quiet`, it landed (03:41:08Z to 03:41:51Z); `STOPPED NEVER` on two consecutive reads. It ran about an hour.
+
+**Questions.** 10, against a cap raised from 9 to 10 during the session (owner-decided); no retry. Each matched the expectation written before it was asked, and none was degraded. The first, cold: 51.3 s in the browser, 51,249 ms at the gateway. One date question was refused (`invalid_range`) and one was answered for July 2026 only, both L-113.
+
+**Paid balance.** $6.12 (owner, console; floor $5). **Cost at list price:** a session total is not recorded; the summary gives per-question figures for six of the ten. **Retry-log read** (`llm attempt failed`): not recorded.
+
+**Closing state (read 21:42 Central).** `ops-db` `STOPPED NEVER`; the six serving revisions as at the start; no minimum instances; trigger `deploy-reporting-slice` disabled.
+
+## Demonstration day, 2026-12-05 (ADR-122, ADR-123, ADR-124; ADR-110 owner session; owner present; assistant-drafted)
+
+*2026-12-08 (assistant-drafted from `evals/results/demo/2026-12-05/summary.md`).* The ADR-122 warm-instance procedure around the live demonstration. Nothing deployed.
+
+**Who ran what.** The owner ran every state-changing command. The assistant ran only `describe`, `list`, `operations list` and `logging read`.
+
+**`ops-db`.** Start 18:32:09Z, `DONE` 18:40:36Z (8 min 27 s), `RUNNABLE ALWAYS` on two consecutive reads. Stop 21:14:08Z, `DONE` 21:14:50Z, `STOPPED NEVER` on two consecutive reads. It ran 2 h 42 min.
+
+**Minimum instances.** Raised to 1 on all six services, 19:01:58Z to 19:02:19Z; six minimum starts at 19:03:24Z; nine probe successes by 19:04:00Z, none failed. Read back: service-level minimum 1, no new revision. Lowered 21:11:11Z to 21:11:32Z and read back at 21:11:37Z: no service-level minimum, revision lists, traffic and exports identical to the start. All nine containers shut down 21:12:41Z to 21:12:48Z. Warm period 2 h 9 min 34 s, about $1.33 at list price.
+
+**Questions.** 12 `/api/ask` requests, all HTTP 200: 3 in the smoke check, 1 before the presentation, 8 during it (14:34 to 14:38 Central: 4 answered, 2 clarifications, 2 declines). The slowest took 5.34 s at the gateway. Nothing degraded; no probe failure; no instance start beyond the six. **Retry-log read** (`llm attempt failed`): none that day. **Model cost:** not recorded. **Paid balance:** $6.11 at the preflight (owner, console).
+
+**Off-script.** A header read of the invite list printed the id of one invite, expired since 2026-10-13 (recorded as a slip; the id is not reproduced). The `ops-db` start ran in a separate PowerShell window, not at `!`, and was confirmed by read-back. The raise ran before its start time was noted; the Cloud Audit Log gave it. The commands differed from the runbook as the owner decided at the first gate (literal project id; `--quiet` on the database patches).
+
+**Closing state (read to 21:15:59Z).** `ops-db` `STOPPED NEVER`; no minimum instances; the six serving revisions unchanged; trigger `deploy-reporting-slice` disabled.

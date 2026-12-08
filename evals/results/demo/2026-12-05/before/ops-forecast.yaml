@@ -1,0 +1,128 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/description: Forecast agent with the volume MCP server as a
+      sidecar
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/maxScale: '10'
+    run.googleapis.com/urls: '["https://ops-forecast-587647038690.us-central1.run.app","https://ops-forecast-vszrpegifq-uc.a.run.app"]'
+  labels:
+    app: agentic-service-ops
+    cloud.googleapis.com/location: us-central1
+    component: deploy
+  name: ops-forecast
+  namespace: '587647038690'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/cloudsql-instances: a2a-agentic-service-ops-gcp:us-central1:ops-db
+        run.googleapis.com/container-dependencies: '{"agent-forecast":["mcp-volume"]}'
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/sessionAffinity: 'false'
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        client.knative.dev/nonce: svqohmtmyd
+        run.googleapis.com/startupProbeType: Custom
+    spec:
+      containerConcurrency: 8
+      containers:
+      - env:
+        - name: AGENT_FORECAST_PORT
+          value: '8080'
+        - name: AGENT_FORECAST_PUBLIC_URL
+          value: https://ops-forecast-587647038690.us-central1.run.app/
+        - name: MCP_VOLUME_URL
+          value: http://localhost:8103/mcp
+        - name: LLM_MODE
+          value: paid
+        - name: GEMINI_MODEL_SPECIALIST
+          value: gemini-3.5-flash-lite
+        - name: LOG_LEVEL
+          value: INFO
+        - name: GOOGLE_AI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: gemini-api-key
+        - name: GOOGLE_AI_API_KEY_PAID
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: gemini-api-key-paid
+        - name: LLM_MAX_REQUESTS
+          value: '1500'
+        - name: LLM_MAX_SPEND_USD
+          value: '1.00'
+        image: us-central1-docker.pkg.dev/a2a-agentic-service-ops-gcp/agentic-service-ops/agent-forecast:8ec22db032f8b5e66da166eeb0a84de84b2d4784
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 30
+          timeoutSeconds: 5
+        name: agent-forecast
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 40
+          httpGet:
+            path: /readyz
+            port: 8080
+          initialDelaySeconds: 2
+          periodSeconds: 3
+          timeoutSeconds: 3
+      - env:
+        - name: MCP_VOLUME_PORT
+          value: '8103'
+        - name: CLOUD_SQL_INSTANCE
+          value: a2a-agentic-service-ops-gcp:us-central1:ops-db
+        - name: POSTGRES_PORT
+          value: '5432'
+        - name: POSTGRES_DB
+          value: service_ops
+        - name: DB_ROLE_FORECAST_USER
+          value: app_forecast
+        - name: LOG_LEVEL
+          value: INFO
+        - name: DB_ROLE_FORECAST_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: db-role-forecast-password
+        image: us-central1-docker.pkg.dev/a2a-agentic-service-ops-gcp/agentic-service-ops/mcp-volume:8ec22db032f8b5e66da166eeb0a84de84b2d4784
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8103
+          periodSeconds: 30
+          timeoutSeconds: 5
+        name: mcp-volume
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 40
+          httpGet:
+            path: /readyz
+            port: 8103
+          initialDelaySeconds: 2
+          periodSeconds: 3
+          timeoutSeconds: 3
+      serviceAccountName: run-forecast@a2a-agentic-service-ops-gcp.iam.gserviceaccount.com
+      timeoutSeconds: 300
+  traffic:
+  - latestRevision: true
+    percent: 100

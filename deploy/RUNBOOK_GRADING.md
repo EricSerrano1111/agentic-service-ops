@@ -1,5 +1,7 @@
 # Runbook: open and close a grading window (ADR-107, extends ADR-105)
 
+*2026-12-08 (owner-decided 2026-12-06; assistant-drafted.)* **Grading windows ended on 2026-12-06 (ADR-127).** The opening steps for the balance, `ops-db` and the smoke check, and the closing steps, remain the procedure for an owner session (ADR-110). The grader-invite steps no longer apply. At `!`, commands use the literal project id, no shell variables and `--quiet` on Cloud SQL patches, each confirmed by a read-back (ADR-127).
+
 Written 2026-10-14 (Z1). Owner-decided 2026-10-14; assistant-drafted. Not yet run: the first use is
 Window A (2026-10-31 to 2026-11-09). Windows PowerShell 5.1, from the repo root, with `.venv` built.
 Every `gcloud` command carries `--project`. Every comma list is quoted (an unquoted comma is an array in
