@@ -4416,7 +4416,7 @@ After a start, one question through the gateway confirms the data path before th
 - **Records:** `docs/sprint-log.md` (note of 2026-11-30); `deploy/RUNBOOK_DEMO.md` (one note at the top).
 
 ### ADR-126 — The PowerPoint deck is a required, submitted deliverable (supersedes ADR-117 and ADR-125 in part)
-*Date: 2026-12-04 (drafted; recorded after the demonstration). Owner-reported (the instructor's announcement of 2026-11-30); assistant-drafted 2026-12-04 at the owner's request; the owner confirms it at the post-demonstration PR. Supersedes ADR-117 in part: only its line "**No slide file is required** (owner, from the course requirements)" and its Context bullet "The course's final requirements are code, a documentation packet (with optional revisions of earlier documents) and a live demonstration, not a slide file", as statements of the course's requirements. Supersedes ADR-125 in part: only its "**Required versus portfolio value.** **Neither, strictly.** The course requires no slide file (ADR-117)…" and its sentence "The course fact that no slide file is required is unchanged." Everything else in ADR-117 and ADR-125 stands, including ADR-125's decisions 1 to 7 (the deck's role, the live walk-through, no repository tabs, no internal IDs on any slide, whole-monitor sharing). ADR-119 is unchanged: the demonstration runs live, with no recording.*
+*Date: 2026-12-04 (drafted; recorded after the demonstration). Owner-reported (the instructor's announcement of 2026-11-30); assistant-drafted 2026-12-04 at the owner's request. Supersedes ADR-117 in part: only its line "**No slide file is required** (owner, from the course requirements)" and its Context bullet "The course's final requirements are code, a documentation packet (with optional revisions of earlier documents) and a live demonstration, not a slide file", as statements of the course's requirements. Supersedes ADR-125 in part: only its "**Required versus portfolio value.** **Neither, strictly.** The course requires no slide file (ADR-117)…" and its sentence "The course fact that no slide file is required is unchanged." Everything else in ADR-117 and ADR-125 stands, including ADR-125's decisions 1 to 7 (the deck's role, the live walk-through, no repository tabs, no internal IDs on any slide, whole-monitor sharing). ADR-119 is unchanged: the demonstration runs live, with no recording.*
 
 **Context:**
 - **Owner-reported:** on 2026-11-30 the instructor announced that a PowerPoint is mandatory and is submitted with the final documentation.
@@ -4427,8 +4427,8 @@ After a start, one question through the gateway confirms the data path before th
 1. **The PowerPoint deck (`.pptx`) is a required deliverable.** It is submitted with the final documentation, as part of the final package due 2026-12-05 at 23:59 Central (ADR-117, the slot note of 2026-11-23 in `deploy/RUNBOOK_DEMO.md`).
 2. **The demonstration stays live** (ADR-119; ADR-125, decision 2). The deck does not replace the live walk-through, and no recording is added.
 
-**Not decided here (open; the owner decides):**
-- `[OWNER]` Whether the submitted file is the deck exactly as presented, and whether ADR-125's slide rules (no internal IDs; every figure traceable, with its source in the speaker notes; decision 4) are restated as rules for the submitted document. They already apply to the deck as shown.
+**The submitted file (owner-decided 2026-12-08; assistant-drafted):**
+- The deck was presented and submitted to the instructor. It was an academic assignment only: it will not appear anywhere in the repository, and no reference to it is needed beyond this point. No rules are restated for the submitted file.
 
 **Alternatives considered:**
 - *Keep ADR-125's classification and treat the announcement as advisory.* Rejected: the owner reports it as mandatory, and a missing required file would fail a graded deliverable.
@@ -4443,7 +4443,7 @@ After a start, one question through the gateway confirms the data path before th
   - `docs/evaluation-report.md:319` ("The course requires no slide file");
   - `docs/risk-register.md` and `docs/sprint-log.md`, if a line there states the requirement (both matched "slide file" on 2026-12-04, at `e038d8a`; to be read before any note is added).
 - **`docs/academic/03` to `06`** are the owner's: they are not edited here. Any of them that lists the final package's parts will need to name the deck. `00-Weekly-Status-Reports.md` is not touched.
-- **The deck is submitted in the form the course asks for.** The file name, format and where it is submitted are `[OWNER]` facts and are not recorded here.
+- **The deck is submitted in the form the course asks for.** It was submitted to the instructor (owner-decided 2026-12-08); the file name and format are not recorded here.
 - **No service changes and nothing deploys.** The code freeze holds.
 - **Records:** `docs/sprint-log.md` (a note for the current sprint); `deploy/RUNBOOK_DEMO.md` (one dated note at the top).
 
