@@ -86,3 +86,10 @@ The summary table (`docs/sprint-log.md`, "Cumulative Summary") ends at Sprint 6;
 **Optional, from F-36:** pin the CI workflow's actions by commit SHA (`.github/workflows/ci.yml:23, 24, 27` and the same three in each job). Accepted as is for now (note under ADR-121, 2026-11-11).
 
 - *2026-11-23 (owner-decided 2026-11-23; assistant-drafted.)* **A `robots.txt` that disallows crawlers, on the gateway's public host.** During the rehearsal's idle wait nine requests arrived at 19:12:09 to 19:12:11 Central with a self-declared crawler user agent (`meta-webindexer/1.1`, unverified); no invite was involved. It is a gateway change, so a service change under the code freeze: **after the demonstration,** with a gateway redeploy under its own decision and the deploy runbooks. Not scheduled.
+
+## Close-out
+
+*2026-12-08 (owner-decided 2026-12-06; assistant-drafted).*
+- **Items 2, 4 and 5 are done** in the course close-out pull request (branch `docs/d9-course-close-out`): dated CI-count notes in the three documents; a Sprint 6.5 row and the Sprint 5 close date; and, for item 5, the audit documents named as authoritative in the report's §8, with the copy kept.
+- **Earlier items, as this file records them (2026-11-30 note above):** item 1 done; from item 3, the fresh GCP total and the `.gitattributes` line done, with the results page's fixed strings and pinned quote kept unchanged by decision.
+- **"After the demonstration (code)":** no longer blocked by the freeze (ADR-127). Nothing is scheduled here.

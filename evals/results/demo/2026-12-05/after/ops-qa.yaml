@@ -1,0 +1,103 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/description: 'QA agent: deterministic checks plus one interpretation
+      call, as app_qa'
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/maxScale: '20'
+    run.googleapis.com/urls: '["https://ops-qa-587647038690.us-central1.run.app","https://ops-qa-vszrpegifq-uc.a.run.app"]'
+  labels:
+    app: agentic-service-ops
+    cloud.googleapis.com/location: us-central1
+    component: deploy
+  name: ops-qa
+  namespace: '587647038690'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/cloudsql-instances: a2a-agentic-service-ops-gcp:us-central1:ops-db
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/sessionAffinity: 'false'
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        client.knative.dev/nonce: bgtxszhxfn
+        run.googleapis.com/startupProbeType: Custom
+    spec:
+      containerConcurrency: 8
+      containers:
+      - env:
+        - name: AGENT_QA_PORT
+          value: '8080'
+        - name: AGENT_QA_PUBLIC_URL
+          value: https://ops-qa-587647038690.us-central1.run.app/
+        - name: CLOUD_SQL_INSTANCE
+          value: a2a-agentic-service-ops-gcp:us-central1:ops-db
+        - name: POSTGRES_PORT
+          value: '5432'
+        - name: POSTGRES_DB
+          value: service_ops
+        - name: DB_ROLE_QA_USER
+          value: app_qa
+        - name: QA_FORECAST_RECOMPUTE
+          value: on
+        - name: QA_INTERP_MODE
+          value: advisory
+        - name: LLM_MODE
+          value: paid
+        - name: GEMINI_MODEL_QA
+          value: gemini-3.5-flash-lite
+        - name: LOG_LEVEL
+          value: INFO
+        - name: GOOGLE_AI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: gemini-api-key
+        - name: GOOGLE_AI_API_KEY_PAID
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: gemini-api-key-paid
+        - name: LLM_MAX_REQUESTS
+          value: '1500'
+        - name: LLM_MAX_SPEND_USD
+          value: '1.00'
+        - name: DB_ROLE_QA_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: db-role-qa-password
+        image: us-central1-docker.pkg.dev/a2a-agentic-service-ops-gcp/agentic-service-ops/agent-qa:8ec22db032f8b5e66da166eeb0a84de84b2d4784
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 30
+          timeoutSeconds: 5
+        name: agent-qa
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 40
+          httpGet:
+            path: /readyz
+            port: 8080
+          initialDelaySeconds: 2
+          periodSeconds: 3
+          timeoutSeconds: 3
+      serviceAccountName: run-qa@a2a-agentic-service-ops-gcp.iam.gserviceaccount.com
+      timeoutSeconds: 300
+  traffic:
+  - latestRevision: true
+    percent: 100

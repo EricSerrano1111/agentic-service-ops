@@ -10,6 +10,8 @@
 
 **Sprint 6 boundary review, 2026-10-18 (S6-C1; owner-decided 2026-10-18; assistant-drafted):** every risk was re-read. R-01, R-02, R-05, R-09, R-10, R-11, R-12, R-16 and R-21 changed in status or evidence this sprint and carry a dated line below (R-05 and R-09 also carry earlier Sprint 6 lines, which the new lines point to). R-04, R-07, R-08, R-13, R-15, R-17, R-18 and R-20 were reviewed and are unchanged (R-20 had no deploy this sprint, and `uv.lock` did not change since 2026-10-15). R-03, R-06, R-14 and R-19 stay closed. No summary-table status changes.
 
+**Course-close review, 2026-12-08 (owner-decided 2026-12-06; assistant-drafted):** R-05 changed in evidence; R-09, R-10 and R-21 are closed, and their summary-table Status cells are edited in place (owner-decided 2026-12-06, as the decisions-log index cells are). R-10 also carries an ADR-126 correction. No other risk was re-read.
+
 ---
 
 ## Summary Table
@@ -24,8 +26,8 @@
 | R-06 | Schedule / Scope | A2A overhead consumes disproportionate solo dev time | Medium | Medium | Closed |
 | R-07 | Data | Synthetic generator produces a degenerate distribution | Medium | High | Monitoring |
 | R-08 | Compliance | Schema/data drifts toward resembling employer's real system | Low | High | Mitigating |
-| R-09 | Academic | Course rubric diverges from the assumed deliverable plan | Medium | High | Monitoring |
-| R-10 | Schedule | Sprint 6 buffer erodes from earlier slippage | Medium | High | Monitoring |
+| R-09 | Academic | Course rubric diverges from the assumed deliverable plan | Medium | High | Closed |
+| R-10 | Schedule | Sprint 6 buffer erodes from earlier slippage | Medium | High | Closed |
 | R-11 | External / Budget | Vendor pricing or model access changes mid-project | Medium | Medium | Open |
 | R-12 | Technical / External | MCP/A2A ecosystem churn breaks a dependency | Medium | Medium | Mitigating |
 | R-13 | Data / ML | Generated comments don't match their requested sentiment | Medium | High | Mitigating |
@@ -36,7 +38,7 @@
 | R-18 | Verification / Evaluation | Misinterpreted questions pass as verified | Medium | High | Open |
 | R-19 | Deployment / ML | The sentiment model weights have no path into a Cloud Run image, so `ops-sentiment` cannot start | High | Medium | Closed |
 | R-20 | Technical / Deployment | Cloud SQL `max_connections` (60 on `db-f1-micro`) is exceeded by instance fan-out during a rollout | Low | Medium | Monitoring |
-| R-21 | Budget / Availability | Paid balance runs out during a grading window | Medium | High | Open |
+| R-21 | Budget / Availability | Paid balance runs out during a grading window | Medium | High | Closed |
 
 ---
 
@@ -153,6 +155,8 @@
 
 **Update 2026-11-23 (the full rehearsal; owner present; assistant-drafted; evidence from `evals/results/rehearsal/2026-11-23/`):** The run-through that the update above named has happened. **Cold:** after the services had been idle, the first question (reporting, with the orchestrator, reporting and QA all cold, started in series) took 51.3 s in the browser; the sentiment and forecast questions, each starting one cold specialist behind a warm orchestrator, took 23.4 and 20.1 s; all three were `answered` and `verified` inside the 120 s ceiling, and the six autoscale starts all passed their probes (L-106, note of 2026-11-23). **Warm** (minimum instances of 1, ADR-122): 14 specialist-path answers took 2.4 to 5.1 s in the browser (median 2.6 s over the 11 readings taken; the first answer after the raise was the 5.1 s one), and a question 21 min 37 s after the last request, which would have found every service cold without the minimums, took 2.6 s. That is the evidence that the warm instances hold for a demonstration-length session. **The cold figure is one session.** The short cold look of 2026-12-04 is still to come, and the status in the table is unchanged. **Status unchanged.**
 
+**Update 2026-12-08 (assistant-drafted; from `evals/results/check/2026-12-04/summary.md` and `evals/results/demo/2026-12-05/summary.md`):** The short cold look named above was taken on 2026-12-04, on build `8ec22db`: the first question took 51.3 s in the browser and was answered and verified, with the orchestrator, reporting and QA starting cold in series behind a gateway already warm; about 46 s of it was cold start, and no probe failure was logged. It is one observation. Warm on 2026-12-05, the 12 questions of the day took at most 5.34 s at the gateway and none was degraded. Status unchanged.
+
 ### R-06 — A2A overhead consumes disproportionate solo dev time
 **Description:** A2A's Agent Cards and task-lifecycle machinery are more plumbing than a single-codebase system strictly needs. Solo, on a fixed timeline, that overhead is a real opportunity cost.
 **Mitigation:** Sprint 2 is deliberately the proof sprint for this exact risk — if the A2A path is disproportionately slow to stand up, that's the signal to reconsider before three more agents are built on top of it. No fallback plan currently drafted; if this risk is realized, the honest move is a documented scope conversation, not silent workarounds.
@@ -234,6 +238,8 @@
 
 **Status: Monitoring, unchanged. The owner decides at the next review whether it changes.** The review the 2026-11-11 update asked for has its inputs; this note does not hold it.
 
+**Update 2026-12-08 (owner-decided 2026-12-06; assistant-drafted):** **Closed.** The 2026-11-11 update set the condition (close once the 12-05 submission is made) and the 2026-11-23 update recorded the slot and criteria. The demonstration ran on 2026-12-05 and every course deliverable is submitted (owner-reported 2026-12-06; `docs/sprint-log.md`, course close-out).
+
 ### R-10 — Sprint 6 buffer erodes from earlier slippage
 **Description:** Sprint 6 is the only planned buffer in a 12-week solo timeline. Without a second person creating schedule pressure, slippage in Sprints 1–5 tends to get quietly absorbed rather than confronted.
 **Mitigation:** Treat any missed sprint goal as an immediate scope conversation at that sprint's retro, not something to "catch up on later." Scope expansion is only considered if genuinely ahead, per the working agreement.
@@ -258,6 +264,10 @@
 **Update 2026-10-18 (Sprint 6 boundary review, S6-C1; owner-decided 2026-10-18; assistant-drafted):** Reviewed. The buffer is larger again: Sprint 6 closed on 2026-10-18, day 4 of a sprint planned to 10-25, and the buffer runs 2026-10-19 to 12-05, about seven weeks (ADR-113, which supersedes ADR-109's dates in part). The work is the 6.5 scope with the FR-03 attempt timeboxed to end by 11-08, the evaluation report (draft 11-08, final 12-01) and the presentation (draft 11-22, rehearsal 11-29); slippage lands on 6.5 first. Status stays Monitoring.
 
 **Update 2026-11-11 (audit follow-up, finding F-19; owner-decided 2026-11-11; assistant-drafted):** The 2026-10-18 line above still carries "the presentation (draft 11-22, rehearsal 11-29)"; it is not edited. Those targets were replaced. ADR-117 made the final package "code, a documentation packet and a live demonstration" with no slide file, and replaced the buffer targets "presentation draft 11-22, rehearsal 11-29". ADR-119 then removed the backup recording and the "By 11-29 | Rehearsal" row (`decisions-log.md`, ADR-119, Date line). **The presentation is the live demonstration, with the slot to be announced about 11-15 to 11-22 and chosen by the owner; the date is `[TBD]`, preferably inside Window B, 2026-12-01 to 12-12** (`deploy/RUNBOOK_DEMO.md:12-13`). The only live run-through is the day before it (`deploy/RUNBOOK_DEMO.md`, A3). The final submission stays 12-05 (ADR-117). No status change is made here: Monitoring.
+
+*2026-12-08 (ADR-126; assistant-drafted.)* The "no slide file" statement in the update above is out of date: the PowerPoint deck became a required, submitted deliverable (ADR-126).
+
+**Update 2026-12-08 (owner-decided 2026-12-06; assistant-drafted):** **Closed.** No buffer is left to erode, and the final date of 2026-12-05 was met (owner-reported 2026-12-06; `docs/sprint-log.md`, course close-out).
 
 ### R-11 — Vendor pricing or model access changes mid-project
 **Description:** Gemini pricing, free-tier rate limits, or model availability could change over a 12-week window in ways that affect the budget plan (see ADR-029).
@@ -452,6 +462,8 @@ The same steps are in the README's "Local environment recovery". Check the memor
 
 **Update 2026-11-11 (audit follow-up, finding F-19; owner-decided 2026-11-11; assistant-drafted):** The 2026-10-28 line above says the next check is "before the 6.5 deploy window"; that window ran on 2026-10-28, and three more deploy sessions followed (2026-10-30, 2026-11-10, 2026-11-11; `docs/deploy-window-log.md`). **The balance check that now matters precedes Window B (2026-12-01 to 12-12, ADR-118)**, against the $5 floor of ADR-105. Latest reading: **$6.15**, owner-read at 14:56 CST on 2026-11-11, after the L-106 attempt 2 session (`docs/deploy-window-log.md:726`); the reading before it was $6.18 (owner-read 11:30 CST, `:710`). It is above the floor. Auto-reload is still off and the balance is still not watched programmatically. Status unchanged: Open.
 
+**Update 2026-12-08 (owner-decided 2026-12-06; assistant-drafted):** **Closed.** No grading window remains (ADR-127). The last balance reading was $6.11, owner-read at the 2026-12-05 preflight (`evals/results/demo/2026-12-05/summary.md`). The exposure, the paid balance running out during a live session, carries to any future owner session, which reads the balance first (ADR-110).
+
 ---
 
 ## Closed / Realized Risks
@@ -462,3 +474,6 @@ The same steps are in the README's "Local environment recovery". Check the memor
 - **R-15 — Provider capacity.** Realized 2026-10-13: the free tier returned 504s; mitigated by moving the deployed services to the paid key (ADR-104, ADR-105). The detail stays under R-15 above.
 - **R-19 — The sentiment model weights have no path into a Cloud Run image.** Closed 2026-10-13: resolved by ADR-100 and verified serving. The detail stays under R-19 above.
 - **R-14 — Environment parity: verified only against local Docker Postgres.** Closed 2026-10-14 (added to this list 2026-11-11, audit finding F-18; the summary table and the 2026-10-14 update already read Closed): did not materialise. All nine migrations ran unchanged on Cloud SQL on 2026-10-08 (27 s, roles and `PUBLIC` revokes included), and after the Sprint 5 full deploy (2026-10-13) the sentiment backfill's rows and hashes matched the local table and the forecast service answered a question on the deployed system. The detail stays under R-14 above.
+- **R-09 — Course rubric diverges from the assumed deliverable plan.** Closed 2026-12-06: every course deliverable is submitted and the demonstration ran on 2026-12-05. The detail stays under R-09 above.
+- **R-10 — Sprint 6 buffer erodes from earlier slippage.** Closed 2026-12-06: the final date was met and no buffer remains. The detail stays under R-10 above.
+- **R-21 — Paid balance runs out during a grading window.** Closed 2026-12-06: no grading window remains (ADR-127); a future owner session reads the balance first (ADR-110). The detail stays under R-21 above.

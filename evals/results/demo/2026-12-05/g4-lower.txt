@@ -1,0 +1,45 @@
+# G4 lower readback at 2026-12-05T21:11:37Z
+=== audit: update calls since 21:09Z
+2026-12-05T21:11:11.926060Z	ops-gateway
+2026-12-05T21:11:16.106301Z	ops-orchestrator
+2026-12-05T21:11:19.988032Z	ops-reporting
+2026-12-05T21:11:24.162498Z	ops-sentiment
+2026-12-05T21:11:28.196616Z	ops-forecast
+2026-12-05T21:11:32.129637Z	ops-qa
+=== ops-gateway
+ops-gateway-00005-m67	{'latestRevision': True, 'percent': 100}	Ready	True
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same; export: same
+=== ops-orchestrator
+ops-orchestrator-00012-t27	{'latestRevision': True, 'percent': 100}	Ready	True
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same; export: same
+=== ops-reporting
+ops-reporting-00010-xtq	{'latestRevision': True, 'percent': 100}	Ready	True
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same; export: same
+=== ops-sentiment
+ops-sentiment-00006-8jp	{'latestRevision': True, 'percent': 100}	Ready	True
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same; export: same
+=== ops-forecast
+ops-forecast-00006-nsf	{'latestRevision': True, 'percent': 100}	Ready	True
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same; export: same
+=== ops-qa
+ops-qa-00007-w9l	{'latestRevision': True, 'percent': 100}	Ready	True
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same; export: same
+=== end

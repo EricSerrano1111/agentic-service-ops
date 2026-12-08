@@ -1,0 +1,98 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/description: Orchestrator that routes questions to specialist
+      agents over A2A
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/maxScale: '20'
+    run.googleapis.com/minScale: '1'
+    run.googleapis.com/urls: '["https://ops-orchestrator-587647038690.us-central1.run.app","https://ops-orchestrator-vszrpegifq-uc.a.run.app"]'
+  labels:
+    app: agentic-service-ops
+    cloud.googleapis.com/location: us-central1
+    component: deploy
+  name: ops-orchestrator
+  namespace: '587647038690'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/cpu-throttling: 'false'
+        run.googleapis.com/sessionAffinity: 'false'
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        client.knative.dev/nonce: kkdyhdzgjo
+        run.googleapis.com/startupProbeType: Custom
+    spec:
+      containerConcurrency: 8
+      containers:
+      - env:
+        - name: ORCHESTRATOR_PORT
+          value: '8080'
+        - name: A2A_AUTH
+          value: google_id_token
+        - name: AGENT_REPORTING_URL
+          value: https://ops-reporting-587647038690.us-central1.run.app
+        - name: AGENT_SENTIMENT_URL
+          value: https://ops-sentiment-587647038690.us-central1.run.app
+        - name: AGENT_FORECAST_URL
+          value: https://ops-forecast-587647038690.us-central1.run.app
+        - name: AGENT_QA_URL
+          value: https://ops-qa-587647038690.us-central1.run.app
+        - name: A2A_TIMEOUT_S
+          value: '60'
+        - name: ROUTE_TIMEOUT_S
+          value: '30'
+        - name: LLM_MODE
+          value: paid
+        - name: GEMINI_MODEL_ORCHESTRATOR
+          value: gemini-3.5-flash-lite
+        - name: LOG_LEVEL
+          value: INFO
+        - name: GOOGLE_AI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: gemini-api-key
+        - name: GOOGLE_AI_API_KEY_PAID
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: gemini-api-key-paid
+        - name: LLM_MAX_REQUESTS
+          value: '1500'
+        - name: LLM_MAX_SPEND_USD
+          value: '1.00'
+        image: us-central1-docker.pkg.dev/a2a-agentic-service-ops-gcp/agentic-service-ops/orchestrator:8ec22db032f8b5e66da166eeb0a84de84b2d4784
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 30
+          timeoutSeconds: 5
+        name: orchestrator
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 40
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 2
+          periodSeconds: 3
+          timeoutSeconds: 3
+      serviceAccountName: run-orchestrator@a2a-agentic-service-ops-gcp.iam.gserviceaccount.com
+      timeoutSeconds: 300
+  traffic:
+  - latestRevision: true
+    percent: 100

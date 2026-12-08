@@ -1,0 +1,60 @@
+# G4 final reads at 2026-12-05T21:15:59Z
+=== trigger disabled:
+True
+=== gateway /api/ask POSTs since Pacific midnight (timestamp, status, latency)
+2026-12-05T19:08:11.356122Z	200	5.338426989s
+2026-12-05T19:10:27.608145Z	200	3.197209323s
+2026-12-05T19:11:37.023278Z	200	2.996969292s
+2026-12-05T19:15:53.579552Z	200	2.708550506s
+2026-12-05T20:34:02.750359Z	200	2.533649593s
+2026-12-05T20:35:09.503735Z	200	2.874231772s
+2026-12-05T20:35:42.993214Z	200	2.210120963s
+2026-12-05T20:36:33.432040Z	200	1.027671997s
+2026-12-05T20:37:01.218322Z	200	0.730010992s
+2026-12-05T20:37:32.237179Z	200	2.292513713s
+2026-12-05T20:37:45.515933Z	200	2.398757977s
+2026-12-05T20:38:08.358Z	200	0.624375394s
+=== orchestrator outcomes since t0 (timestamp, outcome, route, duration_ms)
+2026-12-05T19:08:16.686878Z	answered	reporting	5189.5
+2026-12-05T19:10:30.806078Z	answered	sentiment	3013.2
+2026-12-05T19:11:40.022340Z	answered	forecast	2853.1
+2026-12-05T19:15:56.287696Z	answered	sentiment	2548.3
+2026-12-05T20:34:05.274400Z	answered	reporting	2445.7
+2026-12-05T20:35:12.378632Z	answered	sentiment	2725.4
+2026-12-05T20:35:45.195900Z	answered	forecast	2163.5
+2026-12-05T20:36:34.460658Z	needs_clarification	ambiguous	780.5
+2026-12-05T20:37:01.942280Z	declined	out_of_scope	683.1
+2026-12-05T20:37:34.522579Z	needs_clarification	reporting	2254
+2026-12-05T20:37:47.907938Z	answered	reporting	2275.9
+2026-12-05T20:38:08.977991Z	declined	out_of_scope	588.5
+=== non-ok outcomes any service since t0
+2026-12-05T20:36:34.460658Z	ops-orchestrator	needs_clarification	
+2026-12-05T20:36:34.467517Z	ops-gateway	needs_clarification	
+2026-12-05T20:37:01.942280Z	ops-orchestrator	declined	
+2026-12-05T20:37:01.948074Z	ops-gateway	declined	
+2026-12-05T20:37:34.522579Z	ops-orchestrator	needs_clarification	
+2026-12-05T20:37:34.529800Z	ops-gateway	needs_clarification	
+2026-12-05T20:38:08.977991Z	ops-orchestrator	declined	
+2026-12-05T20:38:08.983345Z	ops-gateway	declined	
+=== failed agent tasks (code) since t0
+2026-12-05T20:37:33.768889Z	ops-reporting	technician_ambiguous
+=== all instance starts since t0
+2026-12-05T19:03:24.632347Z	ops-qa	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance s
+2026-12-05T19:03:24.636846Z	ops-reporting	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Ins
+2026-12-05T19:03:24.638191Z	ops-orchestrator	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - 
+2026-12-05T19:03:24.645377Z	ops-sentiment	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Ins
+2026-12-05T19:03:24.648067Z	ops-forecast	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Inst
+2026-12-05T19:03:24.683861Z	ops-gateway	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Insta
+=== probe failures since t0
+=== shutdown lines since t0
+2026-12-05T21:12:41.648639Z	ops-sentiment
+2026-12-05T21:12:42.248597Z	ops-sentiment
+2026-12-05T21:12:44.836676Z	ops-reporting
+2026-12-05T21:12:45.217065Z	ops-gateway
+2026-12-05T21:12:45.323060Z	ops-forecast
+2026-12-05T21:12:45.335118Z	ops-reporting
+2026-12-05T21:12:45.521277Z	ops-forecast
+2026-12-05T21:12:47.539610Z	ops-qa
+2026-12-05T21:12:48.048031Z	ops-orchestrator
+=== llm attempt failed since t0
+=== end

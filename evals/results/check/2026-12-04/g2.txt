@@ -1,0 +1,34 @@
+﻿21:42:15 CT | op: UPDATE	DONE	2026-12-05T03:41:08.794+00:00	2026-12-05T03:41:51.764+00:00 | db: STOPPED	NEVER
+21:42:35 CT | op: UPDATE	DONE	2026-12-05T03:41:08.794+00:00	2026-12-05T03:41:51.764+00:00 | db: STOPPED	NEVER
+STABLE: STOPPED NEVER on two consecutive reads after the stop operation DONE
+=== ops-gateway ops-gateway-00005-m67	100	ops-gateway-00005-m67
+spec.traffic: { "spec": { "traffic": [ { "latestRevision": true, "percent": 100 } ] } }
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-orchestrator ops-orchestrator-00012-t27	100	ops-orchestrator-00012-t27
+spec.traffic: { "spec": { "traffic": [ { "latestRevision": true, "percent": 100 } ] } }
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-reporting ops-reporting-00010-xtq	100	ops-reporting-00010-xtq
+spec.traffic: { "spec": { "traffic": [ { "latestRevision": true, "percent": 100 } ] } }
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-sentiment ops-sentiment-00006-8jp	100	ops-sentiment-00006-8jp
+spec.traffic: { "spec": { "traffic": [ { "latestRevision": true, "percent": 100 } ] } }
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-forecast ops-forecast-00006-nsf	100	ops-forecast-00006-nsf
+spec.traffic: { "spec": { "traffic": [ { "latestRevision": true, "percent": 100 } ] } }
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-qa ops-qa-00007-w9l	100	ops-qa-00007-w9l
+spec.traffic: { "spec": { "traffic": [ { "latestRevision": true, "percent": 100 } ] } }
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+trigger disabled: True

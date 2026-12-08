@@ -1,5 +1,11 @@
 # Runbook: the live demonstration (ADR-117 item 6)
 
+*2026-12-08 (owner-decided 2026-12-06; assistant-drafted.)* **Historical from 2026-12-06 (ADR-127).** The demonstration ran on 2026-12-05 (`evals/results/demo/2026-12-05/`). This runbook is no longer maintained, and its superseded lines are left as written, including "No slides", the "browser window only" sharing lines, the tab list and segment 6a (ADR-125, ADR-126). **Still true for any future session:**
+- Section H's warm-instance procedure, as observed on 2026-11-23 (section H's note of that date) and 2026-12-05 (`evals/results/demo/2026-12-05/summary.md`).
+- How long instances take to start. 2026-11-23: 72 to 92 s after each service's own `--min` call (`evals/results/rehearsal/2026-11-23/summary.md`). 2026-12-05: 86 s after the first call, with all probes passing about 2 minutes after it (`evals/results/demo/2026-12-05/summary.md`).
+
+**Superseded:** section H's `!` forms set shell variables (`P=...`). Since 2026-12-04, `!` commands use the literal project id, no shell variables and `--quiet` on Cloud SQL patches, each confirmed by a read-back (ADR-127).
+
 Written 2026-10-29 (ADR-117 item 6; owner inputs 2026-10-29; assistant-drafted). Not yet run. Windows
 PowerShell 5.1, from the repo root, with `.venv` built. Every `gcloud` command carries `--project`.
 

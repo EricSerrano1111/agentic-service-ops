@@ -1,0 +1,32 @@
+# G3 smoke check readback at 2026-12-05T19:13:53Z
+=== all 'Starting new instance' lines since t0
+2026-12-05T19:03:24.632347Z	ops-qa	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance s
+2026-12-05T19:03:24.636846Z	ops-reporting	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Ins
+2026-12-05T19:03:24.638191Z	ops-orchestrator	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - 
+2026-12-05T19:03:24.645377Z	ops-sentiment	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Ins
+2026-12-05T19:03:24.648067Z	ops-forecast	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Inst
+2026-12-05T19:03:24.683861Z	ops-gateway	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Insta
+=== gateway /api/ask POSTs since Pacific midnight (timestamp, status, latency)
+2026-12-05T19:08:11.356122Z	200	5.338426989s
+2026-12-05T19:10:27.608145Z	200	3.197209323s
+2026-12-05T19:11:37.023278Z	200	2.996969292s
+=== answer outcomes/routes since t0
+2026-12-05T19:08:12.499086Z	ops-orchestrator	ok		
+2026-12-05T19:08:14.826831Z	ops-reporting	ok		
+2026-12-05T19:08:16.672292Z	ops-qa	ok		
+2026-12-05T19:08:16.686878Z	ops-orchestrator	answered	reporting	5189.5
+2026-12-05T19:08:16.694624Z	ops-gateway	answered		
+2026-12-05T19:10:28.457848Z	ops-orchestrator	ok		
+2026-12-05T19:10:29.319568Z	ops-sentiment	ok		
+2026-12-05T19:10:30.791686Z	ops-qa	ok		
+2026-12-05T19:10:30.806078Z	ops-orchestrator	answered	sentiment	3013.2
+2026-12-05T19:10:30.815042Z	ops-gateway	answered		
+2026-12-05T19:11:37.792139Z	ops-orchestrator	ok		
+2026-12-05T19:11:38.758560Z	ops-forecast	ok		
+2026-12-05T19:11:40.008016Z	ops-qa	ok		
+2026-12-05T19:11:40.022340Z	ops-orchestrator	answered	forecast	2853.1
+2026-12-05T19:11:40.030002Z	ops-gateway	answered		
+=== shutdown lines since t0
+=== llm attempt failed since t0
+=== end
+# G3 result: owner sign-in 13:07 Central (normal window; expires ~01:07 12-06). UI: Q1 5.4 s, Q2 3.3 s, Q3 3.1 s, all answered + verified. Gateway: 200 at 5.34 s / 3.20 s / 3.00 s; routes reporting/sentiment/forecast, outcome answered; no new instance start beyond the six MIN_INSTANCE at 19:03:24Z; no shutdown; no llm retry. /api/ask today: 3 (headroom 47 of 50). Warm and ready.

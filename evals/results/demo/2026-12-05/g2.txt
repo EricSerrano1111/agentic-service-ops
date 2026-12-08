@@ -1,0 +1,82 @@
+# G2 readback at 2026-12-05T19:04:17Z, t0=2026-12-05T19:01:58Z
+=== ops-gateway
+ops-gateway-00005-m67	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '20'
+    run.googleapis.com/minScale: '1'
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same
+export diff vs G0:
+    9a10
+    >     run.googleapis.com/minScale: '1'
+=== ops-orchestrator
+ops-orchestrator-00012-t27	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '20'
+    run.googleapis.com/minScale: '1'
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same
+export diff vs G0:
+    9a10
+    >     run.googleapis.com/minScale: '1'
+=== ops-reporting
+ops-reporting-00010-xtq	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '10'
+    run.googleapis.com/minScale: '1'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same
+export diff vs G0:
+    9a10
+    >     run.googleapis.com/minScale: '1'
+=== ops-sentiment
+ops-sentiment-00006-8jp	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '10'
+    run.googleapis.com/minScale: '1'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same
+export diff vs G0:
+    9a10
+    >     run.googleapis.com/minScale: '1'
+=== ops-forecast
+ops-forecast-00006-nsf	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '10'
+    run.googleapis.com/minScale: '1'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same
+export diff vs G0:
+    9a10
+    >     run.googleapis.com/minScale: '1'
+=== ops-qa
+ops-qa-00007-w9l	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '20'
+    run.googleapis.com/minScale: '1'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+revisions: same
+export diff vs G0:
+    9a10
+    >     run.googleapis.com/minScale: '1'
+=== (b) MANUAL_OR_CUSTOMER_MIN_INSTANCE start lines
+2026-12-05T19:03:24.632347Z	ops-qa	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance started because of customer-configured min-instance
+2026-12-05T19:03:24.636846Z	ops-reporting	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance started because of customer-configured min-i
+2026-12-05T19:03:24.638191Z	ops-orchestrator	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance started because of customer-configured mi
+2026-12-05T19:03:24.645377Z	ops-sentiment	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance started because of customer-configured min-i
+2026-12-05T19:03:24.648067Z	ops-forecast	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance started because of customer-configured min-in
+2026-12-05T19:03:24.683861Z	ops-gateway	Starting new instance. Reason: MANUAL_OR_CUSTOMER_MIN_INSTANCE - Instance started because of customer-configured min-ins
+=== (c) probe succeeded
+2026-12-05T19:03:30.094215Z	ops-gateway	STARTUP HTTP probe succeeded after 2 attempts for container "gateway" on port 8080 path "/healthz".
+2026-12-05T19:03:35.893043Z	ops-orchestrator	STARTUP HTTP probe succeeded after 4 attempts for container "orchestrator" on port 8080 path "/healthz".
+2026-12-05T19:03:36.479626Z	ops-forecast	STARTUP HTTP probe succeeded after 4 attempts for container "mcp-volume" on port 8103 path "/readyz".
+2026-12-05T19:03:36.483132Z	ops-sentiment	STARTUP HTTP probe succeeded after 4 attempts for container "mcp-feedback" on port 8102 path "/readyz".
+2026-12-05T19:03:39.464771Z	ops-qa	STARTUP HTTP probe succeeded after 5 attempts for container "agent-qa" on port 8080 path "/readyz".
+2026-12-05T19:03:42.609755Z	ops-reporting	STARTUP HTTP probe succeeded after 6 attempts for container "mcp-incidents" on port 8101 path "/readyz".
+2026-12-05T19:03:47.834162Z	ops-forecast	STARTUP HTTP probe succeeded after 4 attempts for container "agent-forecast" on port 8080 path "/readyz".
+2026-12-05T19:03:47.862758Z	ops-sentiment	STARTUP HTTP probe succeeded after 4 attempts for container "agent-sentiment" on port 8080 path "/readyz".
+2026-12-05T19:04:00.085096Z	ops-reporting	STARTUP HTTP probe succeeded after 6 attempts for container "agent-reporting" on port 8080 path "/readyz".
+=== (c) probe failed
+=== (d) shutdown lines
+=== end
+# G2 result: raise calls 19:01:58Z-19:02:19Z (audit log, ReplaceService); six MIN_INSTANCE starts 19:03:24Z; nine probe successes 19:03:30Z-19:04:00Z; no probe failure; no shutdown; service-level minScale '1' on all six; revisions same; spec.traffic unchanged; export diff = only the added minScale line. Owner ran the raise at '!' before the assistant recorded t0; t0 taken from the audit log.

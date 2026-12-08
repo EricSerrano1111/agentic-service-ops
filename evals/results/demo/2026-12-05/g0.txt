@@ -1,0 +1,51 @@
+# G0 capture 2026-12-05T18:24:53Z (Git Bash)
+=== ops-gateway
+ops-gateway-00005-m67	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '1'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-orchestrator
+ops-orchestrator-00012-t27	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-reporting
+ops-reporting-00010-xtq	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-sentiment
+ops-sentiment-00006-8jp	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-forecast
+ops-forecast-00006-nsf	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '10'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== ops-qa
+ops-qa-00007-w9l	{'latestRevision': True, 'percent': 100}
+    run.googleapis.com/maxScale: '20'
+        autoscaling.knative.dev/maxScale: '2'
+        autoscaling.knative.dev/minScale: '0'
+=== trigger disabled:
+True
+=== ops-db:
+STOPPED	NEVER
+=== ops-db latest operations:
+TYPE    STATUS  START                          END
+UPDATE  DONE    2026-12-05T03:41:08.794+00:00  2026-12-05T03:41:51.764+00:00
+UPDATE  DONE    2026-12-05T02:35:21.865+00:00  2026-12-05T02:44:09.637+00:00
+UPDATE  DONE    2026-11-24T02:51:15.984+00:00  2026-11-24T02:51:58.713+00:00
+=== repo: main, clean, HEAD e038d8a (read 12:23:32 Central)
+=== invite (scripts/invites.py list, id column stripped): owner-laptop-6 active, expires 2026-12-08T05:54:24Z (2026-12-07 23:54 Central). Note: one expired invite's id (expired 2026-10-13) was printed in a tool result by a header read before stripping; not reproduced here.
+=== /api/ask POSTs at ops-gateway since 2026-12-05T08:00:00Z (Pacific midnight): 0 (cap 50/day, 30/hour)
+=== no service-level minimum on any service (only run.googleapis.com/maxScale at service level)
+=== G0 owner decisions (12:30 Central)
+- Paid balance $6.11 (owner, console). Floor $5: passed.
+- Raise/lower: literal form (project id and region written out), not the runbook's P=/R= form (RUNBOOK_DEMO.md:715, :786). Record the difference for the post-demo runbook note.
+- Stop: literal project id with --quiet. Start: --quiet added for consistency (differs from RUNBOOK_DEMO.md:695, which has no --quiet).
+- Invite-id slip (expired 2026-10-13): record in summary.md; no other action.
+- G1/G4 readback rule accepted: only a new operation started after the owner's command, DONE, then two consecutive expected-state reads.
+- go at 12:30; owner running the start now.

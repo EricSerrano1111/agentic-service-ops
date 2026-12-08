@@ -1,0 +1,1 @@
+﻿zoom (owner-reported 21:28 CT): works fine, no issues in testing; never had to leave the presentation to switch to the web tab; zoom level not stated
