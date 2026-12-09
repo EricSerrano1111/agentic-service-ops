@@ -1481,6 +1481,18 @@ disclosed difference from the evaluated system).
 
 ---
 
+## Portfolio work (from 2026-12-06)
+
+*2026-12-09 (owner-decided 2026-12-09; assistant-drafted.)* The date-defect fix is specified. Nothing is built or deployed.
+- **Specified:** ADR-128 (supersedes ADR-050 and ADR-068 in part), data dictionary §6, "Resolving the question's period", and an update under L-113, with a pointer under L-38 and L-100.
+- **Choices that had been open, now decided:**
+  - An unrecognised period is declined (`period_not_supported`), not answered for a default range.
+  - The period declines are declines (outcome `not_available`), not HTTP 422 errors.
+  - A `next` kind is added to the period expression; it is always declined here, because future periods belong to the forecast agent.
+- **Next:** the build and its gate (G1 to G4 in ADR-128) are the next prompt.
+
+---
+
 ## Cumulative Summary
 *(fill in progressively — one line per sprint, for a fast look-back when writing the evaluation report and final presentation)*
 

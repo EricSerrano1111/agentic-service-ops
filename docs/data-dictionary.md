@@ -375,6 +375,89 @@ All 23 vocabularies are implemented once, as `StrEnum` classes in `packages/db_m
 
 Define these once, here. If the reporting agent and the QA agent each compute them independently from prose, they will disagree, and you'll spend a sprint debugging a discrepancy that's actually a specification gap.
 
+### Resolving the question's period (rules written 2026-12-09 for ADR-128; owner-decided 2026-12-09; assistant-drafted)
+
+The reporting and sentiment agents turn the question's period into dates with code, from these rules. QA implements the same rules in its own code and checks the result. The parse model never writes a date: it returns a **period expression**. The forecast agent's period rules (ADR-072) are separate and unchanged.
+
+**1. Constants.** The as-of date **A** is the configured as-of date, 2026-08-30 by default (ADR-050). The data window **W** runs from **2023-09-04** to **A**. W is the same window the tools validate against today, and both values come from one setting. *[code: the build prompt confirms where these values are set, and that the sentiment tool uses the same W; it stops if they differ.]* Dates are inclusive UTC days (the "Date filters" above).
+
+**2. Units.** A *month* is a calendar month; a *quarter* is a calendar quarter (Q1 is January to March); a *year* is a calendar year; a *week* is an ISO week, Monday to Sunday; a *day* is a UTC day. "The unit containing A" is the month, quarter, year or week in which A falls.
+
+**3. The period expression** (what the parse returns). Exactly one kind:
+
+| Kind | Fields | Wording it stands for (examples, not a closed list) |
+|---|---|---|
+| `none` | — | no period named |
+| `all_time` | — | "full history", "all time", "overall", "ever", "since records began" |
+| `previous` | `unit` (week, month, quarter, year) | "last month", "previous quarter", "last year", "last week" |
+| `current` | `unit` (week, month, quarter, year) | "this month", "this quarter", "this year", "year to date" |
+| `next` | `unit` (week, month, quarter, year), `n` (default 1) | "next month", "next quarter", "the next 8 weeks" (always after A, so always declined here; future periods belong to the forecast agent) |
+| `past` | `unit` (day, week, month, quarter), `n` (1 to 120) | "past 6 months", "last 12 months", "past 30 days", "past two quarters"; "past year" is `past`, month, 12; "past N years" is `past`, month, 12×N |
+| `named` | `unit` (month, quarter, year), `month` or `quarter` (when the unit is month or quarter), `year` (optional except for unit year) | "in July 2026", "in August", "Q3 2026", "in 2025" |
+| `range` | `start` and `end`, each a point (`granularity`: day, month, quarter or year, plus its value); `end` may be open | "from September 2023 through August 2026", "since September 2025", "between 1 March and 15 April 2026", "up to June 2026" (open start) |
+| `unrecognised` | — | a period that none of the kinds above can express, such as "since the app update" or "during the holidays" |
+
+"Last month" with no number is `previous`; "last N months" with a number is `past`. "Past month" with no number is `past`, month, 1.
+
+**4. From expression to requested dates** (before trimming):
+- `none`: the existing defaults, flagged as assumed. Reporting uses the previous calendar month (ADR-050). Sentiment uses the six calendar months ending with the unit containing A for a trend question (sentiment rule 3), and otherwise the previous calendar month.
+- `all_time`: W.
+- `previous`: the whole unit before the one containing A.
+- `current`: from the first day of the unit containing A through A.
+- `next`: the `n` units after the one containing A.
+- `past`, unit month, quarter or week: the `n` units ending with the unit containing A, from the first day of the first through A. Unit day: from A − (n − 1) days through A.
+- `named`: the whole named unit. With no year: the most recent occurrence whose first day is on or before A.
+- `range`: the start point expands to the first day of its unit, and the end point to the last day of its unit. An open end is A; an open start is the first day of W.
+- `unrecognised`: no dates; see rule 6.
+
+**5. Checks and trimming,** in this order, on the requested dates:
+1. **Backwards.** If the requested end is before the requested start, the question is declined (`range_backwards`). No figure and no query. The decline text shows both requested dates.
+2. **Outside the data.** If the requested range does not overlap W, the question is declined (`range_outside_data`). No figure and no query. The decline text states W.
+3. **Trim.** Otherwise the resolved range is the requested range intersected with W. When the intersection differs from the requested range, `range_trimmed` is true and the requested dates are kept as `requested_start` and `requested_end`.
+
+`range_assumed` is true only for `none`. Defaults never need trimming. `current`, `past` and an open-ended `range` end on A by definition, so ending on A is not a trim.
+
+**6. An unrecognised period.** Declined (`period_not_supported`), with a fixed text that names the supported kinds of wording (owner-decided 2026-12-09). It is never answered for a default range. This changes golden item G04 ("since the app update"), which is spent.
+
+**7. What the answer says.**
+- The resolved `start` and `end` are the answer's range, as today.
+- When `range_trimmed` is true, the answer text adds one fixed sentence: "The data covers <W start> to <W end>, so this answer covers <start> to <end>." Its dates are ISO dates, so they are not text slots ("Answer text", rule 1).
+- An answer never says the question named no dates unless the kind was `none`.
+- The three declines above are declines (an `answered`-shaped response with outcome `not_available`, a template text, no figures and the parsed request attached), not HTTP 422 errors (owner-decided 2026-12-09). The user then sees the "Interpreted as" line with the dates it read. `invalid_range` stays as the tools' backstop.
+
+**8. QA.** The check `period_matches_definition` (class `figures`) recomputes the requested dates, the resolved dates, `range_trimmed` and `range_assumed` from the parsed `period` and the constants, by these rules, and requires the agent's values to equal them. It also requires the trim sentence when `range_trimmed` is true, and requires its absence otherwise. A mismatch fails the answer (`qa_status: failed`), with fixed wording naming the field, never a value. A wrong *kind* (the model reading "full history" as `none`) is a misreading; it is not caught here (L-74). It is visible to the user on the "Interpreted as" line.
+
+**9. Worked examples** (A = 2026-08-30, a Sunday; W = 2023-09-04 to 2026-08-30). Both resolvers are tested against every row.
+
+| Wording | Expression | Resolved | Flag |
+|---|---|---|---|
+| (no period), reporting | `none` | 2026-07-01 to 2026-07-31 | assumed |
+| (no period), sentiment trend | `none` | 2026-03-01 to 2026-08-30 | assumed |
+| "last month" | `previous` month | 2026-07-01 to 2026-07-31 | |
+| "this month" | `current` month | 2026-08-01 to 2026-08-30 | |
+| "last quarter" | `previous` quarter | 2026-04-01 to 2026-06-30 | |
+| "this year" | `current` year | 2026-01-01 to 2026-08-30 | |
+| "last year" | `previous` year | 2025-01-01 to 2025-12-31 | |
+| "last week" | `previous` week | 2026-08-17 to 2026-08-23 | |
+| "past six months" | `past` month 6 | 2026-03-01 to 2026-08-30 | |
+| "past month" | `past` month 1 | 2026-08-01 to 2026-08-30 | |
+| "last 12 months" / "past year" | `past` month 12 | 2025-09-01 to 2026-08-30 | |
+| "past two quarters" | `past` quarter 2 | 2026-04-01 to 2026-08-30 | |
+| "past 2 weeks" | `past` week 2 | 2026-08-17 to 2026-08-30 | |
+| "past 30 days" | `past` day 30 | 2026-08-01 to 2026-08-30 | |
+| "in July 2026" | `named` month 7, 2026 | 2026-07-01 to 2026-07-31 | |
+| "in August" | `named` month 8, no year | 2026-08-01 to 2026-08-30 | trimmed (asked to 08-31) |
+| "in September" | `named` month 9, no year | 2025-09-01 to 2025-09-30 | |
+| "Q3 2026" | `named` quarter 3, 2026 | 2026-07-01 to 2026-08-30 | trimmed (asked to 09-30) |
+| "in 2023" | `named` year 2023 | 2023-09-04 to 2023-12-31 | trimmed (asked from 01-01) |
+| "from September 2023 through August 2026" | `range` month 2023-09 to month 2026-08 | 2023-09-04 to 2026-08-30 | trimmed (asked 09-01 to 08-31) |
+| "since September 2025" | `range` month 2025-09 to open | 2025-09-01 to 2026-08-30 | |
+| "full history" / "all time" | `all_time` | 2023-09-04 to 2026-08-30 | |
+| "August 2026 to January 2026" | `range` month 2026-08 to month 2026-01 | declined, `range_backwards` | |
+| "next month" | `next` month 1 | declined, `range_outside_data` (requested 2026-09-01 to 2026-09-30) | |
+| "in 2022" | `named` year 2022 | declined, `range_outside_data` | |
+| "since the app update" | `unrecognised` | declined, `period_not_supported` | |
+
 ### Sentiment answers (rules written 2026-10-09 from ADR-066, ADR-067, ADR-068 and ADR-087, so the sentiment agent and the QA agent share one written spec)
 
 Where an ADR is silent and the agent's code is the only implementation, the code's behaviour is written down here as the rule; those points are marked *(code)*. Nothing below is new behaviour.
@@ -382,6 +465,7 @@ Where an ADR is silent and the agent's code is the only implementation, the code
 1. **The comment set.** A comment is a `service_feedback` row with text (`feedback_text` not null). The set is the comments whose `submitted_at` falls in the inclusive UTC days of the range, restricted to the site's region (`locations.region` through the request's `location_id`) when one is given. A comment is *scored* when `sentiment_predictions` holds a row for it with the **current `model_version`** only: the SHA-256 of the committed `ml/sentiment/artifacts/bert_v1.manifest.json`.
 2. **Coverage (ADR-067).** `n_comments` = comments in the set; `n_scored` = those that are scored; `complete` = (`n_scored` == `n_comments`). Every figure is computed over the scored comments only. A partial answer opens with its coverage line.
 3. **The range and the bucket.** With dates named, those dates and the requested bucket (`month` by default). With none named: for a trend question the six calendar months ending at the as-of date's month, from the first day of the first of them through the as-of date, in monthly buckets whatever bucket was asked (ADR-068); otherwise the previous calendar month (ADR-050) with the requested bucket.
+   *2026-12-09 (ADR-128; owner-decided 2026-12-09; assistant-drafted.)* The range now comes from "Resolving the question's period". The trend default is unchanged, and named dates are resolved by those rules, not taken as the model wrote them.
 4. **Counts, shares and buckets.** Counts are scored comments by predicted label. A share is a count over `n_scored`, half-up to 4 places as a string, null when `n_scored` is 0. A bucket is a calendar month (`YYYY-MM`) or quarter (`YYYY-Qn`) of `submitted_at` in UTC. Only buckets holding at least one scored comment are listed *(code)*, sorted by name; each lists its scored count, label counts and flagged count, and the buckets sum to the totals.
 5. **Flags (ADR-066).** A prediction is flagged when its calibrated top-class probability is below τ, the `calibration.threshold` of the manifest. The stored `confidence` is that probability rounded to 4 places, and the rule QA enforces for every prediction in the set is `flagged == (confidence < τ)` on the stored values, strictly, **except** when `|confidence − τ| ≤ 0.00005` (half a rounding step of the stored 4-place value): inside that band either flag is accepted, because the decision was made before rounding (owner's ruling 2026-10-09, L-77). The answer's flagged count is the number of flagged predictions in the set; each bucket's is the number in that bucket.
 6. **The trend (ADR-068).** Over the listed buckets sorted by name: the latest listed bucket *(code)* against the pooled earlier listed buckets. With fewer than two buckets the verdict is "needs two periods" and no other trend field is set. The answer names the buckets it compared (`latest_bucket` and `earlier_buckets` in the data, and "Latest month, 2026-08: …" and "Earlier months, 2026-03 to 2026-07: …" in the text) and QA checks both. Otherwise, with `n1`, `x1` the latest bucket's scored and negative counts and `n2`, `x2` the earlier buckets' summed: the sides are *small* when `n1` or `n2` is under 20. The test is the two-sided two-proportion z-test with a pooled standard error: `pooled = (x1 + x2) / (n1 + n2)`, `se = sqrt(pooled × (1 − pooled) × (1/n1 + 1/n2))`, `z = (x1/n1 − x2/n2) / se`, `p = erfc(|z| / √2)`. When `se` is 0 *(code)*, or either side is empty, `z = 0` and `p = 1`, and the verdict must then be "no clear change" (owner's ruling 2026-10-09). The verdict is "rose" when the sides are not small, `p < 0.05` and `x1/n1 > x2/n2`; "fell" when not small, `p < 0.05` and not higher; otherwise "no clear change". The answer reports `z` and `p` rounded to 4 places, both counts on each side and `small_sample`.
@@ -485,6 +569,8 @@ Example: `Area: incident reporting · Measure: SLA compliance · Period: 2026-07
 
 *2026-11-11 (audit follow-up, finding F-25; assistant-drafted; the rule and table above are unchanged.)* **The forecast line is built in a different order from the one the table gives.** As built (`services/api_gateway/src/api_gateway/interpret.py:133-141`) it reads: **Area, Measure, Slice, Period, Horizon, History**, then Not supported when present; a forecast has no Region. The table's order would put Period and Horizon before Slice. The tested behaviour is the as-built order: `test_a_forecast_answer_shows_the_resolved_weeks_and_the_horizon` (`services/api_gateway/tests/test_gateway_display.py:98`) asserts `Area: volume forecast · Measure: weekly service request volume · Slice: all service types · Period: weeks starting 2026-08-31 to 2026-10-19 · Horizon: next 8 weeks` (lines 108 to 112). The reporting and sentiment lines follow the table's order (`interpret.py:91-120`, read, not re-tested here). No code or test is changed.
 
+*2026-12-09 (ADR-128; owner-decided 2026-12-09; assistant-drafted.)* **Period part.** When `range_trimmed` is true, the Period part is followed by "(trimmed: the data covers <W start> to <W end>)". For the three period declines, the Period shows the requested dates, followed by "(end before start)" or "(outside the data)", or is omitted for `period_not_supported`.
+
 **3. `qa_status` wording (exact user-facing words).** `verified` means "the figures are correct for the request as the specialist parsed it" (L-74); it never says the question was understood correctly, so the words are never "verified correct".
 
 | `qa_status` | Words |
@@ -496,6 +582,8 @@ Example: `Area: incident reporting · Measure: SLA compliance · Period: 2026-07
 | `not_applicable` | no verification line |
 
 *2026-10-22 (L-99; ADR-113 item 1; owner-decided 2026-10-18; assistant-drafted.)* **Condition on the verification line.** The verification line is shown only when the response carries figures. It is omitted (as for `not_applicable`) when `outcome` is `needs_clarification`, whatever the `reason`, and when the specialist declined (`outcome` is `not_available`, the orchestrator's pass-through of a specialist's `not_supported` decline). Out-of-scope and multi-domain replies already carry `not_applicable`. The words in the table above are unchanged. Reason: a line saying figures were checked, on a reply with no figures, claims a check with nothing to check (L-99).
+
+*2026-12-09 (ADR-128; owner-decided 2026-12-09; assistant-drafted.)* **Period declines.** The three period declines carry no verification line, as other declines do (the L-99 condition).
 
 **4. Follow-up flag and degraded warning.** When `escalate` is true the UI shows "Sent for follow-up" and the orchestrator's `warning` verbatim. The warning's wording is `degraded.py` `warning_for` (ADR-088): time limit (120 seconds), a dependency unavailable, cost limit, verification unavailable, or "failed verification (checks: …) and is not shown". A response that failed verification never shows its answer figures (ADR-092, rule 3).
 

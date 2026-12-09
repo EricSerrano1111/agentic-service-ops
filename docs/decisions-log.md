@@ -61,7 +61,7 @@
 | 047 | Protocol SDKs pinned (`mcp==2.2.0`, `a2a-sdk==1.1.5`); A2A used as a minimal subset | Accepted |
 | 048 | LLM client policy: free by default, paid opt-in with caps, per-minute vs daily 429, list-price metering, validated structured output, one provider | Accepted — superseded in part by ADR-104 |
 | 049 | Per-role runtime models and thinking levels; the orchestrator stays on `gemini-3.5-flash-lite` (seed set: 28/28 vs 3.7 Flash 27/28) | Accepted — superseded in part by ADR-052 |
-| 050 | Reporting answers resolve relative dates against a fixed as-of date (the dataset end), stated in every answer | Accepted |
+| 050 | Reporting answers resolve relative dates against a fixed as-of date (the dataset end), stated in every answer | Accepted — superseded in part by ADR-128 |
 | 051 | `locations.region`: the customer site's region, stored, written by the generator from the one state-to-region mapping | Accepted — superseded in part by ADR-067 |
 | 052 | Thinking level follows the model called: each model's supported levels in `prices.toml`, default the lowest, a per-role override only if supported | Accepted — supersedes ADR-049 in part |
 | 053 | Routing prompt `route_v2`: forecast covers forward-looking questions about the operation, not only request volume | Accepted |
@@ -79,7 +79,7 @@
 | 065 | BERT training, comparison and latency protocol (pre-registered): fixed recipe, learning-rate budget, paired bootstrap and McNemar comparison, latency budget | Accepted — superseded in part by ADR-067 |
 | 066 | Sentiment model selection, calibration and review threshold (pre-registered): `lr2e-5_v1` epoch 4 as `bert_v1`, temperature scaling, 99% / 20% review threshold | Accepted |
 | 067 | Sentiment predictions stored and scored on arrival (250-comment on-demand cap); two `mcp_feedback` tools; `app_sentiment` gains region access and INSERT on its predictions table | Accepted |
-| 068 | Sentiment agent: one parse call, template answers, a significance-based trend rule, explicit declines | Accepted |
+| 068 | Sentiment agent: one parse call, template answers, a significance-based trend rule, explicit declines | Accepted — superseded in part by ADR-128 |
 | 069 | Forecast protocol (pre-registered): folds A and B, headline holdout, intervals, release gate on fold B (MAPE ≤ 30% and no worse than seasonal naive) | Accepted — superseded in part by ADR-070 |
 | 070 | Forecast gate correction (26-week eligibility, 20% band ceiling) and `volume_v2` with a year-end indicator; decided after fold results, before the holdout | Accepted — superseded in part by ADR-071 |
 | 071 | Forecast serving requires passing on both fold B (ADR-070 gate) and the holdout (MAPE ≤ 20%); shown error is the larger of the two | Accepted |
@@ -139,6 +139,7 @@
 | 125 | A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part) | Accepted — superseded in part by ADR-126 |
 | 126 | The PowerPoint deck is a required, submitted deliverable (supersedes ADR-117 and ADR-125 in part) | Accepted |
 | 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
+| 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — not yet in effect (build and gate pending) |
 
 ---
 
@@ -4479,3 +4480,45 @@ After a start, one question through the gateway confirms the data path before th
 - The owner invite `owner-laptop-6` expired on 2026-12-07. A later live session needs a new owner invite, created in the owner's own terminal, never at `!`.
 - The service fixes listed in `docs/final-pass-checklist.md`, "After the demonstration (code)", are no longer blocked by the freeze. None is scheduled by this entry.
 - **Records:** `docs/sprint-log.md` (course close-out, 2026-12-06); `docs/risk-register.md` (R-09, R-10, R-21 closed); `deploy/RUNBOOK_DEMO.md` and `deploy/RUNBOOK_GRADING.md` (notes written 2026-12-08).
+
+### ADR-128 — Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part)
+*Date: 2026-12-09. Owner-decided 2026-12-09; assistant-drafted. Supersedes in part: ADR-050 (the parsing model writes explicit dates; "an explicit date or month is taken as stated"; a range outside the window "is not clipped"); ADR-068 (the sentiment parse returns a time range); and the yearless-month rule that L-38 records. ADR-046 stands: each specialist still parses its own question with one model call into a typed request. Forecast periods are unchanged: they are already resolved in code (ADR-072).*
+
+**Context:**
+- The local test session of 2026-12-01 failed seven cases, all on date wording (L-113). (a) "Through August 2026" was written as 2026-08-31 and refused, because the data ends 2026-08-30. (b) "Full history" was returned as no period in 7 of 12 asks, so the July default was answered under a verified status, and the answer said that the question named no dates. (c) "Past six months" started on 2026-03-02 in 4 of 6 asks.
+- In reporting and sentiment, the model writes the start and end dates, and everything downstream (the tools, QA, the "Interpreted as" line) trusts them. QA checks the figures for the dates as parsed, so a wrong date passes as verified (L-74).
+- Date handling is already split. The forecast agent resolves periods in code (ADR-072), and the no-period defaults are code (ADR-050, ADR-068). All seven failures are on the side where the model writes the dates.
+- A written date rule does not hold the model: L-38 records it ignoring the yearless-month rule in 3 of 3 runs.
+
+**Decision:**
+1. **The model names the period, and code works out the dates.** The reporting and sentiment parse prompts return a typed `period` expression (a kind from a fixed list, plus its numbers), never dates. Code in each agent turns it into `start` and `end` from one written definition, data dictionary §6, "Resolving the question's period".
+2. **QA works out the dates itself.** QA implements the same §6 definition in its own code (no import from the agents, as for every QA check), recomputes the dates from the parsed `period`, and fails the answer if they differ.
+3. **Ranges are trimmed to the data, and the answer says so.** A range that partly overlaps the data is answered for the part the data covers. The answer text and the "Interpreted as" line both state the trim. A range entirely outside the data is declined.
+4. **"Past N months"** means the N calendar months ending with the as-of month, from the first day of the first of them through the as-of date (2026-03-01 to 2026-08-30 for six). That is the same as the trend default of ADR-068.
+5. **"Full history", "all time" and similar wording** means the whole data window. An answer says that a range was assumed only when the question named no period.
+6. **A month or quarter named without a year** (L-38) means its most recent occurrence that starts on or before the as-of date. "In August" is August 2026, trimmed to 2026-08-30 and said so.
+7. **A backwards range** (L-100: the end before the start) is declined, and the decline shows both dates. It is never silently swapped.
+
+**Alternatives considered:**
+- *Prompt rules alone (option A).* Rejected: the arithmetic stays with the model, and L-38 shows a written date rule being ignored.
+- *Patch the model's dates afterwards (option C).* Rejected: trimming silently and matching keywords on user text hide misreadings instead of removing them.
+- *Keep refusing partial ranges and state the coverage (keeps ADR-050).* Rejected by the owner (2026-12-09): a trim that is stated answers the question asked, minus days that do not exist. ADR-050's objection was to silent clipping.
+- *"Past N months" as exactly N months back, or as N complete months.* Rejected: the first gives the "February 30" problem behind (c), and either would change the existing trend default.
+- *A yearless month as its last complete occurrence (August 2025).* Rejected: L-38 judged the model's reading the likelier intent, and trimming makes the partial month consistent.
+- *Swapping a backwards range.* Rejected: it is a guess, and a mistyped year would be answered for the wrong months.
+
+**Required versus portfolio value.** **Required:** it fixes a recorded correctness defect (L-113, seven failing cases) in the two agents that answer with figures. **Portfolio value, not the reason:** it extends "no model produces a figure" to "no model produces a figure or a date".
+
+**Gate (written here before any model call; the build prompt adds the caps and stop rules).**
+- *G1, resolver tests:* every row of §6's worked-example table passes for the agents' resolver and QA's independent resolver. Unit tests only, no model call.
+- *G2, the seven failed cases:* TS-01-B, TS-05-A, TS-05-C, TS-05-D, TS-06-A, TS-06-B and TS-07-B, three runs each, on the local stack, scored by the 2026-12-01 session's rules. Each must pass in 3 of 3 runs.
+- *G3, no regression:* the existing parse sets (reporting `parse_v4`, sentiment `parse_v1`), three runs each, with their expected outputs converted to `period` expressions before any run. Each scores at least what it scored before (reporting 15/16 on the old items and 12/12 on the new; sentiment 13/14). The conversion lists every item whose expected dates change under these definitions.
+- *G4, held out:* `parse_filters_v1` (12 items, frozen, never used), three runs, every item's period matching its expected period in 3 of 3 runs. It is generated, not owner-written (ADR-094), and is reported as such.
+- *At most one prompt revision per agent,* made on development material only. If a gate fails after it, nothing deploys, and L-113 stays open with the result recorded.
+
+**Consequences:**
+- **The parsed request changes shape** for reporting and sentiment: `period` replaces the model-written `start` and `end`. The resolved dates and new flags travel in the answer's data. Every consumer changes with it: the gateway's "Interpreted as" builder, QA, the orchestrator's `parsed_request` validation, and the parse-set expected outputs.
+- **New prompt versions:** reporting `parse_v5` and sentiment `parse_v2`. QA gains a figures-class check, `period_matches_definition`.
+- **Answers change.** They are stated against the evaluated system (ADR-103) and against the submitted state (the `submission-2026-12-05` tag). Ranges that ran past the data now get trimmed answers where they were refused before. Backwards and outside ranges become declines, not HTTP 422 errors. The golden and held-out sets are spent and are not re-scored to claim an improvement.
+- **The definition is written down, and so is its cost.** "Past month" (2026-08-01 to 08-30) differs from "last month" (July 2026). This follows from decision 4 together with ADR-050's "last month", and it is accepted.
+- **Deploy:** in an owner session (ADR-110, ADR-127), with a new owner invite. Records: L-113, L-38 and L-100 closed with dated notes if the gate passes; FR-06 and FR-07 re-checked in `docs/requirements-traceability.md`.
