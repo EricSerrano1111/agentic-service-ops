@@ -30,6 +30,19 @@ def test_the_two_trim_sentences_are_the_same_string():
     assert trim_sentence(*args) == qa_period.trim_sentence(*args)
 
 
+def test_the_backwards_decline_text_is_the_approved_wording():
+    """Approved 2026-12-09 (owner), range_backwards shortened (data dictionary section 6, R7)."""
+    decline = PeriodDecline(
+        reason="range_backwards",
+        requested_start=dt.date(2026, 8, 1),
+        requested_end=dt.date(2026, 1, 1),
+    )
+    assert decline_text(decline, W, AS_OF) == (
+        "That period ends before it starts: the question asks for 2026-08-01 to 2026-01-01. "
+        "Please ask again with the earlier date first."
+    )
+
+
 @pytest.mark.parametrize(
     "row", [r for r in ROWS if r["expected"]["outcome"] == "declined"], ids=lambda r: r["id"]
 )

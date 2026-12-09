@@ -38,8 +38,8 @@ def decline_text(decline: PeriodDecline, e_start: dt.date, e_end: dt.date) -> st
     asked = f"{decline.requested_start.isoformat()} to {decline.requested_end.isoformat()}"
     if decline.reason == "range_backwards":
         return (
-            f"That period ends before it starts: the question asks for {asked}, and the end "
-            "date is earlier than the start date. Please ask again with the earlier date first."
+            f"That period ends before it starts: the question asks for {asked}. "
+            "Please ask again with the earlier date first."
         )
     return (
         f"The data covers {e_start.isoformat()} to {e_end.isoformat()}, and the question asks "

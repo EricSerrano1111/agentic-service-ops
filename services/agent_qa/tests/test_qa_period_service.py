@@ -14,8 +14,8 @@ from test_qa_service import FakeLLM, FakeSource, app_for, send, verdict_of
 anyio_backend = base.anyio_backend
 
 TEXT_BACKWARDS = (
-    "That period ends before it starts: the question asks for 2026-08-01 to 2026-01-01, and the "
-    "end date is earlier than the start date. Please ask again with the earlier date first."
+    "That period ends before it starts: the question asks for 2026-08-01 to 2026-01-01. "
+    "Please ask again with the earlier date first."
 )
 BACKWARDS = {
     "reason": "range_backwards",

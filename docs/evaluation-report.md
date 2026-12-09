@@ -1834,3 +1834,14 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **G2, G3 and G4 are pre-registered and have not been run** (`evals/results/adr128/gate/plan.md`; prompts frozen by hash). They run in a later session, G3 first, and a failure stops everything.
 - **L-113 stays open.** It is closed only after the gate passes and the change is deployed.
 - **Recorded in:** `evals/results/adr128/`; `docs/data-dictionary.md`, §6 (rulings for the build); `docs/sprint-log.md`.
+
+**Note 2026-12-09 (session D11b; owner-decided 2026-12-09; assistant-drafted): stale evaluation scripts.** `evals/qa_interp/run.py`, `evals/qa_faults/*` and `evals/generated/build_pairs.py` use the request shape from before ADR-128 (a request carrying `start` and `end`), so they reproduce the evaluated Sprint 5 system only at the tag `submission-2026-12-05`. They are not maintained on `main`. This note sits beside the D11a update above, which left them untouched.
+
+### L-114 — A sentiment question longer than two years is refused, including the full history (2026-12-09)
+*2026-12-09 (session D11b; owner-decided 2026-12-09; assistant-drafted.)*
+- **What:** the sentiment tool's span cap, `MAX_SPAN_DAYS` (731 days) in `mcp_feedback`, refuses a sentiment question whose range is longer than two years. Under ADR-128 the full history resolves to 2023-09-04 to 2026-08-30 (about 1,090 days; data dictionary §6, rule 2), so "full history" and any longer named range are refused by the tool as `invalid_range`, and the user gets that error's message instead of an answer. It is a gap between §6 rule 2 and the cap, found in D11a (build choice (e)).
+- **Not a regression:** the old parse also produced the full window for this wording, and the tool refused it then too.
+- **Why accepted:** the fix needs its own decision, and none is made here.
+- **Fix (options):** raise the cap, or decline with the data's range. Either changes answers and needs its own decision and gate.
+- **Status:** open.
+- **Recorded in:** `docs/data-dictionary.md` §6 (build choice (e)); `evals/results/adr128/gate/plan.md` sections 10 and 12.

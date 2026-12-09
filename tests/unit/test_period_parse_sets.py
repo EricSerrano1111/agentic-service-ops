@@ -57,3 +57,19 @@ def test_the_original_sets_still_hold_dates_and_no_period():
     for original, _ in PAIRS.values():
         for item in load(original):
             assert "period" not in item["expected"]
+
+
+def test_the_r1_sentiment_set_changes_only_p13_to_unrecognised():
+    """Owner ruling 2026-12-09 (Q3): "in the spring" is `unrecognised`, so it declines as
+    `period_not_supported`. The hashed original is not edited; this file sits beside it."""
+    original = load(PAIRS["sentiment"][1])
+    r1 = load(ROOT / "evals" / "sentiment_parse" / "sentiment_parse_v1_period_r1.jsonl")
+    assert [i["id"] for i in original] == [i["id"] for i in r1]
+    changed = [a["id"] for a, b in zip(original, r1, strict=True) if a != b]
+    assert changed == ["p13"]
+    p13 = next(i for i in r1 if i["id"] == "p13")
+    assert p13["expected"]["period"] == {"kind": "unrecognised"}
+    assert "spec_gap" not in p13["expected"]
+    assert all(i["expected"]["period"] is not None for i in r1), (
+        "every item of the r1 set is scorable"
+    )

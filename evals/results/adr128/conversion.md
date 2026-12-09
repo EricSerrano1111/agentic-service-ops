@@ -79,3 +79,13 @@ with A = 2026-08-30 and W = 2023-09-04.
 | p12 | How does sentiment differ between repair and install jobs? | (no dates named) | `{"kind":"none"}` | 2026-07-01 to 2026-07-31 (assumed) | unchanged | no period named: `none` |
 | p13 | What did customers think in the spring? | 2026-03-01 to 2026-05-31 | — | (none: spec gap) | **gap** | "in the spring": see the spec gap below |
 | p14 | How was sentiment in August? | 2025-08-01 to 2025-08-31 | `{"kind":"named","unit":"month","month":8,"year":null}` | 2026-08-01 to 2026-08-30 (trimmed, asked 2026-08-01 to 2026-08-31) | **changes** | "in August", no year: `named` month; `named` month with no year takes the most recent occurrence whose first day is on or before A. August 2026 starts on 2026-08-01, so it is August 2026, trimmed to A (2026-08-30, asked to 2026-08-31). The original label used the rule of the superseded parse_v1 prompt (a month that ends on or before the as-of date), which gave August 2025. |
+
+## Addendum 2026-12-09 (session D11b; owner-decided 2026-12-09; assistant-drafted)
+
+The table above is as D11a wrote it and is not edited. The owner ruled on the spec gap before the gate:
+
+| id | question | old expected dates | new expression | resolves to (A = 2026-08-30) | dates | kind, and the reason for any change |
+|---|---|---|---|---|---|---|
+| p13 | What did customers think in the spring? | 2026-03-01 to 2026-05-31 | `{"kind":"unrecognised"}` | declined, `period_not_supported` | **changes** | "in the spring": section 6 rule 2 defines the units (calendar month, quarter, year, ISO week, UTC day) and a season is not one; rule 3's `unrecognised` covers "a period none of the kinds can express". Mapping a season to March to May would be a convention chosen by someone other than the user. A deliberate change of expected behaviour: the old label answered for 2026-03-01 to 2026-05-31. |
+
+The new file is `evals/sentiment_parse/sentiment_parse_v1_period_r1.jsonl` (SHA-256, CRLF turned into LF: `3ff1cbe9fde0222bd8e3fb8391c07d730dbc8c10e353c6ff3a721bf7541d9dc3`). It is identical to `sentiment_parse_v1_period.jsonl` except for `p13`, whose `period` is the expression above and whose `spec_gap` note is removed. The hashed original is not edited. The sentiment gate runs on the r1 file: 14 scorable items, threshold 13/14.
