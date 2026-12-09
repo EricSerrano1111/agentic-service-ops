@@ -14,9 +14,9 @@ from pydantic import TypeAdapter, ValidationError
 from schemas import PeriodDecline, PeriodExpression
 
 FIXTURE = json.loads(
-    (
-        Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "period_worked_examples.json"
-    ).read_text("utf-8")
+    (Path(__file__).resolve().parents[1] / "fixtures" / "period_worked_examples.json").read_text(
+        "utf-8"
+    )
 )
 ROWS = FIXTURE["rows"]
 AS_OF = dt.date.fromisoformat(FIXTURE["as_of"])
