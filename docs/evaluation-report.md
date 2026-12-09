@@ -857,6 +857,8 @@ build are appended here as they are found (CLAUDE.md).
 - **Recorded in:** ADR-050, ADR-068; `evals/results/sentiment_agent/2026-10-01/``parse_parse_v1_k3.json`.
 - **Update 2026-12-09 (assistant-drafted):** the fix is decided in ADR-128 (owner-decided 2026-12-09): a yearless month is its most recent occurrence that starts on or before the as-of date. Not built; the entry stays open.
 
+*2026-12-09 (session D11b; assistant-drafted.)* **Resolved in code by ADR-128; closes on deploy.** "In August" with no year is now a `named` month resolved by code (most recent occurrence starting on or before the as-of date); the gate passed on 2026-12-09 (`evals/results/adr128/gate/summary.md`). The deployed system is unchanged until the deploy session, so this entry stays open until then (see L-113).
+
 ### L-39 — The sentiment parse set is small and shares an author with the prompt (2026-10-01)
 - **What:** parse_v1 has 14 questions, written by the same author as `parse_v1.md`, just
   after the prompt. 13/14 shows the prompt does what its author intended on phrasings its
@@ -1543,6 +1545,8 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Recorded in:** `evals/results/session1/2026-10-15/summary.md` (failure path); `run-notes.md` (step 4.1). Owner-decided 2026-10-15; assistant-drafted.
 - **Update 2026-12-09 (assistant-drafted):** the fix is decided in ADR-128 (owner-decided 2026-12-09): a backwards range is declined and the decline shows both dates. Not built; the entry stays open.
 
+*2026-12-09 (session D11b; assistant-drafted.)* **Resolved in code by ADR-128; closes on deploy.** A backwards range is now declined with `range_backwards` and a message that shows both dates, not reordered; the gate passed on 2026-12-09 (`evals/results/adr128/gate/summary.md`). The deployed system is unchanged until the deploy session, so this entry stays open until then (see L-113).
+
 ### L-101 — Independent scaling is not demonstrated on the deployed system (2026-10-15)
 - **What:** under TS-18-C, six concurrent reporting questions at concurrency 8 per instance were served by one instance (`ops-reporting` 1 instance, `ops-forecast` 1). The design (separate services, max 2 instances each) allows independent scaling, but no deployed run has shown it.
 - **Why accepted:** Scaling is Cloud Run behaviour set by the services' concurrency and maximum instances, and it does not affect answer correctness. Demonstrating it needs more than 8 concurrent questions to one service, a large share of the daily cap of 50, for portfolio evidence rather than a requirement at this scale. The TS-18-C clause that asked for it is classed by the owner as a 05 criterion flaw.
@@ -1834,6 +1838,12 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **G2, G3 and G4 are pre-registered and have not been run** (`evals/results/adr128/gate/plan.md`; prompts frozen by hash). They run in a later session, G3 first, and a failure stops everything.
 - **L-113 stays open.** It is closed only after the gate passes and the change is deployed.
 - **Recorded in:** `evals/results/adr128/`; `docs/data-dictionary.md`, §6 (rulings for the build); `docs/sprint-log.md`.
+
+**Update 2026-12-09 (session D11b; assistant-drafted; gates pre-registered in `evals/results/adr128/gate/plan.md`).**
+- **Fixed in code and gated (G1 to G4 passed, 2026-12-09); not yet deployed.** G3 (parse sets, three runs each, every run at the threshold): reporting 16/16 and 12/12, 15/16 and 12/12, 16/16 and 12/12 (old and new items); sentiment 14/14 in all three runs on the r1 set, where "in the spring" is now expected to decline as `period_not_supported` (owner ruling, a deliberate change of expected behaviour). G4 (held out, generated set `parse_filters_v1`, period only): 12 of 12 items in 3 of 3 runs, including the three relabelled items against §6's starts. G2 (the seven failed cases on the local stack, three runs each): TS-01-B, TS-05-A, TS-05-C, TS-05-D, TS-06-A, TS-06-B and TS-07-B all pass 3 of 3, with the figures equal to independent SQL over the resolved ranges; the three trimmed ranges carry the trim sentence.
+- **Read with these limits:** one G3 item was lost to a provider error and re-attempted under an owner ruling; the G4 set is generated, not owner-written, and is now spent as held-out data; the sentiment cases ran after the local predictions table was restored by the backfill (7,521 rows, fingerprint equal to 2026-12-01's); one miss in 126 scored G3 item-runs (`r17`, `technician_name`). The sentiment span cap (L-114) means a full-history sentiment question is still refused by the tool.
+- **Not deployed.** The build trigger stays disabled and nothing in GCP changed. **L-113 stays open and closes on the deploy session.** L-38 and L-100 are covered by the same change (pointer notes there).
+- **Recorded in:** `evals/results/adr128/gate/` (`summary.md`, `g3.md`, `g4.md`, `g2.md`).
 
 **Note 2026-12-09 (session D11b; owner-decided 2026-12-09; assistant-drafted): stale evaluation scripts.** `evals/qa_interp/run.py`, `evals/qa_faults/*` and `evals/generated/build_pairs.py` use the request shape from before ADR-128 (a request carrying `start` and `end`), so they reproduce the evaluated Sprint 5 system only at the tag `submission-2026-12-05`. They are not maintained on `main`. This note sits beside the D11a update above, which left them untouched.
 

@@ -1,0 +1,80 @@
+{
+  "evidence": "observed",
+  "domain": "reporting",
+  "set": "reporting_parse_v4_period.jsonl",
+  "model": "gemini-3.5-flash-lite",
+  "key": "free",
+  "prompt": "parse_v5",
+  "prompt_sha": "0a890e579c20",
+  "as_of": "2026-08-30",
+  "pass": "1",
+  "stopped": null,
+  "requests": 1,
+  "calls": 1,
+  "summary": {
+    "n": 1,
+    "exact": 1,
+    "period_correct": 1,
+    "fields_correct": {
+      "metric": 1,
+      "group_by": 1,
+      "technician_name": 1,
+      "region": 1,
+      "account_name": 1
+    },
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": "q02",
+      "category": "dates",
+      "question": "SLA compliance by service type in March",
+      "outcome": "ok",
+      "error": null,
+      "raw_text": null,
+      "got": {
+        "metric": "sla_compliance",
+        "group_by": "service_type",
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "named",
+          "unit": "month",
+          "month": 3,
+          "quarter": null,
+          "year": null
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-03-01",
+        "requested_end": "2026-03-31",
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-03-01",
+        "requested_end": "2026-03-31",
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    }
+  ]
+}

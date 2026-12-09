@@ -1498,6 +1498,13 @@ disclosed difference from the evaluated system).
 - **Converted G3 sets:** 28 reporting items (no expected dates change) and 14 sentiment items (`p14` changes; `p13`, "in the spring", is a spec gap for the owner).
 - **Pending:** the owner reviews the pre-registration (five questions in its section 11); D11b then runs G3, G4 and G2 in that order. A gate failure stops everything and nothing deploys.
 
+*2026-12-09 (session D11b; assistant-drafted.)* The ADR-128 gate ran and **passed**: G3, then G4, then G2. Nothing is deployed, the trigger stays disabled, and no GCP state changed. The decisions-log status reads "Accepted — built and gate passed (2026-12-09); not yet deployed".
+- **Owner rulings recorded first** (plan sections 12 and 13): the strict G3 aggregation stands; `p13` ("in the spring") is expected to decline as `period_not_supported` (an `_r1` copy of the sentiment set, 14 scorable items); R1 amended to accept the degraded-decline behaviour; `range_backwards` text shortened; L-114 (the sentiment span cap) opened; the stale eval scripts noted. Commit A, CI green before the first model call.
+- **G3:** reporting 16/16 and 12/12, 15/16 and 12/12, 16/16 and 12/12; sentiment 14/14 three times. **G4:** 12 of 12 items in 3 of 3 runs. **G2:** the seven cases all pass 3 of 3 on the local stack. 262 model requests (ceiling 450).
+- **During the run:** one G3 item lost to a 503 and re-attempted under a new owner ruling (plan section 13, with 8.5 s pacing); a 429 at `q01`; one item (`q02`) left out of a resume by the assistant and run afterwards (disclosed in `g3.md`); the local predictions table was found empty and restored by the backfill (fingerprint equal to 2026-12-01's) with the owner's conditions; a memory-pressure stop of the foreground backfill command (the container finished on its own).
+- **Backlog (small-fix batch):** an "Interpreted as" line on the degraded-decline paths; L-114's fix decision; the gateway's missing local `GATEWAY_SESSION_KEY`.
+- **Next:** the deploy session (not planned here). L-113, L-38 and L-100 close only after it. Records: `evals/results/adr128/gate/` (`summary.md`).
+
 
 ---
 

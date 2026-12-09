@@ -290,3 +290,7 @@ Written 2026-12-09, in session D11b, after G3's reporting run 1 stopped and **be
 - Find what emptied the table: check whether the integration suite truncates or resets `sentiment_predictions` on the local database. Report it; the tests are not changed in this session.
 - From the backfill until the last G2 ask, the integration suite and anything else that writes to the local database (other than the stack itself) is not run.
 - The backfill (time, row count before and after, fingerprint) is recorded in the G2 results. The expected figures for TS-01-B and TS-07-B are recomputed from the restored table by the plan's fixed method **before their first ask**.
+
+## 14. Correction to section 13 (assistant-drafted, 2026-12-09)
+
+Section 13, ruling 2, gives the 2026-12-01 fingerprint as `a340b82d178af178...`. That is a transcription error by the assistant. The value in `evals/results/local-tests/2026-12-01/plan.md` (G1 amendment, section 1) is `a340b82d8af178173afae34cb17bb7f2a1e3a944baa879321f34c4ac137e259f`, and that is the value the restore is checked against. Section 13 is not edited (append-only after the first model call).
