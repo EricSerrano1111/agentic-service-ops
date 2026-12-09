@@ -855,6 +855,7 @@ build are appended here as they are found (CLAUDE.md).
   range, so the reader sees which August was used. Changing the rule is a prompt revision
   for both agents and a decision for the owner; no revision was made in 4b.
 - **Recorded in:** ADR-050, ADR-068; `evals/results/sentiment_agent/2026-10-01/``parse_parse_v1_k3.json`.
+- **Update 2026-12-09 (assistant-drafted):** the fix is decided in ADR-128 (owner-decided 2026-12-09): a yearless month is its most recent occurrence that starts on or before the as-of date. Not built; the entry stays open.
 
 ### L-39 — The sentiment parse set is small and shares an author with the prompt (2026-10-01)
 - **What:** parse_v1 has 14 questions, written by the same author as `parse_v1.md`, just
@@ -1540,6 +1541,7 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Why accepted:** this is an interpretation behaviour and any fix changes answers, so it is a 6.5 candidate (ADR-106), not a Sprint 6 change. In this case the request was refused, not answered with figures for a range the user did not write.
 - **Fix (option):** have the parser reject, or ask about, an end before the start, gated like other interpretation changes.
 - **Recorded in:** `evals/results/session1/2026-10-15/summary.md` (failure path); `run-notes.md` (step 4.1). Owner-decided 2026-10-15; assistant-drafted.
+- **Update 2026-12-09 (assistant-drafted):** the fix is decided in ADR-128 (owner-decided 2026-12-09): a backwards range is declined and the decline shows both dates. Not built; the entry stays open.
 
 ### L-101 — Independent scaling is not demonstrated on the deployed system (2026-10-15)
 - **What:** under TS-18-C, six concurrent reporting questions at concurrency 8 per instance were served by one instance (`ops-reporting` 1 instance, `ops-forecast` 1). The design (separate services, max 2 instances each) allows independent scaling, but no deployed run has shown it.
@@ -1820,3 +1822,8 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
   - (c): compute "past N months" in code from one definition written in data dictionary §6.
   - Each changes answers, so each needs its own gate and a stated difference from the evaluated system.
 - **Recorded in:** `evals/results/local-tests/2026-12-01/`; `docs/requirements-traceability.md`, FR-06 and FR-07 (partly met).
+
+**Update 2026-12-09 (ADR-128; owner-decided 2026-12-09; assistant-drafted).**
+- **The fix is decided, not built and not deployed.** ADR-128 moves date arithmetic out of the parse model: the model names the period, and code resolves it from data dictionary §6, "Resolving the question's period". A range is trimmed to the data and the answer says so (covers (a)). "Past N months" is the N calendar months ending with the as-of month (covers (c)). Whole-history wording is the full window (covers (b)). The same decision covers L-38 and L-100.
+- **L-113 stays open.** It is closed by a dated note only after ADR-128's gate (G1 to G4) passes and the change is deployed. Nothing in the service code, the prompts or the deployed build has changed.
+- **Recorded in:** ADR-128; `docs/data-dictionary.md`, §6.
