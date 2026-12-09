@@ -43,6 +43,7 @@ from qa_fakes import (
 )
 from schemas import (
     IncidentSummary,
+    PeriodRange,
     ReportingAnswer,
     ReportingRequest,
     SeverityCounts,
@@ -73,7 +74,9 @@ def good_answer() -> dict:
         by_severity=SeverityCounts(**COUNTS),
     )
     return ReportingAnswer(
-        request=ReportingRequest(metric="incident_count", start=JULY[0], end=JULY[1]),
+        request=ReportingRequest(
+            metric="incident_count", period=PeriodRange.of_days(JULY[0], JULY[1])
+        ),
         start=JULY[0],
         end=JULY[1],
         range_assumed=False,
@@ -233,7 +236,10 @@ async def test_a_note_is_cleaned_and_a_missing_note_gets_a_generic_one():
 
 @pytest.mark.anyio
 async def test_a_decline_is_checked_and_judged_without_a_database_read():
-    parsed = {"metric": "unsupported", "start": "2026-07-01", "end": "2026-07-31"}
+    # ADR-128: the parsed request carries a period expression, not dates.
+    parsed = ReportingRequest(metric="unsupported", period=PeriodRange.of_days(*JULY)).model_dump(
+        mode="json"
+    )
     data = {
         "domain": "reporting",
         "kind": "decline",

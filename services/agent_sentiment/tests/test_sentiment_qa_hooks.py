@@ -13,13 +13,13 @@ from a2a.types import Message, Part, Role, SendMessageRequest, TaskState
 from agent_sentiment.app import create_app
 from common import GUIDANCE_KEY
 from google.protobuf.json_format import MessageToDict
-from schemas import SentimentRequest
+from schemas import PeriodNone, SentimentRequest
 from test_agent_sentiment import BASE, SETTINGS, FakeLLM, _failure
 
 anyio_backend = base.anyio_backend
 mcp_calls = base.mcp_calls
 
-REQUEST = SentimentRequest(region="west", want_trend=True)
+REQUEST = SentimentRequest(region="west", want_trend=True, period=PeriodNone(kind="none"))
 
 
 async def send_with(app, metadata, text="Is sentiment trending down in the West?"):
@@ -42,7 +42,7 @@ async def send_with(app, metadata, text="Is sentiment trending down in the West?
 @pytest.mark.anyio
 @pytest.mark.parametrize("dimension", ["account", "technician", "service_type", "other"])
 async def test_a_decline_carries_the_parsed_request_and_makes_no_mcp_call(mcp_calls, dimension):
-    request = SentimentRequest(unsupported=dimension)
+    request = SentimentRequest(unsupported=dimension, period=PeriodNone(kind="none"))
     task = await base._send(create_app(SETTINGS, FakeLLM(request)))
     assert task.status.state == TaskState.TASK_STATE_FAILED and _failure(task)[0] == "not_supported"
     parsed = MessageToDict(task.status.message.metadata)["parsed_request"]

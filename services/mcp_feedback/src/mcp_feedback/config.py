@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from common import database_host
-from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START
+from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START, check_window_override
 
 DEFAULT_WINDOW_START = DATASET_WINDOW_START
 DEFAULT_WINDOW_END = DATASET_WINDOW_END
@@ -75,7 +75,7 @@ class Settings:
         scoring_mode = env("MCP_FEEDBACK_SCORING", "lazy")
         if scoring_mode not in SCORING_MODES:
             raise RuntimeError(f"MCP_FEEDBACK_SCORING must be one of {', '.join(SCORING_MODES)}")
-        return cls(
+        settings = cls(
             db_host=database_host(),
             db_port=int(env("POSTGRES_PORT", "5432")),
             db_name=_required("POSTGRES_DB"),
@@ -101,3 +101,7 @@ class Settings:
                 if h.strip()
             ),
         )
+        # A `DATASET_WINDOW_*` override must equal the constants every period rule uses; refuse to
+        # start otherwise (ADR-128, data dictionary section 6, rule 1).
+        check_window_override(settings.window_start, settings.window_end)
+        return settings

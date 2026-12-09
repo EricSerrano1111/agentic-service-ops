@@ -30,11 +30,15 @@ class TaskFailed(RuntimeError):
         reason: str,
         error_code: str | None,
         parsed_request: dict | None = None,
+        period_decline: dict | None = None,
     ) -> None:
         super().__init__(reason)
         self.task_id, self.state, self.reason, self.error_code = task_id, state, reason, error_code
         #: How the specialist read the question, for a decline (QA verifies it); else None.
         self.parsed_request = parsed_request
+        #: The period decline a reporting or sentiment agent reported (ADR-128), else None.
+        #: Untrusted until `period_decline.validated_period_decline` has checked it.
+        self.period_decline = period_decline
 
 
 def _status(task: Task) -> tuple[str, str | None]:
@@ -55,6 +59,18 @@ def _parsed_request(task: Task) -> dict | None:
         return None
     try:
         value = MessageToDict(task.status.message.metadata).get("parsed_request")
+    except Exception:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _period_decline(task: Task) -> dict | None:
+    """The `period_decline` a declining agent put in its status metadata, if it is a JSON
+    object. Untrusted: validated by the orchestrator's own model before it is used."""
+    if not (task.status.HasField("message") and task.status.message.HasField("metadata")):
+        return None
+    try:
+        value = MessageToDict(task.status.message.metadata).get("period_decline")
     except Exception:
         return None
     return value if isinstance(value, dict) else None
@@ -98,7 +114,12 @@ def extract_answer(task: Task) -> tuple[str, ReportingAnswer]:
     if task.status.state != TaskState.TASK_STATE_COMPLETED:
         text, code = _status(task)
         raise TaskFailed(
-            task.id, state, text or f"task ended in {state}", code, _parsed_request(task)
+            task.id,
+            state,
+            text or f"task ended in {state}",
+            code,
+            _parsed_request(task),
+            _period_decline(task),
         )
 
     texts: list[str] = []
@@ -130,7 +151,12 @@ def extract_sentiment_answer(task: Task) -> tuple[str, SentimentAnswer]:
     if task.status.state != TaskState.TASK_STATE_COMPLETED:
         text, code = _status(task)
         raise TaskFailed(
-            task.id, state, text or f"task ended in {state}", code, _parsed_request(task)
+            task.id,
+            state,
+            text or f"task ended in {state}",
+            code,
+            _parsed_request(task),
+            _period_decline(task),
         )
 
     texts: list[str] = []
@@ -162,7 +188,12 @@ def extract_forecast_answer(task: Task) -> tuple[str, ForecastAnswer]:
     if task.status.state != TaskState.TASK_STATE_COMPLETED:
         text, code = _status(task)
         raise TaskFailed(
-            task.id, state, text or f"task ended in {state}", code, _parsed_request(task)
+            task.id,
+            state,
+            text or f"task ended in {state}",
+            code,
+            _parsed_request(task),
+            _period_decline(task),
         )
 
     texts: list[str] = []

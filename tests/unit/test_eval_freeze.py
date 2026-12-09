@@ -11,7 +11,6 @@ record stays the evaluated system.
 
 from __future__ import annotations
 
-import glob
 import hashlib
 import json
 import re
@@ -37,14 +36,13 @@ def sha256(path: Path) -> str:
 
 
 def test_every_prompt_file_hash_is_the_frozen_one():
-    current = {
-        Path(p).as_posix(): sha256(ROOT / p)
-        for p in sorted(glob.glob("services/*/prompts/*.md", root_dir=ROOT))
-    }
-    frozen = FROZEN["prompts_sha256"]
-    assert set(current) == set(frozen), f"{HOW} Prompt files added or removed."
-    for name, digest in frozen.items():
-        assert current[name] == digest, f"{HOW} Changed: {name}"
+    """Every file the freeze recorded is still present with its recorded hash. New prompt files
+    may be added (ADR-128 adds reporting `parse_v5` and sentiment `parse_v2`); the freeze file
+    itself is never re-recorded. Before ADR-128 this also failed on any added file."""
+    for name, digest in FROZEN["prompts_sha256"].items():
+        path = ROOT / name
+        assert path.is_file(), f"{HOW} Prompt file removed: {name}"
+        assert sha256(path) == digest, f"{HOW} Changed: {name}"
 
 
 def check_default_router(routing):

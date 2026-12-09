@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from common import database_host
-from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START
+from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START, check_as_of
 
 DEFAULT_MANIFEST = Path("/app/artifacts/volume_v2.manifest.json")
 DEFAULT_SENTIMENT_MANIFEST = Path("/app/artifacts/bert_v1.manifest.json")
@@ -94,6 +94,8 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         env = os.environ.get
+        as_of = dt.date.fromisoformat(env("REPORTING_AS_OF_DATE") or DATASET_WINDOW_END.isoformat())
+        check_as_of(as_of)  # refuses to start when A is after W's end (ADR-128, rule 1)
         return cls(
             db_host=database_host(),
             db_port=int(env("POSTGRES_PORT", "5432")),
@@ -106,9 +108,7 @@ class Settings:
             ),
             forecast_recompute=_on_off(env("QA_FORECAST_RECOMPUTE")),
             forecast_model_dir=Path(env("QA_FORECAST_MODEL_DIR") or DEFAULT_FORECAST_MODEL_DIR),
-            as_of=dt.date.fromisoformat(
-                env("REPORTING_AS_OF_DATE") or DATASET_WINDOW_END.isoformat()
-            ),
+            as_of=as_of,
             statement_timeout_ms=int(env("QA_DB_STATEMENT_TIMEOUT_MS", "10000")),
             interp_timeout_s=float(env("QA_INTERP_TIMEOUT_S", "30")),
             interp_mode=_interp_mode(env("QA_INTERP_MODE")),

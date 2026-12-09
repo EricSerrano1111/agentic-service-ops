@@ -32,6 +32,10 @@ FORBIDDEN_MODULES = {
     "agent_forecast",
     "orchestrator",
     "forecast_runtime",
+    # The agents' period resolver (ADR-128): QA resolves a period with its own code
+    # (`agent_qa/period.py`), from data dictionary section 6, so a bug in the shared part cannot
+    # pass its own check. QA imports the period expression's schema (`schemas`) only.
+    "periods",
     # The library the model was fitted with and the numerical stack: QA's forecast recompute is
     # pure Python on the stored parameters (ADR-095), so a shared fitting or prediction path
     # cannot make it agree with the specialist by construction.
@@ -59,6 +63,8 @@ FORBIDDEN_DISTRIBUTIONS = {
     "agent-forecast",
     "orchestrator",
     "forecast-runtime",
+    "periods",
+    "service-ops-periods",
     "db-models",
     "service-ops-forecast-runtime",
     "service-ops-db-models",
@@ -192,6 +198,63 @@ def test_a_comments_text_is_selected_in_one_place_only_and_never_leaves_the_chec
     interp = (QA / "src" / "agent_qa" / "interpretation.py").read_text(encoding="utf-8")
     for needle in ("feedback_text", ".examples", "quote", ".summary", ".counts", "answer.text"):
         assert needle not in interp, needle
+
+
+def dynamic_import_targets(path: Path) -> set[str]:
+    """Module names passed as string literals to `import_module` or `__import__`."""
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+            if name in {"import_module", "__import__"}:
+                found |= {
+                    a.value
+                    for a in node.args
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str)
+                }
+    return found
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+def test_qa_never_imports_the_agents_period_resolver(path):
+    """ADR-128: QA works out the dates itself. An AST scan of every import form, and of any
+    module named in a dynamic import, fails if `agent_qa` reaches the `periods` package."""
+    roots = {m.split(".")[0] for m in imported_modules(path)}
+    assert "periods" not in roots, path.name
+    assert not {m for m in dynamic_import_targets(path) if m.split(".")[0] == "periods"}, path.name
+
+
+def test_qa_neither_depends_on_nor_is_locked_to_the_period_resolver():
+    project = tomllib.loads((QA / "pyproject.toml").read_text(encoding="utf-8"))
+    deps = {
+        re.split(r"[\[<>=!~ ]", dep, maxsplit=1)[0].lower()
+        for dep in project["project"]["dependencies"]
+    }
+    assert "service-ops-periods" not in deps
+    assert "service-ops-periods" not in project.get("tool", {}).get("uv", {}).get("sources", {})
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    qa = next(p for p in lock["package"] if p["name"] == "agent-qa")
+    assert "service-ops-periods" not in {d["name"] for d in qa.get("dependencies", [])}
+    # and the package exists and is used by the two agents that resolve a period
+    for name in ("agent-reporting", "agent-sentiment"):
+        agent = next(p for p in lock["package"] if p["name"] == name)
+        assert "service-ops-periods" in {d["name"] for d in agent.get("dependencies", [])}
+
+
+def test_the_independence_scan_catches_every_way_to_reach_the_resolver(tmp_path):
+    fixture = tmp_path / "fixture_module.py"
+    for source in (
+        "import periods",
+        "from periods import resolve_period",
+        "from periods.resolve import Resolution",
+        "import periods.resolve as r",
+        "import importlib; importlib.import_module('periods.resolve')",
+        "__import__('periods')",
+    ):
+        fixture.write_text(source + chr(10), encoding="utf-8")
+        roots = {m.split(".")[0] for m in imported_modules(fixture)}
+        dynamic = {m.split(".")[0] for m in dynamic_import_targets(fixture)}
+        assert "periods" in roots | dynamic, source
 
 
 def test_the_scan_fails_when_a_forbidden_import_is_present(tmp_path):

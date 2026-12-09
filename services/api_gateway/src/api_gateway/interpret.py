@@ -11,6 +11,10 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+#: The first day of the data window (`schemas.DATASET_WINDOW_START`). The gateway installs no
+#: contract package, so the constant is repeated here and a test holds the two together.
+DATA_WINDOW_START = "2023-09-04"
+
 SEP = " · "
 ASSUMED = " (assumed: the question named no dates)"
 
@@ -82,19 +86,46 @@ def _person(request: dict) -> list[str]:
     return out
 
 
-def _period(payload: dict | None, request: dict) -> str | None:
+#: What follows a period decline's requested dates (ADR-128; data dictionary section 6, "Answer
+#: display (UI)", rule 2). `period_not_supported` has no dates, so it has no Period part.
+DECLINE_NOTES = {
+    "range_backwards": " (end before start)",
+    "range_outside_data": " (outside the data)",
+}
+
+
+def _period(payload: dict | None, request: dict, decline: dict | None) -> str | None:
+    """The Period part. An answer shows its resolved range, and, when the range was trimmed to
+    the data, what the data covers. A period decline shows the requested dates from
+    `period_decline` and why they were declined. Any other decline has no resolved range and the
+    request carries no dates (ADR-128), so it shows none."""
     if payload:
-        return _range(payload.get("start"), payload.get("end"), bool(payload.get("range_assumed")))
-    return _range(request.get("start"), request.get("end"), False)
+        part = _range(payload.get("start"), payload.get("end"), bool(payload.get("range_assumed")))
+        if part and payload.get("range_trimmed"):
+            part += f" (trimmed: the data covers {_covers(payload)})"
+        return part
+    if decline:
+        note = DECLINE_NOTES.get(decline.get("reason"))
+        if note is None:
+            return None
+        part = _range(decline.get("requested_start"), decline.get("requested_end"), False)
+        return part + note if part else None
+    return None
 
 
-def _reporting(payload: dict | None, request: dict) -> list[str]:
+def _covers(payload: dict) -> str:
+    """ "<E start> to <E end>": the effective window, from the data window's start to the as-of
+    date (data dictionary section 6, "Resolving the question's period", rule 1)."""
+    return f"{DATA_WINDOW_START} to {payload.get('as_of')}"
+
+
+def _reporting(payload: dict | None, request: dict, decline: dict | None) -> list[str]:
     metric = request.get("metric")
     measure = METRICS.get(metric, "not recognised") if metric else None
     parts = [
         "Area: incident reporting",
         f"Measure: {measure}" if measure else None,
-        _period(payload, request),
+        _period(payload, request, decline),
         _region(request.get("region")),
         *_person(request),
         f"Breakdown: {_words(request['group_by'])}" if request.get("group_by") else None,
@@ -102,7 +133,7 @@ def _reporting(payload: dict | None, request: dict) -> list[str]:
     return [p for p in parts if p]
 
 
-def _sentiment(payload: dict | None, request: dict) -> list[str]:
+def _sentiment(payload: dict | None, request: dict, decline: dict | None) -> list[str]:
     measure = "sentiment summary"
     if request.get("want_trend"):
         measure = "sentiment trend"
@@ -112,7 +143,7 @@ def _sentiment(payload: dict | None, request: dict) -> list[str]:
     parts = [
         "Area: customer sentiment",
         f"Measure: {measure}",
-        _period(payload, request),
+        _period(payload, request, decline),
         _region(request.get("region")),
         f"Breakdown: {request['bucket']}" if request.get("bucket") else None,
         f"Not supported: {_words(request['unsupported'])}" if request.get("unsupported") else None,
@@ -120,7 +151,7 @@ def _sentiment(payload: dict | None, request: dict) -> list[str]:
     return [p for p in parts if p]
 
 
-def _forecast(payload: dict | None, request: dict) -> list[str]:
+def _forecast(payload: dict | None, request: dict, decline: dict | None) -> list[str]:
     slice_ = request.get("slice") or "total"
     period = None
     if payload and payload.get("requested_first_week") and payload.get("requested_last_week"):
@@ -150,13 +181,16 @@ def interpreted_as(body: dict) -> str | None:
         return None
     payload = body.get(domain)
     request = payload.get("request") if isinstance(payload, dict) else None
+    decline = None
     if request is None:
         request = body.get("parsed_request")
         payload = None
+        decline = body.get("period_decline")
+        decline = decline if isinstance(decline, dict) else None
     if not isinstance(request, dict):
         return None
     build = {"reporting": _reporting, "sentiment": _sentiment, "forecast": _forecast}[domain]
-    return SEP.join(build(payload, request))
+    return SEP.join(build(payload, request, decline))
 
 
 def answer_without_warning(answer: str, warning: str | None) -> str:

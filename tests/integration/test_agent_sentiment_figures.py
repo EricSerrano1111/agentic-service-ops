@@ -35,7 +35,7 @@ from mcp_feedback.classifier import Prediction
 from mcp_feedback.config import Settings as FeedbackSettings
 from mcp_feedback.server import Backend, create_server
 from mcp_feedback.store import SqlStore, make_engine
-from schemas import SENTIMENT_LABELS, SentimentAnswer, SentimentRequest
+from schemas import SENTIMENT_LABELS, PeriodRange, SentimentAnswer, SentimentRequest
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 ConnectAs = Callable[[str], psycopg.Connection]
@@ -154,20 +154,27 @@ TOP_EXAMPLES = (
 )
 
 
+def day(point) -> dict:
+    return {"year": point.year, "month": point.month, "day": point.day}
+
+
 @pytest.mark.parametrize(
     "request_",
     [
         SentimentRequest(
-            start=dt.date(2026, 3, 1), end=dt.date(2026, 4, 30), region="west", want_trend=True
+            period=PeriodRange.of_days(dt.date(2026, 3, 1), dt.date(2026, 4, 30)),
+            region="west",
+            want_trend=True,
         ),
         SentimentRequest(
-            start=dt.date(2026, 7, 1),
-            end=dt.date(2026, 7, 31),
+            period=PeriodRange.of_days(dt.date(2026, 7, 1), dt.date(2026, 7, 31)),
             want_examples=True,
             example_label="negative",
         ),
         SentimentRequest(
-            start=dt.date(2026, 5, 1), end=dt.date(2026, 6, 30), region="central", want_trend=True
+            period=PeriodRange.of_days(dt.date(2026, 5, 1), dt.date(2026, 6, 30)),
+            region="central",
+            want_trend=True,
         ),
     ],
     ids=["west-trend", "july-examples", "central-trend"],
@@ -178,8 +185,10 @@ async def test_answer_figures_match_independent_sql(
     a = await _ask(request_)
     params = {
         "v": version,
-        "start": request_.start,
-        "end": request_.end,
+        # ADR-128: the request holds a period expression; these are day ranges, so the dates
+        # the independent SQL uses are the ones the request names, not the agent's resolution.
+        "start": dt.date(**day(request_.period.start)),
+        "end": dt.date(**day(request_.period.end)),
         "region": request_.region,
         "label": request_.example_label,
     }

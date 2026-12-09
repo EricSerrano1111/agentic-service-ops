@@ -27,9 +27,11 @@ def test_a_reporting_answer_shows_measure_resolved_dates_and_region():
     )
 
 
-def test_resolved_dates_come_from_the_answer_not_the_requests_null_dates():
+def test_resolved_dates_come_from_the_answer_not_the_requests_period_expression():
     body = answered()
-    assert body["reporting"]["request"]["start"] is None
+    # ADR-128: the request holds a period expression ("August 2026"), never dates; the line
+    # shows the answer's resolved dates.
+    assert "start" not in body["reporting"]["request"]
     assert "Period: 2026-08-01 to 2026-08-30" in interpreted_as(body)
 
 
@@ -63,13 +65,14 @@ def test_a_decline_with_an_unsupported_region_says_region_not_recognised():
         "parsed_request": {
             "metric": "sla_compliance",
             "region": "unsupported",
-            "start": "2026-08-01",
-            "end": "2026-08-31",
+            "period": {"kind": "named", "unit": "month", "month": 8, "year": 2026},
         },
     }
+    # ADR-128: the request carries a period expression, not dates, and a decline of another
+    # kind has no resolved range, so the Period part is omitted (data dictionary section 6,
+    # "Answer display (UI)", rule 2).
     assert interpreted_as(body) == (
-        "Area: incident reporting · Measure: SLA compliance · "
-        "Period: 2026-08-01 to 2026-08-31 · Region: not recognised"
+        "Area: incident reporting · Measure: SLA compliance · Region: not recognised"
     )
 
 
@@ -537,3 +540,85 @@ def test_the_ask_response_carries_the_headline(kit):
 def test_an_answer_without_a_single_figure_carries_headline_null(kit):
     kit.sign_in()
     assert kit.ask().json()["headline"] is None  # the stock answer's figures hold no numbers
+
+
+# --------------------------------------------------------------------------- ADR-128: the period
+
+
+def trimmed(**more) -> dict:
+    body = answered()
+    body["reporting"] |= {
+        "range_trimmed": True,
+        "requested_start": "2026-08-01",
+        "requested_end": "2026-08-31",
+    } | more
+    return body
+
+
+def test_a_trimmed_answer_says_what_the_data_covers():
+    assert (
+        "Period: 2026-08-01 to 2026-08-30 (trimmed: the data covers 2023-09-04 to 2026-08-30)"
+        in (interpreted_as(trimmed()))
+    )
+
+
+def test_an_untrimmed_answer_has_no_trim_suffix():
+    assert "trimmed" not in interpreted_as(answered())
+
+
+def test_the_window_start_here_is_the_contract_constant():
+    """The gateway installs no contract package, so it repeats the first day of the data window;
+    this test holds the copy to the constant the agents and QA use."""
+    from api_gateway.interpret import DATA_WINDOW_START
+    from schemas import DATASET_WINDOW_START
+
+    assert DATASET_WINDOW_START.isoformat() == DATA_WINDOW_START
+
+
+def declined(reason: str, start=None, end=None) -> dict:
+    return {
+        "answer": "That period cannot be answered.",
+        "outcome": "not_available",
+        "route": {"route": "reporting"},
+        "reporting": None,
+        "parsed_request": {
+            "metric": "incident_count",
+            "period": {"kind": "named", "unit": "year", "year": 2019},
+        },
+        "period_decline": {"reason": reason, "requested_start": start, "requested_end": end},
+    }
+
+
+def test_a_backwards_range_shows_the_requested_dates_and_why():
+    line = interpreted_as(declined("range_backwards", "2026-08-01", "2026-01-01"))
+    assert line == (
+        "Area: incident reporting · Measure: incident count · "
+        "Period: 2026-08-01 to 2026-01-01 (end before start) · Region: all regions"
+    )
+
+
+def test_a_range_outside_the_data_shows_the_requested_dates_and_why():
+    line = interpreted_as(declined("range_outside_data", "2019-01-01", "2019-12-31"))
+    assert "Period: 2019-01-01 to 2019-12-31 (outside the data)" in line
+
+
+def test_a_period_that_is_not_supported_has_no_period_part():
+    line = interpreted_as(declined("period_not_supported"))
+    assert line == "Area: incident reporting · Measure: incident count · Region: all regions"
+
+
+def test_a_sentiment_period_decline_reads_the_same_way():
+    body = declined("range_outside_data", "2019-01-01", "2019-12-31") | {
+        "route": {"route": "sentiment"},
+        "reporting": None,
+        "sentiment": None,
+        "parsed_request": {"period": {"kind": "named", "unit": "year", "year": 2019}},
+    }
+    assert "Period: 2019-01-01 to 2019-12-31 (outside the data)" in interpreted_as(body)
+
+
+def test_no_verification_line_on_a_period_decline():
+    """L-99, unchanged: a decline carries no figures, so there is nothing for a "figures
+    checked" line to claim."""
+    body = declined("range_backwards", "2026-08-01", "2026-01-01")
+    assert qa_text("verified", body["outcome"]) is None

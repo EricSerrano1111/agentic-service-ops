@@ -26,7 +26,7 @@ from agent_reporting.app import create_app
 from agent_reporting.card import SKILL_ID, build_agent_card
 from agent_reporting.config import Settings
 from agent_reporting.mcp_client import McpToolError, mcp_ready, readiness_url
-from agent_reporting.parsing import previous_month, resolve
+from agent_reporting.parsing import resolve
 from agent_reporting.render import render_answer, render_incident_summary
 from common import JsonFormatter
 from fastapi.testclient import TestClient
@@ -48,6 +48,8 @@ from schemas import (
     IncidentRateResult,
     IncidentSummary,
     JobsRepeated,
+    PeriodNone,
+    PeriodRange,
     RepeatDriversResult,
     RepeatGroup,
     ReportingAnswer,
@@ -66,8 +68,12 @@ JULY = (dt.date(2026, 7, 1), dt.date(2026, 7, 31))
 _JULY = {"start": JULY[0], "end": JULY[1]}
 
 
-def req(metric: str = "incident_count", **fields) -> ReportingRequest:
-    """A parsed request; the existing tests are all incident-count questions."""
+def req(metric: str = "incident_count", start=None, end=None, **fields) -> ReportingRequest:
+    """A parsed request; the existing tests are all incident-count questions. `start` and `end`
+    give a range between two exact days; with neither, the period is `none` (ADR-128: the
+    request holds a period expression, not dates)."""
+    if "period" not in fields:
+        fields["period"] = PeriodRange.of_days(start, end) if start else PeriodNone(kind="none")
     return ReportingRequest(metric=metric, **fields)
 
 
@@ -347,7 +353,9 @@ def test_as_of_defaults_to_the_dataset_end():
     ],
 )
 def test_default_range_is_the_previous_calendar_month(as_of, expected):
-    assert previous_month(as_of) == expected
+    # ADR-128: the default is the resolver's `none`, not a function of this module.
+    got = resolve(req(), as_of)
+    assert (got.start, got.end, got.assumed) == (*expected, True)
 
 
 def test_resolve_keeps_a_parsed_range_and_defaults_an_empty_one():
@@ -361,9 +369,13 @@ def test_resolve_keeps_a_parsed_range_and_defaults_an_empty_one():
     assert ((empty.start, empty.end), empty.assumed) == (JULY, True)
 
 
-def test_parsed_request_needs_both_dates_or_neither():
+def test_a_parsed_request_must_carry_a_period_expression():
+    # ADR-128: `period` replaces the model-written start and end, and is required, so a model
+    # that leaves it out fails the parse instead of silently meaning "no period".
     with pytest.raises(ValueError):
-        req(start=dt.date(2025, 1, 1))
+        ReportingRequest(metric="incident_count")
+    with pytest.raises(ValueError):
+        ReportingRequest(metric="incident_count", start=JULY[0], end=JULY[1])
 
 
 def _answer(assumed: bool) -> ReportingAnswer:
@@ -461,7 +473,8 @@ async def test_question_and_as_of_date_reach_the_parsing_prompt(mcp_calls):
     await _send(create_app(settings, llm), text="incidents in the past 30 days")
     [prompt] = llm.prompts
     assert "incidents in the past 30 days" in prompt
-    assert "2025-03-15" in prompt and "{{" not in prompt
+    # ADR-128: parse_v5 holds no as-of date and no data window; code resolves the period.
+    assert "2025-03-15" not in prompt and "{{" not in prompt
 
 
 @pytest.mark.anyio
@@ -484,7 +497,10 @@ async def test_out_of_window_range_fails_with_a_clear_message(monkeypatch):
         )
 
     monkeypatch.setattr(executor_mod, "call_tool", rejects)
-    llm = FakeLLM(req(start=dt.date(2027, 1, 1), end=dt.date(2027, 1, 31)))
+    # ADR-128: a range outside the data is now declined before any query (see the period
+    # decline tests); the tool's own rejection stays as the backstop, reached by a request that
+    # resolves inside the window but that the tool still refuses.
+    llm = FakeLLM(req(start=JULY[0], end=JULY[1]))
     task = await _send(create_app(SETTINGS, llm))
     assert task.status.state == TaskState.TASK_STATE_FAILED
     code, text = _failure(task)
@@ -556,7 +572,7 @@ async def test_prompt_version_is_logged_with_the_parse(mcp_calls):
         logger.removeHandler(handler)
         logger.disabled = was_disabled
     [line] = [json.loads(x) for x in stream.getvalue().splitlines() if "question parsed" in x]
-    assert line["prompt_version"] == "parse_v4" and len(line["prompt_sha"]) == 12
+    assert line["prompt_version"] == "parse_v5" and len(line["prompt_sha"]) == 12
     assert line["trace_id"] == "t-log" and line["range_assumed"] is True
 
 
@@ -1023,9 +1039,11 @@ def test_prompt_json_template_keys_follow_the_schema_property_order():
     template = next(
         line for line in load_parse_prompt().text.splitlines() if line.startswith('{"metric"')
     )
-    keys = re.findall(r'"(\w+)":', template)
+    # ADR-128: `period` is last and holds a nested object, so the template's own keys end where
+    # the period's object begins.
+    keys = re.findall(r'"(\w+)":', template.split('"period"')[0] + '"period":')
     assert keys == list(ReportingRequest.model_json_schema()["properties"])
-    assert load_parse_prompt().version == "parse_v4"
+    assert load_parse_prompt().version == "parse_v5"
 
 
 #: Questions that look like template syntax. The question is data: it renders without

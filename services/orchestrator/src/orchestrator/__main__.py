@@ -9,7 +9,8 @@ import sys
 
 import httpx
 import uvicorn
-from common import configure_logging
+from common import configure_logging, refuse_to_start
+from schemas import StartupRefused
 
 from .app import create_app
 from .config import Settings
@@ -19,7 +20,10 @@ CLI_TIMEOUT_S = 130.0
 
 
 def _serve() -> int:
-    settings = Settings.from_env()
+    try:
+        settings = Settings.from_env()
+    except StartupRefused as exc:  # a fixed line naming the setting, never its value (ADR-128)
+        refuse_to_start("orchestrator", str(exc))
     configure_logging("orchestrator", os.environ.get("LOG_LEVEL", "INFO"))
     uvicorn.run(
         create_app(settings),

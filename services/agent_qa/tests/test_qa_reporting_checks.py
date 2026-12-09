@@ -19,6 +19,8 @@ from schemas import (
     IncidentRateResult,
     IncidentSummary,
     JobsRepeated,
+    PeriodNone,
+    PeriodRange,
     RepeatDriversResult,
     RepeatGroup,
     ReportingAnswer,
@@ -35,7 +37,7 @@ def failed(checks) -> set[str]:
 
 
 def request(metric="incident_count", **fields) -> ReportingRequest:
-    return ReportingRequest(metric=metric, start=JULY[0], end=JULY[1], **fields)
+    return ReportingRequest(metric=metric, period=PeriodRange.of_days(JULY[0], JULY[1]), **fields)
 
 
 def answer(
@@ -137,7 +139,7 @@ ORDER = [
 
 @pytest.mark.parametrize(("fields", "expected"), ORDER)
 def test_the_first_rule_that_applies_is_the_reason(fields, expected):
-    assert decline_reason(ReportingRequest(**fields)) == expected
+    assert decline_reason(ReportingRequest(period=PeriodNone(kind="none"), **fields)) == expected
 
 
 @pytest.mark.parametrize(
@@ -153,7 +155,7 @@ def test_the_first_rule_that_applies_is_the_reason(fields, expected):
     ],
 )
 def test_supported_requests_have_no_decline_reason(fields):
-    assert decline_reason(ReportingRequest(**fields)) is None
+    assert decline_reason(ReportingRequest(period=PeriodNone(kind="none"), **fields)) is None
 
 
 def test_the_default_range_is_the_last_full_calendar_month():
@@ -168,7 +170,7 @@ def test_the_default_range_is_the_last_full_calendar_month():
 def test_a_correct_incident_count_passes_every_check():
     c = checker(severity_counts=counts())
     checks = c.check_answer(answer(summary()), TEXT)
-    assert failed(checks) == set() and len(checks) == 5
+    assert failed(checks) == set() and len(checks) == 6  # ADR-128: plus period_matches_definition
 
 
 def test_an_answer_for_a_request_that_must_be_declined_fails_first():
@@ -183,11 +185,13 @@ def test_a_range_that_differs_from_the_request_fails():
     other = answer(summary(), span=JULY).model_copy(
         update={"start": dt.date(2026, 6, 1), "end": dt.date(2026, 6, 30)}
     )
-    assert "range_matches_request" in failed(c.check_answer(other, TEXT))
+    # ADR-128: the date arithmetic moved from range_matches_request to period_matches_definition
+    # (range_matches_request keeps the as-of and window checks).
+    assert "period_matches_definition" in failed(c.check_answer(other, TEXT))
 
 
 def test_an_assumed_range_must_be_the_last_full_month_of_the_as_of_date():
-    req = ReportingRequest(metric="incident_count")
+    req = ReportingRequest(metric="incident_count", period=PeriodNone(kind="none"))
     good = answer(summary(), req, assumed=True)
     assert failed(checker(severity_counts=counts()).check_answer(good, TEXT)) == set()
     off = answer(
@@ -196,7 +200,7 @@ def test_an_assumed_range_must_be_the_last_full_month_of_the_as_of_date():
         assumed=True,
         span=(dt.date(2026, 6, 1), dt.date(2026, 6, 30)),
     )
-    assert "range_matches_request" in failed(
+    assert "period_matches_definition" in failed(  # ADR-128: was range_matches_request
         checker(severity_counts=counts()).check_answer(off, "")
     )
 
@@ -211,7 +215,7 @@ def test_a_different_as_of_date_fails():
 def test_a_range_outside_the_dataset_window_fails():
     early = (dt.date(2023, 1, 1), dt.date(2023, 1, 31))
     figures = summary(start=early[0], end=early[1])
-    req = ReportingRequest(metric="incident_count", start=early[0], end=early[1])
+    req = ReportingRequest(metric="incident_count", period=PeriodRange.of_days(early[0], early[1]))
     checks = checker(severity_counts=counts()).check_answer(answer(figures, req, span=early), "")
     assert "range_matches_request" in failed(checks)
 
@@ -729,7 +733,7 @@ def test_the_text_check_is_skipped_when_a_figures_check_already_failed():
 
 def test_a_not_supported_decline_must_state_a_reason_that_applies():
     c = checker()
-    req = ReportingRequest(metric="unsupported")
+    req = ReportingRequest(metric="unsupported", period=PeriodNone(kind="none"))
     text = "That metric isn't supported yet. I can report incident counts."
     assert failed(c.check_decline(req, "not_supported", text)) == set()
     wrong_reason = "That breakdown isn't supported yet. I can report incident counts."
@@ -740,7 +744,7 @@ def test_a_not_supported_decline_must_state_a_reason_that_applies():
 
 def test_a_decline_of_a_request_that_could_be_answered_is_caught():
     c = checker()
-    req = ReportingRequest(metric="incident_count")
+    req = ReportingRequest(metric="incident_count", period=PeriodNone(kind="none"))
     text = "That metric isn't supported yet."
     assert "decline_matches_reason" in failed(c.check_decline(req, "not_supported", text))
 
@@ -769,33 +773,46 @@ def test_a_decline_of_a_request_that_could_be_answered_is_caught():
 )
 def test_each_unsupported_class_is_recognised_in_its_text(fields, text):
     assert (
-        failed(checker().check_decline(ReportingRequest(**fields), "not_supported", text)) == set()
+        failed(
+            checker().check_decline(
+                ReportingRequest(period=PeriodNone(kind="none"), **fields), "not_supported", text
+            )
+        )
+        == set()
     )
 
 
 def test_a_decline_text_carrying_a_number_fails_the_no_figures_check():
-    req = ReportingRequest(metric="unsupported")
+    req = ReportingRequest(metric="unsupported", period=PeriodNone(kind="none"))
     text = "That metric isn't supported yet. We had 172 incidents last month."
     assert "decline_no_figures" in failed(checker().check_decline(req, "not_supported", text))
 
 
 def test_a_not_found_decline_is_true_only_when_the_name_matches_nobody():
     c = checker()
-    gone = ReportingRequest(metric="sla_compliance", technician_name="Dave")
+    gone = ReportingRequest(
+        metric="sla_compliance", technician_name="Dave", period=PeriodNone(kind="none")
+    )
     assert (
         failed(c.check_decline(gone, "technician_not_found", "No technician matches Dave."))
         == set()
     )
-    there = ReportingRequest(metric="sla_compliance", technician_name="Ben")
+    there = ReportingRequest(
+        metric="sla_compliance", technician_name="Ben", period=PeriodNone(kind="none")
+    )
     assert "decline_matches_reason" in failed(
         c.check_decline(there, "technician_not_found", "No technician matches Ben.")
     )
-    pattern = ReportingRequest(metric="sla_compliance", technician_name="P%")
+    pattern = ReportingRequest(
+        metric="sla_compliance", technician_name="P%", period=PeriodNone(kind="none")
+    )
     assert (
         failed(c.check_decline(pattern, "technician_not_found", "No technician matches P%."))
         == set()
     )
-    digits = ReportingRequest(metric="sla_compliance", technician_name="R2D2")
+    digits = ReportingRequest(
+        metric="sla_compliance", technician_name="R2D2", period=PeriodNone(kind="none")
+    )
     assert (
         failed(c.check_decline(digits, "technician_not_found", "No technician matches R2D2."))
         == set()
@@ -804,7 +821,9 @@ def test_a_not_found_decline_is_true_only_when_the_name_matches_nobody():
 
 def test_an_ambiguous_decline_must_state_the_true_count_and_list_real_matches():
     c = checker()
-    req = ReportingRequest(metric="sla_compliance", technician_name="Priya")
+    req = ReportingRequest(
+        metric="sla_compliance", technician_name="Priya", period=PeriodNone(kind="none")
+    )
     good = (
         "2 technicians match Priya: Priya Castillo and Priya Kim. "
         "Please ask again with the full name."
@@ -816,7 +835,9 @@ def test_an_ambiguous_decline_must_state_the_true_count_and_list_real_matches():
     )
     missing = "2 technicians match Priya: Priya Castillo and Someone Else."
     assert "decline_matches_reason" in failed(c.check_decline(req, "technician_ambiguous", missing))
-    single = ReportingRequest(metric="sla_compliance", technician_name="Ben")
+    single = ReportingRequest(
+        metric="sla_compliance", technician_name="Ben", period=PeriodNone(kind="none")
+    )
     assert "decline_matches_reason" in failed(
         c.check_decline(single, "technician_ambiguous", "1 technicians match Ben: Ben Okafor.")
     )
@@ -824,13 +845,17 @@ def test_an_ambiguous_decline_must_state_the_true_count_and_list_real_matches():
 
 def test_account_declines_use_the_account_list():
     c = checker()
-    req = ReportingRequest(metric="sla_compliance", account_name="Bluewater")
+    req = ReportingRequest(
+        metric="sla_compliance", account_name="Bluewater", period=PeriodNone(kind="none")
+    )
     text = (
         "2 accounts match Bluewater: Bluewater Energy Inc. and Bluewater Hospitality Partners. "
         "Please ask again with the full name."
     )
     assert failed(c.check_decline(req, "account_ambiguous", text)) == set()
-    nobody = ReportingRequest(metric="sla_compliance", account_name="Acme Corp")
+    nobody = ReportingRequest(
+        metric="sla_compliance", account_name="Acme Corp", period=PeriodNone(kind="none")
+    )
     assert (
         failed(c.check_decline(nobody, "account_not_found", "No account matches Acme Corp."))
         == set()
@@ -841,7 +866,9 @@ def test_account_declines_use_the_account_list():
 
 
 def test_a_decline_code_qa_does_not_know_fails():
-    checks = checker().check_decline(ReportingRequest(metric="unsupported"), "tool_error", "x")
+    checks = checker().check_decline(
+        ReportingRequest(metric="unsupported", period=PeriodNone(kind="none")), "tool_error", "x"
+    )
     assert failed(checks) == {"decline_matches_reason"}
 
 
@@ -909,7 +936,12 @@ def test_a_group_that_is_every_job_is_listed_with_its_rate_and_not_compared():
 
 def test_an_unsupported_decline_must_state_the_first_rule_not_a_later_one():
     c = checker()
-    req = ReportingRequest(metric="repeat_visit_drivers", region="west", technician_name="Ben")
+    req = ReportingRequest(
+        metric="repeat_visit_drivers",
+        region="west",
+        technician_name="Ben",
+        period=PeriodNone(kind="none"),
+    )
     first = "Repeat-visit drivers can't be filtered to one region or account yet."
     later = "Repeat-visit drivers can't be filtered to one technician; ask by technician."
     assert failed(c.check_decline(req, "not_supported", first)) == set()
@@ -918,7 +950,12 @@ def test_an_unsupported_decline_must_state_the_first_rule_not_a_later_one():
 
 def test_a_name_decline_is_wrong_when_a_rule_declines_the_request_first():
     c = checker()
-    req = ReportingRequest(metric="incident_count", region="unsupported", technician_name="Dave")
+    req = ReportingRequest(
+        metric="incident_count",
+        region="unsupported",
+        technician_name="Dave",
+        period=PeriodNone(kind="none"),
+    )
     assert "decline_matches_reason" in failed(
         c.check_decline(req, "technician_not_found", "No technician matches Dave.")
     )
@@ -927,7 +964,10 @@ def test_a_name_decline_is_wrong_when_a_rule_declines_the_request_first():
 def test_the_technician_is_reported_before_the_account():
     c = checker()
     req = ReportingRequest(
-        metric="sla_compliance", technician_name="Dave", account_name="Acme Corp"
+        metric="sla_compliance",
+        technician_name="Dave",
+        account_name="Acme Corp",
+        period=PeriodNone(kind="none"),
     )
     assert (
         failed(c.check_decline(req, "technician_not_found", "No technician matches Dave.")) == set()
@@ -936,7 +976,10 @@ def test_the_technician_is_reported_before_the_account():
         c.check_decline(req, "account_not_found", "No account matches Acme Corp.")
     )
     resolved = ReportingRequest(
-        metric="sla_compliance", technician_name="Ben Okafor", account_name="Acme Corp"
+        metric="sla_compliance",
+        technician_name="Ben Okafor",
+        account_name="Acme Corp",
+        period=PeriodNone(kind="none"),
     )
     assert (
         failed(c.check_decline(resolved, "account_not_found", "No account matches Acme Corp."))

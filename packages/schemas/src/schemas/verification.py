@@ -54,9 +54,15 @@ class VerificationRequest(BaseModel):
     answer: dict[str, Any] | None = None
     error_code: str | None = Field(default=None, pattern=CODE_PATTERN)
     parsed_request: dict[str, Any] | None = None
+    #: For a decline of the question's period (ADR-128): the reason and requested dates the
+    #: specialist gave. QA then runs the figures check `period_matches_definition` only, with no
+    #: interpretation call (build ruling R1).
+    period_decline: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def _shape(self) -> VerificationRequest:
+        if self.period_decline is not None and self.kind != "decline":
+            raise ValueError("only a decline carries a period decline")
         if self.kind == "answer":
             if self.answer is None or self.error_code is not None:
                 raise ValueError("an answer carries its data part and no error code")

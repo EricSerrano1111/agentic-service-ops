@@ -21,7 +21,7 @@ from agent_qa.interpretation import (
 )
 from llm.prompts import Prompt
 from qa_fakes import AS_OF, FakeLLM
-from schemas import MAX_GUIDANCE_CHARS, ForecastRequest, ReportingRequest
+from schemas import MAX_GUIDANCE_CHARS, ForecastRequest, PeriodNone, ReportingRequest
 
 JULY = (dt.date(2026, 7, 1), dt.date(2026, 7, 31))
 
@@ -64,7 +64,11 @@ def test_the_prompt_names_the_question_as_data_not_instructions():
 
 def test_the_reporting_reading_shows_the_parsed_request_and_the_dates():
     request = ReportingRequest(
-        metric="sla_compliance", group_by="region", technician_name=None, region="west"
+        metric="sla_compliance",
+        group_by="region",
+        technician_name=None,
+        region="west",
+        period=PeriodNone(kind="none"),
     )
     reading = json.loads(reading_reporting(request, *JULY, False, AS_OF))
     assert reading == {
@@ -80,14 +84,25 @@ def test_the_reporting_reading_shows_the_parsed_request_and_the_dates():
 
 def test_an_assumed_range_is_labelled_as_the_default_not_as_named():
     reading = json.loads(
-        reading_reporting(ReportingRequest(metric="incident_count"), *JULY, True, AS_OF)
+        reading_reporting(
+            ReportingRequest(metric="incident_count", period=PeriodNone(kind="none")),
+            *JULY,
+            True,
+            AS_OF,
+        )
     )
     assert "none named" in reading["date_range"]["source"]
 
 
 def test_a_decline_that_resolved_no_range_has_a_null_date_range():
     reading = json.loads(
-        reading_reporting(ReportingRequest(metric="unsupported"), None, None, False, AS_OF)
+        reading_reporting(
+            ReportingRequest(metric="unsupported", period=PeriodNone(kind="none")),
+            None,
+            None,
+            False,
+            AS_OF,
+        )
     )
     assert reading["date_range"] is None and reading["metric"] == "unsupported"
 
@@ -110,7 +125,12 @@ def test_the_forecast_reading_distinguishes_a_horizon_a_period_and_neither():
 
 
 def test_a_reading_never_contains_a_figure_only_the_parsed_request():
-    text = reading_reporting(ReportingRequest(metric="incident_count"), *JULY, False, AS_OF)
+    text = reading_reporting(
+        ReportingRequest(metric="incident_count", period=PeriodNone(kind="none")),
+        *JULY,
+        False,
+        AS_OF,
+    )
     assert sorted(json.loads(text)) == [
         "account_name",
         "as_of",

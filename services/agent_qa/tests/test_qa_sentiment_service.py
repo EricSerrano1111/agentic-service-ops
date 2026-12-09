@@ -8,14 +8,13 @@ import json
 
 import pytest
 from qa_fakes import FakeLLM
-from schemas import SentimentRequest
+from schemas import PeriodNone, PeriodRange, SentimentRequest
 from test_qa_sentiment_checks import FLAT, QUOTES, World
 from test_qa_service import advisory_app, captured_logs, send, verdict_of
 
 CANARY = "CANARYCOMMENT zebra-7731 never reply"
 REQUEST = SentimentRequest(
-    start=dt.date(2026, 8, 1),
-    end=dt.date(2026, 8, 30),
+    period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30)),
     want_examples=True,
     example_label="negative",
 )
@@ -107,7 +106,9 @@ async def test_a_decline_is_verified_with_no_database_read():
     from agent_sentiment.render import decline_message
     from qa_fakes import FakeSource
 
-    parsed = SentimentRequest(unsupported="account").model_dump(mode="json")
+    parsed = SentimentRequest(unsupported="account", period=PeriodNone(kind="none")).model_dump(
+        mode="json"
+    )
     data = {
         "domain": "sentiment",
         "kind": "decline",

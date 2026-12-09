@@ -16,6 +16,7 @@ from schemas import (
     FirstTimeFixResult,
     IncidentRateResult,
     IncidentSummary,
+    PeriodRange,
     ReportingAnswer,
     ReportingRequest,
     SlaComplianceResult,
@@ -28,7 +29,7 @@ START, END = dt.date(2026, 8, 1), dt.date(2026, 8, 30)
 
 def answer(metric: str, figures, **request) -> ReportingAnswer:
     return ReportingAnswer(
-        request=ReportingRequest(metric=metric, start=START, end=END, **request),
+        request=ReportingRequest(metric=metric, period=PeriodRange.of_days(START, END), **request),
         start=START,
         end=END,
         range_assumed=False,

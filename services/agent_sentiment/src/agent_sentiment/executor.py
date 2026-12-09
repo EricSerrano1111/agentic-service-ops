@@ -41,7 +41,8 @@ from llm import (
     LLMRateLimited,
     LLMRequestError,
 )
-from schemas import FeedbackExamples, SentimentAnswer, SentimentSummary
+from periods import decline_text
+from schemas import DATASET_WINDOW_START, FeedbackExamples, SentimentAnswer, SentimentSummary
 
 from .config import Settings
 from .mcp_client import McpToolError, call_tool
@@ -224,6 +225,17 @@ class SentimentExecutor(AgentExecutor):
                     parsed_request=request.model_dump(mode="json"),
                 )
                 return
+            # After the request's own decline, before any query (ADR-128, section 6, rule 5).
+            if resolved.decline is not None:
+                await self._fail(
+                    updater,
+                    task.id,
+                    "not_supported",
+                    decline_text(resolved.decline, DATASET_WINDOW_START, self.settings.as_of),
+                    parsed_request=request.model_dump(mode="json"),
+                    period_decline=resolved.decline.model_dump(mode="json"),
+                )
+                return
 
             try:
                 summary, examples = await self._query(resolved, trace_id)
@@ -265,11 +277,15 @@ class SentimentExecutor(AgentExecutor):
                 return
 
             quoted = list(examples.examples[: self.settings.examples_limit]) if examples else []
+            trimmed = resolved.resolution.range_trimmed
             answer = SentimentAnswer(
                 request=request,
                 start=resolved.start,
                 end=resolved.end,
                 range_assumed=resolved.assumed,
+                range_trimmed=trimmed,
+                requested_start=resolved.resolution.requested_start if trimmed else None,
+                requested_end=resolved.resolution.requested_end if trimmed else None,
                 as_of=self.settings.as_of,
                 summary=summary,
                 trend=negative_trend(summary) if request.want_trend else None,
@@ -304,6 +320,7 @@ class SentimentExecutor(AgentExecutor):
         code: str,
         reason: str,
         parsed_request: dict | None = None,
+        period_decline: dict | None = None,
     ) -> None:
         # The sentence can repeat what the user typed: length and hash only (ADR-108).
         log.warning(
@@ -317,6 +334,7 @@ class SentimentExecutor(AgentExecutor):
                 metadata=cost_metadata(
                     {"error_code": code}
                     | ({} if parsed_request is None else {"parsed_request": parsed_request})
+                    | ({} if period_decline is None else {"period_decline": period_decline})
                 ),
             )
         )

@@ -12,7 +12,7 @@ import os
 from dataclasses import dataclass
 
 from common import database_host
-from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START
+from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START, check_window_override
 
 # The dataset window lives in the shared contract (schemas.reporting): the reporting
 # agent's as-of date defaults to its end (ADR-050). `app_reporting` cannot read
@@ -51,7 +51,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         env = os.environ.get
-        return cls(
+        settings = cls(
             db_host=database_host(),
             db_port=int(env("POSTGRES_PORT", "5432")),
             db_name=_required("POSTGRES_DB"),
@@ -73,3 +73,7 @@ class Settings:
                 if h.strip()
             ),
         )
+        # A `DATASET_WINDOW_*` override must equal the constants every period rule uses; refuse to
+        # start otherwise (ADR-128, data dictionary section 6, rule 1).
+        check_window_override(settings.window_start, settings.window_end)
+        return settings
