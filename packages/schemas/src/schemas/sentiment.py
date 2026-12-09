@@ -15,6 +15,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .period import PeriodExpression, check_trim_fields
+
 SentimentLabel = Literal["positive", "neutral", "negative", "mixed"]
 SENTIMENT_LABELS: tuple[SentimentLabel, ...] = ("positive", "neutral", "negative", "mixed")
 SiteRegion = Literal["northeast", "southeast", "central", "west"]
@@ -107,27 +109,18 @@ TrendVerdict = Literal["rose", "fell", "no clear change", "needs two periods"]
 
 
 class SentimentRequest(BaseModel):
-    """What the parsing call extracts (ADR-068). Dates are null when the question names no
-    period; code then applies the default range, never the model (ADR-050, ADR-068)."""
+    """What the parsing call extracts (ADR-068). The period is a typed expression, never dates
+    (ADR-128); for `none`, code applies the default range (ADR-050, ADR-068)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    start: dt.date | None = Field(default=None, description="First day, inclusive.")
-    end: dt.date | None = Field(default=None, description="Last day, inclusive.")
+    period: PeriodExpression
     region: SiteRegion | None = None
     bucket: Bucket = "month"
     want_trend: bool = False
     want_examples: bool = False
     example_label: SentimentLabel | None = None
     unsupported: UnsupportedDimension | None = None
-
-    @model_validator(mode="after")
-    def _both_or_neither(self) -> SentimentRequest:
-        if (self.start is None) != (self.end is None):
-            raise ValueError("give both start and end, or neither")
-        if self.start is not None and self.end is not None and self.start > self.end:
-            raise ValueError("start is after end")
-        return self
 
 
 class TrendResult(BaseModel):
@@ -160,9 +153,13 @@ class SentimentAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request: SentimentRequest
-    start: dt.date
+    start: dt.date  # the range actually queried (resolved, after any trim)
     end: dt.date
-    range_assumed: bool
+    range_assumed: bool  # True only when the period kind is `none`
+    #: As on `ReportingAnswer` (ADR-128): trimmed to the effective window, with what was asked.
+    range_trimmed: bool = False
+    requested_start: dt.date | None = None
+    requested_end: dt.date | None = None
     as_of: dt.date
     summary: SentimentSummary
     trend: TrendResult | None = None
@@ -175,8 +172,9 @@ class SentimentAnswer(BaseModel):
             raise ValueError("summary must cover the queried range")
         if self.summary.region != self.request.region:
             raise ValueError("summary must be for the requested region")
-        if self.range_assumed != (self.request.start is None):
-            raise ValueError("range_assumed must match whether the request had dates")
+        if self.range_assumed != (self.request.period.kind == "none"):
+            raise ValueError("range_assumed must match whether the question named a period")
+        check_trim_fields(self.range_trimmed, self.requested_start, self.requested_end)
         if self.request.unsupported is not None:
             raise ValueError("an unsupported request is declined, never answered")
         if self.quoted_feedback_ids != [e.feedback_id for e in self.examples]:

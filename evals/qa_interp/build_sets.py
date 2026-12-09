@@ -89,8 +89,18 @@ def answerable(request) -> bool:
 
 
 def reporting_request(fields: dict):
-    from schemas import ReportingRequest
+    """The request a pair's fields describe. The pairs (ADR-089, spent) were written before
+    ADR-128, when a request held `start` and `end`; they are read as the day range those dates
+    name. The pairs file is not rewritten."""
+    from schemas import PeriodRange, ReportingRequest
 
+    fields = dict(fields)
+    start, end = fields.pop("start", None), fields.pop("end", None)
+    fields["period"] = (
+        PeriodRange.of_days(dt.date.fromisoformat(start), dt.date.fromisoformat(end))
+        if start
+        else {"kind": "none"}
+    )
     return ReportingRequest(**fields)
 
 

@@ -90,5 +90,15 @@ def test_the_displayed_fields_of_the_recorded_responses_are_byte_identical():
     for rid, expected in before.items():
         after = view(rows[rid]["question"], rows[rid]["response"], forward_ms=7.0)
         assert after.pop("journey") is None  # recorded before the journey existed
+        if not rows[rid]["response"].get("reporting"):
+            # ADR-128: a decline's request no longer carries dates, so its recorded request-level
+            # dates (G16, a clarification) are no longer shown; every other part of the line,
+            # and every other field, is still compared byte for byte.
+            expected = dict(expected)
+            parts = expected["interpreted_as"].split(" · ")
+            expected["interpreted_as"] = " · ".join(
+                p for p in parts if not p.startswith("Period: ")
+            )
+            assert "Period: " not in after["interpreted_as"], rid
         assert json.dumps(after, sort_keys=True) == json.dumps(expected, sort_keys=True), rid
     assert before["G11"]["headline"] is not None  # the headline is among what was compared

@@ -19,16 +19,17 @@ from fractions import Fraction
 from typing import Any
 
 from schemas import (
-    DATASET_WINDOW_END,
     DATASET_WINDOW_START,
     CheckResult,
     IncidentSummary,
+    PeriodDecline,
     RepeatDriversResult,
     ReportingAnswer,
     ReportingRequest,
 )
 
 from . import names, slots, textcheck
+from . import period as qa_period
 from .config import Settings
 from .db import UNATTRIBUTED, GroupRow, Source, utc_bounds
 from .repeats import Drivers, compute
@@ -121,17 +122,11 @@ def decline_reason(req: ReportingRequest) -> str | None:
 
 
 def last_full_month(as_of: dt.date) -> tuple[dt.date, dt.date]:
-    """The default range when the question names none (ADR-050): the calendar month before the
-    as-of date's."""
+    """The calendar month before the as-of date's: the default range when the question names no
+    period (ADR-050). QA's period resolver (`period.py`) gives the same range for `none`; this
+    stays because the evaluation scripts under `evals/` import it."""
     end = as_of.replace(day=1) - dt.timedelta(days=1)
     return end.replace(day=1), end
-
-
-def _expected_range(req: ReportingRequest, as_of: dt.date) -> tuple[dt.date, dt.date, bool]:
-    if req.start is None:
-        start, end = last_full_month(as_of)
-        return start, end, True
-    return req.start, req.end, False
 
 
 # --------------------------------------------------------------------------- rate groups
@@ -194,29 +189,58 @@ class Checker:
                 ["answered a request that should be declined"] if decline_reason(req) else [],
             ),
             self._check_range(answer),
+            self._check_period(answer, text),
         ]
         identity, ids = self._check_filters(answer)
         checks.append(identity)
-        if decline_reason(req) is None and identity.passed:
-            checks.append(self._check_figures(answer, ids))
+        want = self._expected(answer)
+        if decline_reason(req) is None and identity.passed and not isinstance(want, PeriodDecline):
+            checks.append(self._check_figures(answer, ids, want))
         else:
             checks.append(bad("figures_match_database", "not compared: the request is not valid"))
         if all(c.passed for c in checks):
             checks.append(self._check_text(answer, text))
         return checks
 
+    def _expected(self, answer: ReportingAnswer):
+        """What section 6 gives for the parsed period, by QA's own resolver (ADR-128)."""
+        return qa_period.expected(
+            answer.request.period,
+            as_of=self.settings.as_of,
+            window_start=DATASET_WINDOW_START,
+            domain="reporting",
+            want_trend=False,
+        )
+
     def _check_range(self, answer: ReportingAnswer) -> CheckResult:
+        """The as-of date is QA's own, and the range lies inside the effective window."""
         problems = []
-        start, end, assumed = _expected_range(answer.request, self.settings.as_of)
-        if (answer.start, answer.end) != (start, end):
-            problems.append("range_differs_from_request")
-        if answer.range_assumed != assumed:
-            problems.append("range_assumed_flag")
         if answer.as_of != self.settings.as_of:
             problems.append("as_of_differs")
-        if answer.start < DATASET_WINDOW_START or answer.end > DATASET_WINDOW_END:
+        if answer.start < DATASET_WINDOW_START or answer.end > self.settings.as_of:
             problems.append("range_outside_window")
         return result("range_matches_request", problems)
+
+    def _check_period(self, answer: ReportingAnswer, text: str) -> CheckResult:
+        """Rule 8: the requested and resolved dates, `range_trimmed`, `range_assumed` and the trim
+        sentence all equal what QA's own resolver gives for the parsed period."""
+        return result(
+            qa_period.CHECK_CODE,
+            qa_period.answer_problems(
+                answer.request.period,
+                domain="reporting",
+                want_trend=False,
+                as_of=self.settings.as_of,
+                window_start=DATASET_WINDOW_START,
+                start=answer.start,
+                end=answer.end,
+                assumed=answer.range_assumed,
+                trimmed=answer.range_trimmed,
+                requested_start=answer.requested_start,
+                requested_end=answer.requested_end,
+                text=text,
+            ),
+        )
 
     def _check_filters(self, answer: ReportingAnswer) -> tuple[CheckResult, dict[str, Any]]:
         """The technician and account the figures are about are the ones the typed names pick
@@ -251,9 +275,12 @@ class Checker:
             problems.append("metric_differs")
         return result("filters_match_request", problems), ids
 
-    def _check_figures(self, answer: ReportingAnswer, ids: dict[str, Any]) -> CheckResult:
+    def _check_figures(
+        self, answer: ReportingAnswer, ids: dict[str, Any], want: qa_period.Expected
+    ) -> CheckResult:
+        """Recompute for QA's own resolved dates, never the agent's (ADR-128)."""
         f = answer.figures
-        lo, hi = utc_bounds(answer.start, answer.end)
+        lo, hi = utc_bounds(want.start, want.end)
         region = getattr(f, "region", None)
         account_id, tech_id = ids["account_id"], ids["technician_id"]
         if isinstance(f, IncidentSummary):
@@ -370,11 +397,37 @@ class Checker:
         problems = slots.compare(text, expected, names)
         problems += slots.small_sample_problems(marking, text)
         dates = set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b", text))
-        if not dates <= {d.isoformat() for d in (answer.start, answer.end, answer.as_of)}:
+        allowed = {answer.start, answer.end, answer.as_of}
+        if answer.range_trimmed:
+            allowed.add(DATASET_WINDOW_START)  # the trim sentence states the effective window
+        if not dates <= {d.isoformat() for d in allowed}:
             problems.append("text_states_another_date")
         return result("text_matches_data", problems)
 
     # ------------------------------------------------------------------ declines
+
+    def check_period_decline(
+        self, request: ReportingRequest, error_code: str, text: str, decline: PeriodDecline
+    ) -> list[CheckResult]:
+        """A decline of the question's period (ADR-128, build ruling R1): the figures check
+        `period_matches_definition` only. The reason and the requested dates equal QA's own, and
+        no rule of the request itself declines it first (the agent checks those before the
+        period, and a period decline runs no query)."""
+        problems = []
+        if error_code != "not_supported":
+            problems.append("decline_code_is_not_not_supported")
+        if decline_reason(request) is not None:
+            problems.append("an_own_rule_declines_it_before_the_period")
+        problems += qa_period.decline_problems(
+            request.period,
+            decline,
+            domain="reporting",
+            want_trend=False,
+            as_of=self.settings.as_of,
+            window_start=DATASET_WINDOW_START,
+            text=text,
+        )
+        return [result(qa_period.CHECK_CODE, problems)]
 
     def check_decline(
         self, request: ReportingRequest, error_code: str, text: str
@@ -395,6 +448,8 @@ class Checker:
         else:
             if reason is not None:
                 problems.append("a_rule_declines_it_before_any_name_is_looked_up")
+            elif isinstance(self._period_of(request), PeriodDecline):
+                problems.append("a_period_rule_declines_it_before_any_name_is_looked_up")
             elif error_code.startswith("technician"):
                 problems += self._name_decline(
                     error_code, request.technician_name, self.src.technicians(), text
@@ -414,6 +469,15 @@ class Checker:
             result("decline_matches_reason", problems),
             result("decline_no_figures", problems_text),
         ]
+
+    def _period_of(self, request: ReportingRequest):
+        return qa_period.expected(
+            request.period,
+            as_of=self.settings.as_of,
+            window_start=DATASET_WINDOW_START,
+            domain="reporting",
+            want_trend=False,
+        )
 
     def _name_decline(self, code, typed, candidates, text) -> list[str]:
         if typed is None:

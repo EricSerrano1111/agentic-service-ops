@@ -1,0 +1,1085 @@
+{
+  "evidence": "observed",
+  "domain": "sentiment",
+  "set": "period_dev_v1.jsonl",
+  "model": "gemini-3.5-flash-lite",
+  "key": "free",
+  "prompt": "parse_v2",
+  "prompt_sha": "24f9340af640",
+  "as_of": "2026-08-30",
+  "pass": "1",
+  "stopped": null,
+  "requests": 22,
+  "calls": 21,
+  "summary": {
+    "n": 21,
+    "exact": 19,
+    "period_correct": 19,
+    "fields_correct": {
+      "region": 19,
+      "bucket": 19,
+      "want_trend": 19,
+      "want_examples": 19,
+      "example_label": 19,
+      "unsupported": 19
+    },
+    "errors": 2
+  },
+  "rows": [
+    {
+      "id": "ds01",
+      "category": "previous",
+      "question": "What was the mood of customer feedback last week?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "previous",
+          "unit": "week"
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds02",
+      "category": "range_open_end",
+      "question": "Show the sentiment trend for the northeast since January 2026.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": 2026,
+            "quarter": null,
+            "month": 1,
+            "day": null
+          },
+          "end": null
+        },
+        "region": "northeast",
+        "bucket": "month",
+        "want_trend": true,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-01-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-01-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-01-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-01-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds03",
+      "category": "all_time",
+      "question": "What is overall customer sentiment across the full history?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "all_time"
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2026-08-30",
+        "start": "2023-09-04",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2026-08-30",
+        "start": "2023-09-04",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds04",
+      "category": "named",
+      "question": "What was customer sentiment in the third quarter of 2025?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "named",
+          "unit": "quarter",
+          "month": null,
+          "quarter": 3,
+          "year": 2025
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-07-01",
+        "requested_end": "2025-09-30",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-07-01",
+        "requested_end": "2025-09-30",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds05",
+      "category": "named",
+      "question": "Customer sentiment in 2024",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "named",
+          "unit": "year",
+          "month": null,
+          "quarter": null,
+          "year": 2024
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2024-01-01",
+        "requested_end": "2024-12-31",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2024-01-01",
+        "requested_end": "2024-12-31",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds06",
+      "category": "named",
+      "question": "How were customers feeling in November?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "named",
+          "unit": "month",
+          "month": 11,
+          "quarter": null,
+          "year": null
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-11-01",
+        "requested_end": "2025-11-30",
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-11-01",
+        "requested_end": "2025-11-30",
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds07",
+      "category": "previous_examples",
+      "question": "Quote a couple of positive comments from last year.",
+      "outcome": "output_invalid",
+      "error": "LLMOutputInvalid",
+      "got": null,
+      "score": {
+        "period": false,
+        "fields": {
+          "region": false,
+          "bucket": false,
+          "want_trend": false,
+          "want_examples": false,
+          "example_label": false,
+          "unsupported": false
+        },
+        "exact": false
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-01-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": null
+    },
+    {
+      "id": "ds08",
+      "category": "range_days",
+      "question": "Summarise customer sentiment from 1 May to 30 June 2026.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "day",
+            "year": 2026,
+            "quarter": null,
+            "month": 5,
+            "day": 1
+          },
+          "end": {
+            "granularity": "day",
+            "year": 2026,
+            "quarter": null,
+            "month": 6,
+            "day": 30
+          }
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-05-01",
+        "requested_end": "2026-06-30",
+        "start": "2026-05-01",
+        "end": "2026-06-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-05-01",
+        "requested_end": "2026-06-30",
+        "start": "2026-05-01",
+        "end": "2026-06-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds09",
+      "category": "past",
+      "question": "Is negative feedback rising in the west over the past 90 days?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "past",
+          "unit": "day",
+          "n": 90
+        },
+        "region": "west",
+        "bucket": "month",
+        "want_trend": true,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-06-02",
+        "requested_end": "2026-08-30",
+        "start": "2026-06-02",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-06-02",
+        "requested_end": "2026-08-30",
+        "start": "2026-06-02",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds10",
+      "category": "past",
+      "question": "Summarise customer feedback for the past two quarters.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "past",
+          "unit": "quarter",
+          "n": 2
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-04-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-04-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-04-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-04-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds11",
+      "category": "current",
+      "question": "What did customers say this month?",
+      "outcome": "provider_error",
+      "error": "LLMUnavailable",
+      "got": null,
+      "score": {
+        "period": false,
+        "fields": {
+          "region": false,
+          "bucket": false,
+          "want_trend": false,
+          "want_examples": false,
+          "example_label": false,
+          "unsupported": false
+        },
+        "exact": false
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": null
+    },
+    {
+      "id": "ds12",
+      "category": "current_trend",
+      "question": "Sentiment trend for the southeast this year",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "current",
+          "unit": "year"
+        },
+        "region": "southeast",
+        "bucket": "month",
+        "want_trend": true,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-01-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-01-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-01-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-01-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds13",
+      "category": "range_yearless",
+      "question": "Customer sentiment between September and December",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 9,
+            "day": null
+          },
+          "end": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 12,
+            "day": null
+          }
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-09-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-09-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-09-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-09-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds14",
+      "category": "none_trend",
+      "question": "Is customer sentiment getting better?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "none"
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": true,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-03-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-03-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": true
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-03-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-03-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": true
+      }
+    },
+    {
+      "id": "ds15",
+      "category": "unrecognised",
+      "question": "Customer sentiment around the product recall",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "unrecognised"
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "period_not_supported",
+        "requested_start": null,
+        "requested_end": null,
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "period_not_supported",
+        "requested_start": null,
+        "requested_end": null,
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "ds16",
+      "category": "range_open_start",
+      "question": "Customer sentiment until April 2025",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "range",
+          "start": null,
+          "end": {
+            "granularity": "month",
+            "year": 2025,
+            "quarter": null,
+            "month": 4,
+            "day": null
+          }
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2025-04-30",
+        "start": "2023-09-04",
+        "end": "2025-04-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2025-04-30",
+        "start": "2023-09-04",
+        "end": "2025-04-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "ds17",
+      "category": "outside",
+      "question": "Customer sentiment in 2027",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "named",
+          "unit": "year",
+          "month": null,
+          "quarter": null,
+          "year": 2027
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2027-01-01",
+        "requested_end": "2027-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2027-01-01",
+        "requested_end": "2027-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "ds18",
+      "category": "backwards",
+      "question": "Sentiment between 15 July 2026 and 2 June 2026",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "day",
+            "year": 2026,
+            "quarter": null,
+            "month": 7,
+            "day": 15
+          },
+          "end": {
+            "granularity": "day",
+            "year": 2026,
+            "quarter": null,
+            "month": 6,
+            "day": 2
+          }
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "range_backwards",
+        "requested_start": "2026-07-15",
+        "requested_end": "2026-06-02",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "range_backwards",
+        "requested_start": "2026-07-15",
+        "requested_end": "2026-06-02",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "ds19",
+      "category": "next",
+      "question": "What sentiment should we expect next quarter?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "next",
+          "unit": "quarter",
+          "n": 1
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2026-10-01",
+        "requested_end": "2026-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2026-10-01",
+        "requested_end": "2026-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "ds20",
+      "category": "none",
+      "question": "How do customers feel in the central region?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "none"
+        },
+        "region": "central",
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-07-31",
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "range_trimmed": false,
+        "range_assumed": true
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-07-31",
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "range_trimmed": false,
+        "range_assumed": true
+      }
+    },
+    {
+      "id": "ds21",
+      "category": "current",
+      "question": "How is feedback looking this week?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "current",
+          "unit": "week"
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-24",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-24",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-24",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-24",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    }
+  ]
+}

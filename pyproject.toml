@@ -79,6 +79,7 @@ members = [
     "packages/schemas",
     "packages/llm",
     "packages/forecast_runtime",
+    "packages/periods",
     "services/mcp_incidents",
     "services/mcp_feedback",
     "services/mcp_volume",

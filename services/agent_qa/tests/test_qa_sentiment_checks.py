@@ -13,18 +13,17 @@ import math
 import pytest
 from agent_qa.sentiment import (
     Checker,
+    expected_bucket,
     expected_trend,
-    previous_month,
     recompute,
     resolved_range,
-    trend_default,
     two_proportion,
 )
 from agent_sentiment.render import decline_message, render_answer
 from agent_sentiment.trend import negative_trend
 from mcp_feedback.scoring import CountRow, Coverage, Scope, build_summary
 from qa_fakes import AS_OF, SETTINGS, FakeSource, sentiment_manifest
-from schemas import FeedbackExample, SentimentAnswer, SentimentRequest
+from schemas import FeedbackExample, PeriodNone, PeriodRange, SentimentAnswer, SentimentRequest
 
 MANIFEST = sentiment_manifest()
 VERSION = MANIFEST.version
@@ -102,8 +101,10 @@ class World:
         )
 
     def answer(self, request: SentimentRequest | None = None, quoted=(), span=TREND_RANGE):
-        request = request or SentimentRequest(want_trend=True)
-        start, end, bucket, assumed = resolved_range(request, AS_OF)
+        request = request or SentimentRequest(want_trend=True, period=PeriodNone(kind="none"))
+        want = resolved_range(request, AS_OF)
+        start, end, assumed = want.start, want.end, want.assumed
+        bucket = expected_bucket(request)
         coverage = Coverage(self.n_comments, self.n_scored, self.n_comments == self.n_scored, 0)
         summary = build_summary(
             VERSION,
@@ -149,11 +150,15 @@ def test_a_correct_trend_answer_passes_every_check_and_reports_the_cross_check()
 @pytest.mark.parametrize(
     "request_",
     [
-        SentimentRequest(want_trend=True),
-        SentimentRequest(want_trend=True, region="west"),
-        SentimentRequest(start=dt.date(2026, 3, 1), end=dt.date(2026, 8, 30), want_trend=True),
-        SentimentRequest(start=dt.date(2026, 3, 1), end=dt.date(2026, 8, 30), bucket="quarter"),
-        SentimentRequest(),
+        SentimentRequest(want_trend=True, period=PeriodNone(kind="none")),
+        SentimentRequest(want_trend=True, region="west", period=PeriodNone(kind="none")),
+        SentimentRequest(
+            period=PeriodRange.of_days(dt.date(2026, 3, 1), dt.date(2026, 8, 30)), want_trend=True
+        ),
+        SentimentRequest(
+            period=PeriodRange.of_days(dt.date(2026, 3, 1), dt.date(2026, 8, 30)), bucket="quarter"
+        ),
+        SentimentRequest(period=PeriodNone(kind="none")),
     ],
 )
 def test_the_range_rules_and_buckets_agree_with_the_agent(request_):
@@ -184,37 +189,47 @@ def test_a_flat_trend_is_no_clear_change_and_passes():
 
 
 def test_default_ranges_follow_adr_068():
-    assert trend_default(AS_OF) == (dt.date(2026, 3, 1), AS_OF)
-    assert previous_month(AS_OF) == (dt.date(2026, 7, 1), dt.date(2026, 7, 31))
-    assert resolved_range(SentimentRequest(want_trend=True, bucket="quarter"), AS_OF) == (
-        dt.date(2026, 3, 1),
-        AS_OF,
-        "month",
+    # ADR-128: QA's own resolver (`agent_qa.period`) gives the defaults; the bucket rule stays.
+    trend = resolved_range(
+        SentimentRequest(want_trend=True, bucket="quarter", period=PeriodNone(kind="none")), AS_OF
+    )
+    assert (trend.start, trend.end, trend.assumed) == (dt.date(2026, 3, 1), AS_OF, True)
+    assert (
+        expected_bucket(
+            SentimentRequest(want_trend=True, bucket="quarter", period=PeriodNone(kind="none"))
+        )
+        == "month"
+    )
+    plain = SentimentRequest(bucket="quarter", period=PeriodNone(kind="none"))
+    default = resolved_range(plain, AS_OF)
+    assert (default.start, default.end, default.assumed) == (
+        dt.date(2026, 7, 1),
+        dt.date(2026, 7, 31),
         True,
     )
-    assert resolved_range(SentimentRequest(bucket="quarter"), AS_OF)[2:] == ("quarter", True)
-    named = SentimentRequest(start=dt.date(2025, 1, 1), end=dt.date(2025, 3, 31), bucket="quarter")
-    assert resolved_range(named, AS_OF) == (
-        dt.date(2025, 1, 1),
-        dt.date(2025, 3, 31),
-        "quarter",
-        False,
+    assert expected_bucket(plain) == "quarter"
+    named = SentimentRequest(
+        period=PeriodRange.of_days(dt.date(2025, 1, 1), dt.date(2025, 3, 31)), bucket="quarter"
     )
+    got = resolved_range(named, AS_OF)
+    assert (got.start, got.end, got.assumed) == (dt.date(2025, 1, 1), dt.date(2025, 3, 31), False)
+    assert expected_bucket(named) == "quarter"
 
 
 @pytest.mark.parametrize(
-    "update",
+    ("update", "code"),
     [
-        {"as_of": dt.date(2026, 8, 1)},
-        {"range_assumed": False},
-        {"start": dt.date(2026, 2, 1)},
+        ({"as_of": dt.date(2026, 8, 1)}, "range_matches_request"),
+        # ADR-128: the date arithmetic and the assumed flag moved to period_matches_definition.
+        ({"range_assumed": False}, "period_matches_definition"),
+        ({"start": dt.date(2026, 2, 1)}, "period_matches_definition"),
     ],
 )
-def test_a_wrong_range_as_of_or_assumed_flag_is_caught(update):
+def test_a_wrong_range_as_of_or_assumed_flag_is_caught(update, code):
     world = World()
     answer, text = world.answer()
     bad = answer.model_copy(update=update)
-    assert "range_matches_request" in failed(world.check(bad, text))
+    assert code in failed(world.check(bad, text))
 
 
 # --------------------------------------------------------------------------- coverage and figures
@@ -360,7 +375,7 @@ def test_one_period_needs_two_periods_and_sets_no_other_field():
 
 def test_a_trend_nobody_asked_for_or_a_missing_one_is_caught():
     world = World()
-    answer, text = world.answer(SentimentRequest())
+    answer, text = world.answer(SentimentRequest(period=PeriodNone(kind="none")))
     extra = answer.model_construct(**{**dict(answer), "trend": negative_trend(answer.summary)})
     assert "trend_matches" in failed(world.check(extra, text))
     asked, text2 = world.answer()
@@ -371,8 +386,7 @@ def test_a_trend_nobody_asked_for_or_a_missing_one_is_caught():
 # --------------------------------------------------------------------------- quotes
 
 REQUEST_WITH_QUOTES = SentimentRequest(
-    start=dt.date(2026, 8, 1),
-    end=dt.date(2026, 8, 30),
+    period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30)),
     want_examples=True,
     example_label="negative",
 )
@@ -420,8 +434,7 @@ def test_no_quotes_are_fine_when_none_match():
 def test_a_quote_that_breaks_the_rule_is_caught(mutation, expected):
     # the answer is built from the honest facts; the database then differs from what it quotes
     request = SentimentRequest(
-        start=dt.date(2026, 8, 1),
-        end=dt.date(2026, 8, 30),
+        period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30)),
         want_examples=True,
         example_label="negative",
     )
@@ -439,7 +452,7 @@ def test_a_quote_that_breaks_the_rule_is_caught(mutation, expected):
 
 def test_text_that_differs_by_one_character_is_caught():
     request = SentimentRequest(
-        start=dt.date(2026, 8, 1), end=dt.date(2026, 8, 30), want_examples=True
+        period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30)), want_examples=True
     )
     world = World(rows=FLAT, quotes={1: quote(1)})
     answer, text = world.answer(request, quoted=(1,))
@@ -448,9 +461,13 @@ def test_text_that_differs_by_one_character_is_caught():
 
 
 def test_quotes_nobody_asked_for_and_more_than_three_are_caught():
-    request = SentimentRequest(start=dt.date(2026, 8, 1), end=dt.date(2026, 8, 30))
+    request = SentimentRequest(
+        period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30))
+    )
     world = World(rows=FLAT, quotes=QUOTES)
-    answer, text = world.answer(SentimentRequest(want_examples=True), quoted=(1,))
+    answer, text = world.answer(
+        SentimentRequest(want_examples=True, period=PeriodNone(kind="none")), quoted=(1,)
+    )
     unrequested = answer.model_construct(**{**dict(answer), "request": request})
     assert "quotes_valid" in failed(world.check(unrequested, text))
 
@@ -531,14 +548,14 @@ def test_the_text_check_is_skipped_once_a_figures_check_failed():
 
 @pytest.mark.parametrize("reason", ["account", "technician", "service_type", "other"])
 def test_each_decline_is_recognised_and_carries_no_figures(reason):
-    request = SentimentRequest(unsupported=reason)
+    request = SentimentRequest(unsupported=reason, period=PeriodNone(kind="none"))
     text = decline_message(reason)
     assert failed(Checker(FakeSource(), SETTINGS, MANIFEST).check_decline(request, text)) == set()
 
 
 def test_a_decline_must_state_the_reason_the_parse_reported():
     c = Checker(FakeSource(), SETTINGS, MANIFEST)
-    request = SentimentRequest(unsupported="account")
+    request = SentimentRequest(unsupported="account", period=PeriodNone(kind="none"))
     assert "decline_matches_reason" in failed(
         c.check_decline(request, decline_message("technician"))
     )
@@ -550,13 +567,13 @@ def test_a_decline_must_state_the_reason_the_parse_reported():
 def test_declining_a_request_the_parse_says_is_supported_is_caught():
     c = Checker(FakeSource(), SETTINGS, MANIFEST)
     assert "decline_matches_reason" in failed(
-        c.check_decline(SentimentRequest(), decline_message("other"))
+        c.check_decline(SentimentRequest(period=PeriodNone(kind="none")), decline_message("other"))
     )
 
 
 def test_a_decline_text_with_a_number_fails_the_no_figures_check():
     c = Checker(FakeSource(), SETTINGS, MANIFEST)
-    request = SentimentRequest(unsupported="account")
+    request = SentimentRequest(unsupported="account", period=PeriodNone(kind="none"))
     assert "decline_no_figures" in failed(
         c.check_decline(request, decline_message("account") + " 4,715 comments in total.")
     )
@@ -568,7 +585,9 @@ def test_the_sentiment_manifest_is_read_as_a_file():
 
 def test_a_quote_from_another_region_is_outside_a_regional_set():
     request = SentimentRequest(
-        start=dt.date(2026, 8, 1), end=dt.date(2026, 8, 30), region="west", want_examples=True
+        period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30)),
+        region="west",
+        want_examples=True,
     )
     world = World(rows=FLAT, quotes={1: quote(1)})
     answer, text = world.answer(request, quoted=(1,))
@@ -625,7 +644,7 @@ def test_any_other_selection_or_order_is_caught(quoted):
 
 def test_selection_uses_the_label_the_question_asked_for():
     request = SentimentRequest(
-        start=dt.date(2026, 8, 1), end=dt.date(2026, 8, 30), want_examples=True
+        period=PeriodRange.of_days(dt.date(2026, 8, 1), dt.date(2026, 8, 30)), want_examples=True
     )
     w = World(rows=FLAT, quotes=RANKED)
     answer, text = w.answer(request, quoted=(5, 1, 2))  # no label asked: the 0.9999 positive leads

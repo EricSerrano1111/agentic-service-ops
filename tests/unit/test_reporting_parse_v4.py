@@ -3,6 +3,7 @@ here calls a model."""
 
 from __future__ import annotations
 
+import datetime as dt
 import importlib.util
 import json
 import re
@@ -11,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from schemas import ReportingRequest
+from schemas import PeriodRange, ReportingRequest
 
 EVALS = Path(__file__).resolve().parents[2] / "evals" / "reporting_parse"
 PROMPTS = Path(__file__).resolve().parents[2] / "services" / "agent_reporting" / "prompts"
@@ -60,7 +61,17 @@ def test_the_new_items_cover_the_pre_registered_mix():
 def test_every_label_is_a_valid_reporting_request():
     for item in items("parse_v4"):
         expected = item["expected"]
-        ReportingRequest.model_validate(expected | {})  # extra="forbid": unknown keys fail
+        # ADR-128: the frozen labels hold `start` and `end`, which the request no longer has
+        # (it holds a `period`). Each label is checked as the request its dates would be:
+        # the same fields, the dates as a day range. The label file is not edited (ADR-094).
+        fields = {k: v for k, v in expected.items() if k not in ("start", "end")}
+        if expected.get("start"):
+            fields["period"] = PeriodRange.of_days(
+                dt.date.fromisoformat(expected["start"]), dt.date.fromisoformat(expected["end"])
+            )
+        else:
+            fields["period"] = {"kind": "none"}
+        ReportingRequest.model_validate(fields)  # extra="forbid": unknown keys fail
         assert set(expected) <= set(run.FIELDS) | set(), item["id"]
 
 
@@ -82,7 +93,18 @@ def test_parse_v4_template_keys_follow_the_schema_property_order_exactly():
         if line.startswith('{"metric"')
     )
     keys = re.findall(r'"(\w+)":', template)
-    assert keys == list(ReportingRequest.model_json_schema()["properties"])
+    # ADR-128: the request's schema no longer has `start` and `end`, so the v4 prompt (kept in
+    # the repo, unchanged) is compared with the schema it was written for, recorded here. The
+    # same check for the live prompt, parse_v5, is in the agent's own tests.
+    assert keys == [
+        "metric",
+        "group_by",
+        "technician_name",
+        "region",
+        "account_name",
+        "start",
+        "end",
+    ]
     assert keys[-2:] == ["start", "end"]
 
 

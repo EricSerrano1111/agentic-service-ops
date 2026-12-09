@@ -10,7 +10,8 @@ from __future__ import annotations
 import os
 
 import uvicorn
-from common import configure_logging
+from common import configure_logging, refuse_to_start
+from schemas import StartupRefused
 
 from .config import Settings
 from .server import create_app
@@ -18,7 +19,10 @@ from .wiring import build_backend
 
 
 def main() -> None:
-    settings = Settings.from_env()
+    try:
+        settings = Settings.from_env()
+    except StartupRefused as exc:  # a fixed line naming the setting, never its value (ADR-128)
+        refuse_to_start("mcp_feedback", str(exc))
     backend = build_backend(settings)  # raises ArtifactIntegrityError on a bad hash
     app = create_app(settings, backend)
     # After the MCPServer exists: it installs its own root handler, which this replaces.

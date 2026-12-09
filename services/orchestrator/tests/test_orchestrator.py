@@ -46,15 +46,21 @@ ANSWER = {
     "request": {
         "metric": "incident_count",
         "group_by": None,
-        "start": "2026-07-01",
-        "end": "2026-07-31",
         "technician_name": None,
         "region": None,
         "account_name": None,
+        "period": {
+            "kind": "range",
+            "start": {"granularity": "day", "year": 2026, "quarter": None, "month": 7, "day": 1},
+            "end": {"granularity": "day", "year": 2026, "quarter": None, "month": 7, "day": 31},
+        },
     },
     "start": "2026-07-01",
     "end": "2026-07-31",
     "range_assumed": False,
+    "range_trimmed": False,  # ADR-128: the agent always writes the trim fields
+    "requested_start": None,
+    "requested_end": None,
     "as_of": "2026-08-30",
     "figures": {
         "metric": "incident_count",
@@ -542,8 +548,11 @@ SLA_BY_REGION = {
     "request": {
         "metric": "sla_compliance",
         "group_by": "region",
-        "start": "2026-07-01",
-        "end": "2026-07-31",
+        "period": {
+            "kind": "range",
+            "start": {"granularity": "day", "year": 2026, "quarter": None, "month": 7, "day": 1},
+            "end": {"granularity": "day", "year": 2026, "quarter": None, "month": 7, "day": 31},
+        },
     },
     "start": "2026-07-01",
     "end": "2026-07-31",
@@ -831,7 +840,8 @@ def test_route_v5_defines_ambiguous_and_drops_the_best_fit_rule():
 # --------------------------------------------------------------------------- sentiment (ADR-068)
 
 SENTIMENT_ANSWER = {
-    "request": {"region": "west", "want_trend": True},
+    # ADR-128: the dateless trend question is a `none` period; the dates are resolved by code.
+    "request": {"region": "west", "want_trend": True, "period": {"kind": "none"}},
     "start": "2026-03-01",
     "end": "2026-08-30",
     "range_assumed": True,

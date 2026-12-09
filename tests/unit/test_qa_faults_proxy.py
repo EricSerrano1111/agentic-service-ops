@@ -7,6 +7,8 @@ import datetime as dt
 import sys
 from pathlib import Path
 
+from schemas import PeriodRange
+
 PROXY = Path(__file__).resolve().parents[2] / "evals" / "qa_faults" / "proxy"
 sys.path.insert(0, str(PROXY))
 
@@ -17,7 +19,7 @@ from schemas import IncidentSummary, ReportingAnswer, ReportingRequest, Severity
 def _answer() -> ReportingAnswer:
     start, end = dt.date(2026, 7, 1), dt.date(2026, 7, 31)
     return ReportingAnswer(
-        request=ReportingRequest(metric="incident_count", start=start, end=end),
+        request=ReportingRequest(metric="incident_count", period=PeriodRange.of_days(start, end)),
         start=start,
         end=end,
         range_assumed=False,

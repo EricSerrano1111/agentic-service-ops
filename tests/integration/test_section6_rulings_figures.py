@@ -13,7 +13,7 @@ from agent_qa.config import Settings
 from agent_qa.db import PostgresSource
 from mcp_incidents import metrics as tool_metrics
 from mcp_incidents import queries as tool_queries
-from schemas import DATASET_WINDOW_END, ReportingAnswer, ReportingRequest
+from schemas import DATASET_WINDOW_END, PeriodRange, ReportingAnswer, ReportingRequest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
@@ -84,7 +84,9 @@ def test_qa_agrees_with_the_tools_on_the_tie_example(tools, qa):
     )
     checker = qa_reporting.Checker(PostgresSource(qa), settings)
     request = ReportingRequest(
-        metric="first_time_fix_rate", group_by="account", start=AUGUST[0], end=AUGUST[1]
+        metric="first_time_fix_rate",
+        group_by="account",
+        period=PeriodRange.of_days(AUGUST[0], AUGUST[1]),
     )
     answer = ReportingAnswer(
         request=request,

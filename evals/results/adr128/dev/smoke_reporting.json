@@ -1,0 +1,76 @@
+{
+  "evidence": "observed",
+  "domain": "reporting",
+  "set": "period_dev_v1.jsonl",
+  "model": "gemini-3.5-flash-lite",
+  "key": "free",
+  "prompt": "parse_v5",
+  "prompt_sha": "0a890e579c20",
+  "as_of": "2026-08-30",
+  "pass": "smoke",
+  "stopped": null,
+  "requests": 1,
+  "calls": 1,
+  "summary": {
+    "n": 1,
+    "exact": 1,
+    "period_correct": 1,
+    "fields_correct": {
+      "metric": 1,
+      "group_by": 1,
+      "technician_name": 1,
+      "region": 1,
+      "account_name": 1
+    },
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": "dr01",
+      "category": "previous",
+      "question": "How many incidents were logged last week?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "previous",
+          "unit": "week"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    }
+  ]
+}

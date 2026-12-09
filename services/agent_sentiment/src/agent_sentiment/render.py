@@ -10,7 +10,14 @@ from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from schemas import SENTIMENT_LABELS, SentimentAnswer, TrendResult, rate_string
+from periods import trim_sentence
+from schemas import (
+    DATASET_WINDOW_START,
+    SENTIMENT_LABELS,
+    SentimentAnswer,
+    TrendResult,
+    rate_string,
+)
 
 REGION_NAMES = {
     "northeast": "the Northeast",
@@ -94,6 +101,8 @@ def render_answer(answer: SentimentAnswer) -> str:
         f"Customer feedback sentiment{_where(answer)} from {answer.start.isoformat()} to "
         f"{answer.end.isoformat()} (inclusive, UTC), as of {answer.as_of.isoformat()}{assumed}."
     )
+    if answer.range_trimmed:
+        lines.append(trim_sentence(DATASET_WINDOW_START, answer.as_of, answer.start, answer.end))
     if s.n_scored == 0:
         lines.append("No scored comments in this range.")
     else:

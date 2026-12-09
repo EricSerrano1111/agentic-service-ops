@@ -1,0 +1,744 @@
+{
+ "note": "Worked examples for ADR-128 (data dictionary section 6, rule 9) transcribed row by row, plus the extra rows named by `source`. A = 2026-08-30 (a Sunday); W = 2023-09-04 to 2026-08-30. Both resolvers are tested against every row; a row is never edited to make a resolver pass (a wrong row is a spec gap). `derived_from_rules` marks requested dates the table does not list, filled from rules 4 and 5.",
+ "as_of": "2026-08-30",
+ "window_start": "2023-09-04",
+ "window_end": "2026-08-30",
+ "rows": [
+  {
+   "id": "T01",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "(no period), reporting"
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "none"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-07-01",
+    "end": "2026-07-31",
+    "range_assumed": true,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T02",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "(no period), sentiment trend"
+   ],
+   "domain": "sentiment",
+   "want_trend": true,
+   "expression": {
+    "kind": "none"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-03-01",
+    "end": "2026-08-30",
+    "range_assumed": true,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T03",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"last month\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "previous",
+    "unit": "month"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-07-01",
+    "end": "2026-07-31",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T04",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"this month\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "current",
+    "unit": "month"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T05",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"last quarter\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "previous",
+    "unit": "quarter"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-04-01",
+    "end": "2026-06-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T06",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"this year\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "current",
+    "unit": "year"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-01-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T07",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"last year\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "previous",
+    "unit": "year"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T08",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"last week\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "previous",
+    "unit": "week"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-17",
+    "end": "2026-08-23",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T09",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"past six months\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "past",
+    "unit": "month",
+    "n": 6
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-03-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T10",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"past month\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "past",
+    "unit": "month",
+    "n": 1
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T11",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"last 12 months\"",
+    "\"past year\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "past",
+    "unit": "month",
+    "n": 12
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-09-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T12",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"past two quarters\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "past",
+    "unit": "quarter",
+    "n": 2
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-04-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T13",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"past 2 weeks\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "past",
+    "unit": "week",
+    "n": 2
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-17",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T14",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"past 30 days\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "past",
+    "unit": "day",
+    "n": 30
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T15",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"in July 2026\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "named",
+    "unit": "month",
+    "month": 7,
+    "year": 2026
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-07-01",
+    "end": "2026-07-31",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T16",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"in August\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "named",
+    "unit": "month",
+    "month": 8
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": true,
+    "requested_start": "2026-08-01",
+    "requested_end": "2026-08-31"
+   }
+  },
+  {
+   "id": "T17",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"in September\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "named",
+    "unit": "month",
+    "month": 9
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-09-01",
+    "end": "2025-09-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T18",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"Q3 2026\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "named",
+    "unit": "quarter",
+    "quarter": 3,
+    "year": 2026
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-07-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": true,
+    "requested_start": "2026-07-01",
+    "requested_end": "2026-09-30"
+   }
+  },
+  {
+   "id": "T19",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"in 2023\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "named",
+    "unit": "year",
+    "year": 2023
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2023-09-04",
+    "end": "2023-12-31",
+    "range_assumed": false,
+    "range_trimmed": true,
+    "requested_start": "2023-01-01",
+    "requested_end": "2023-12-31"
+   }
+  },
+  {
+   "id": "T20",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"from September 2023 through August 2026\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "range",
+    "start": {
+     "granularity": "month",
+     "month": 9,
+     "year": 2023
+    },
+    "end": {
+     "granularity": "month",
+     "month": 8,
+     "year": 2026
+    }
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2023-09-04",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": true,
+    "requested_start": "2023-09-01",
+    "requested_end": "2026-08-31"
+   }
+  },
+  {
+   "id": "T21",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"since September 2025\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "range",
+    "start": {
+     "granularity": "month",
+     "month": 9,
+     "year": 2025
+    },
+    "end": null
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-09-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T22",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"full history\"",
+    "\"all time\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "all_time"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2023-09-04",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "T23",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"August 2026 to January 2026\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "range",
+    "start": {
+     "granularity": "month",
+     "month": 8,
+     "year": 2026
+    },
+    "end": {
+     "granularity": "month",
+     "month": 1,
+     "year": 2026
+    }
+   },
+   "expected": {
+    "outcome": "declined",
+    "reason": "range_backwards",
+    "requested_start": "2026-08-01",
+    "requested_end": "2026-01-31",
+    "derived_from_rules": [
+     "requested_start",
+     "requested_end"
+    ]
+   }
+  },
+  {
+   "id": "T24",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"next month\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "next",
+    "unit": "month",
+    "n": 1
+   },
+   "expected": {
+    "outcome": "declined",
+    "reason": "range_outside_data",
+    "requested_start": "2026-09-01",
+    "requested_end": "2026-09-30"
+   }
+  },
+  {
+   "id": "T25",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"in 2022\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "named",
+    "unit": "year",
+    "year": 2022
+   },
+   "expected": {
+    "outcome": "declined",
+    "reason": "range_outside_data",
+    "requested_start": "2022-01-01",
+    "requested_end": "2022-12-31",
+    "derived_from_rules": [
+     "requested_start",
+     "requested_end"
+    ]
+   }
+  },
+  {
+   "id": "T26",
+   "source": "data dictionary section 6, rule 9 table",
+   "wordings": [
+    "\"since the app update\""
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "unrecognised"
+   },
+   "expected": {
+    "outcome": "declined",
+    "reason": "period_not_supported",
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "R2-1",
+   "source": "R2",
+   "wordings": [
+    "\"since September\" (yearless month, open end)"
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "range",
+    "start": {
+     "granularity": "month",
+     "month": 9,
+     "year": null
+    },
+    "end": null
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-09-01",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "R2-2",
+   "source": "R2",
+   "wordings": [
+    "\"June to September\" (yearless months)"
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "range",
+    "start": {
+     "granularity": "month",
+     "month": 6,
+     "year": null
+    },
+    "end": {
+     "granularity": "month",
+     "month": 9,
+     "year": null
+    }
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-06-01",
+    "end": "2025-09-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "R2-3",
+   "source": "R2",
+   "wordings": [
+    "\"November to February\" (yearless months, the range crosses a year end)"
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "range",
+    "start": {
+     "granularity": "month",
+     "month": 11,
+     "year": null
+    },
+    "end": {
+     "granularity": "month",
+     "month": 2,
+     "year": null
+    }
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2025-11-01",
+    "end": "2026-02-28",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "R4-1",
+   "source": "spec rule 4",
+   "wordings": [
+    "(no period), sentiment, not a trend question"
+   ],
+   "domain": "sentiment",
+   "want_trend": false,
+   "expression": {
+    "kind": "none"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-07-01",
+    "end": "2026-07-31",
+    "range_assumed": true,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  },
+  {
+   "id": "R4-2",
+   "source": "spec rule 4",
+   "wordings": [
+    "\"this week\" (current week, Monday to Sunday)"
+   ],
+   "domain": "reporting",
+   "want_trend": false,
+   "expression": {
+    "kind": "current",
+    "unit": "week"
+   },
+   "expected": {
+    "outcome": "resolved",
+    "start": "2026-08-24",
+    "end": "2026-08-30",
+    "range_assumed": false,
+    "range_trimmed": false,
+    "requested_start": null,
+    "requested_end": null
+   }
+  }
+ ]
+}

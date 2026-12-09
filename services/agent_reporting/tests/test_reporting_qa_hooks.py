@@ -59,7 +59,9 @@ async def test_a_not_supported_decline_carries_the_parsed_request(mcp_calls):
     task = await _send(create_app(SETTINGS, FakeLLM(req("unsupported", **_JULY))))
     assert _failure(task)[0] == "not_supported"
     parsed = parsed_request_of(task)
-    assert parsed["metric"] == "unsupported" and parsed["start"] == "2026-07-01"
+    # ADR-128: the parsed request carries the period expression, not dates.
+    assert parsed["metric"] == "unsupported" and parsed["period"]["kind"] == "range"
+    assert (parsed["period"]["start"]["month"], parsed["period"]["start"]["day"]) == (7, 1)
     assert mcp_calls == []
 
 

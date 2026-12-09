@@ -38,8 +38,11 @@ PARSED = {
     "technician_name": None,
     "region": None,
     "account_name": None,
-    "start": "2026-07-01",
-    "end": "2026-07-31",
+    "period": {
+        "kind": "range",
+        "start": {"granularity": "day", "year": 2026, "quarter": None, "month": 7, "day": 1},
+        "end": {"granularity": "day", "year": 2026, "quarter": None, "month": 7, "day": 31},
+    },
 }
 NOTE = "The question asks for incident counts by severity, not a rate."
 

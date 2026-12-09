@@ -10,6 +10,7 @@ dependencies = [
     "mcp==2.2.0",
     "service-ops-common",
     "service-ops-llm",
+    "service-ops-periods",
     "service-ops-schemas",
     "fastapi>=0.115.2",
     "uvicorn>=0.31",
@@ -19,6 +20,7 @@ dependencies = [
 [tool.uv.sources]
 service-ops-common = { workspace = true }
 service-ops-llm = { workspace = true }
+service-ops-periods = { workspace = true }
 service-ops-schemas = { workspace = true }
 
 [build-system]

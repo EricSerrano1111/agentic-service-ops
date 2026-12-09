@@ -25,12 +25,15 @@ from typing import Any
 
 from common.stats import rating_cross_check
 from schemas import (
+    DATASET_WINDOW_START,
     SENTIMENT_LABELS,
     CheckResult,
+    PeriodDecline,
     SentimentAnswer,
     SentimentRequest,
 )
 
+from . import period as qa_period
 from . import slots, textcheck
 from .config import Settings
 from .db import Source, utc_bounds
@@ -40,7 +43,6 @@ from .stats import rate_string
 MIN_N = 20
 ALPHA = 0.05
 MAX_QUOTES = 3
-TREND_MONTHS = 6
 #: ADR-087: the baseline contradiction rate measured once over the full window (7 of 4,715). The
 #: rule's p0 is max(p̂, 0.01), so 0.01 whatever the baseline's exact value.
 BASELINE_P_HAT = 0.001485
@@ -69,26 +71,21 @@ class SentimentManifest:
 # --------------------------------------------------------------------------- the rules
 
 
-def previous_month(as_of: dt.date) -> tuple[dt.date, dt.date]:
-    end = as_of.replace(day=1) - dt.timedelta(days=1)
-    return end.replace(day=1), end
+def resolved_range(request: SentimentRequest, as_of: dt.date) -> qa_period.Expected | PeriodDecline:
+    """QA's own dates for the parsed period (§6, "Resolving the question's period", ADR-128)."""
+    return qa_period.expected(
+        request.period,
+        as_of=as_of,
+        window_start=DATASET_WINDOW_START,
+        domain="sentiment",
+        want_trend=request.want_trend,
+    )
 
 
-def trend_default(as_of: dt.date) -> tuple[dt.date, dt.date]:
-    """Six calendar months ending at the as-of date's month, through the as-of date."""
-    index = as_of.year * 12 + (as_of.month - 1) - (TREND_MONTHS - 1)
-    return dt.date(index // 12, index % 12 + 1, 1), as_of
-
-
-def resolved_range(request: SentimentRequest, as_of: dt.date) -> tuple[dt.date, dt.date, str, bool]:
-    """(start, end, bucket, assumed) by §6 rule 3."""
-    if request.start is not None:
-        return request.start, request.end, request.bucket, False
-    if request.want_trend:
-        start, end = trend_default(as_of)
-        return start, end, "month", True
-    start, end = previous_month(as_of)
-    return start, end, request.bucket, True
+def expected_bucket(request: SentimentRequest) -> str:
+    """A trend question that named no period gets monthly buckets whatever was asked (rule 3);
+    otherwise the requested bucket."""
+    return "month" if request.period.kind == "none" and request.want_trend else request.bucket
 
 
 def percent_one_decimal(share: str | None) -> str | None:
@@ -185,12 +182,24 @@ class Checker:
 
     def check_answer(self, answer: SentimentAnswer, text: str) -> list[CheckResult]:
         req = answer.request
-        start, end, bucket, assumed = resolved_range(req, self.settings.as_of)
-        lo, hi = utc_bounds(answer.start, answer.end)
+        want_dates = resolved_range(req, self.settings.as_of)
         region = req.region
-        checks = [self._check_range(answer, (start, end, bucket, assumed))]
+        checks = [
+            self._check_range(answer, expected_bucket(req)),
+            self._check_period(answer, text),
+        ]
+        if isinstance(want_dates, PeriodDecline):
+            checks.append(bad("figures_match_database", "not compared: the period is declined"))
+            return checks
+        # QA recomputes for its own resolved dates, never the agent's (ADR-128).
+        lo, hi = utc_bounds(want_dates.start, want_dates.end)
         want = recompute(
-            self.src, self.manifest.version, answer.start, answer.end, region, answer.summary.bucket
+            self.src,
+            self.manifest.version,
+            want_dates.start,
+            want_dates.end,
+            region,
+            answer.summary.bucket,
         )
         checks.append(self._check_coverage(answer, want))
         checks.append(self._check_figures(answer, want))
@@ -211,15 +220,33 @@ class Checker:
             checks.append(self._check_text(answer, want, text))
         return checks
 
+    def _check_period(self, answer: SentimentAnswer, text: str) -> CheckResult:
+        """Rule 8 (ADR-128): the requested and resolved dates, `range_trimmed`, `range_assumed`
+        and the trim sentence equal what QA's own resolver gives for the parsed period."""
+        return result(
+            qa_period.CHECK_CODE,
+            qa_period.answer_problems(
+                answer.request.period,
+                domain="sentiment",
+                want_trend=answer.request.want_trend,
+                as_of=self.settings.as_of,
+                window_start=DATASET_WINDOW_START,
+                start=answer.start,
+                end=answer.end,
+                assumed=answer.range_assumed,
+                trimmed=answer.range_trimmed,
+                requested_start=answer.requested_start,
+                requested_end=answer.requested_end,
+                text=text,
+            ),
+        )
+
     # ------------------------------------------------------------------ range, coverage, figures
 
-    def _check_range(self, answer: SentimentAnswer, expected) -> CheckResult:
-        start, end, bucket, assumed = expected
+    def _check_range(self, answer: SentimentAnswer, bucket: str) -> CheckResult:
+        """The bucket, the as-of date and the region are QA's own; the dates are checked by
+        `period_matches_definition`."""
         problems = []
-        if (answer.start, answer.end) != (start, end):
-            problems.append("range_differs_from_request")
-        if answer.range_assumed != assumed:
-            problems.append("range_assumed_flag")
         if answer.summary.bucket != bucket:
             problems.append("bucket_differs")
         if answer.as_of != self.settings.as_of:
@@ -364,6 +391,8 @@ class Checker:
         quoted comment text and bucket names are not numbers."""
         names: list[str] = [b["bucket"] for b in want.buckets]
         dates = {answer.start.isoformat(), answer.end.isoformat(), answer.as_of.isoformat()}
+        if answer.range_trimmed:
+            dates.add(DATASET_WINDOW_START.isoformat())  # the trim sentence states the window
         trend = None
         compared: list[str] = []
         if answer.trend is not None and answer.trend.latest_n is not None:
@@ -389,6 +418,28 @@ class Checker:
         return result("text_matches_data", problems)
 
     # ------------------------------------------------------------------ declines
+
+    def check_period_decline(
+        self, request: SentimentRequest, error_code: str, text: str, decline: PeriodDecline
+    ) -> list[CheckResult]:
+        """A decline of the question's period (ADR-128, build ruling R1): the figures check
+        `period_matches_definition` only. The request's own decline (an unsupported breakdown)
+        comes first, as the agent checks it first; a period decline runs no query."""
+        problems = []
+        if error_code != "not_supported":
+            problems.append("decline_code_is_not_not_supported")
+        if request.unsupported is not None:
+            problems.append("an_own_rule_declines_it_before_the_period")
+        problems += qa_period.decline_problems(
+            request.period,
+            decline,
+            domain="sentiment",
+            want_trend=request.want_trend,
+            as_of=self.settings.as_of,
+            window_start=DATASET_WINDOW_START,
+            text=text,
+        )
+        return [result(qa_period.CHECK_CODE, problems)]
 
     def check_decline(self, request: SentimentRequest, text: str) -> list[CheckResult]:
         """A decline carries no figures and states the one reason the parse reported (§6 rule 8)."""

@@ -24,7 +24,13 @@ from agent_reporting.render import render_answer
 from mcp_incidents import metrics as tool_metrics
 from mcp_incidents import queries as tool_queries
 from mcp_incidents import repeats as tool_repeats
-from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START, ReportingAnswer, ReportingRequest
+from schemas import (
+    DATASET_WINDOW_END,
+    DATASET_WINDOW_START,
+    PeriodRange,
+    ReportingAnswer,
+    ReportingRequest,
+)
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
@@ -105,7 +111,7 @@ def answer_for(figures, request: ReportingRequest, span) -> ReportingAnswer:
 
 
 def request_for(metric, span, **fields) -> ReportingRequest:
-    return ReportingRequest(metric=metric, start=span[0], end=span[1], **fields)
+    return ReportingRequest(metric=metric, period=PeriodRange.of_days(span[0], span[1]), **fields)
 
 
 def failed(checks):

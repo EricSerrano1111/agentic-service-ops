@@ -42,6 +42,8 @@ from schemas import (
     DATASET_WINDOW_END,
     DATASET_WINDOW_START,
     FeedbackExamples,
+    PeriodNone,
+    PeriodRange,
     SentimentAnswer,
     SentimentRequest,
 )
@@ -207,35 +209,52 @@ def failed(checks) -> dict[str, str]:
 
 D = dt.date
 CASES = {
-    "all-sites-default-trend": SentimentRequest(want_trend=True),
-    "northeast-trend": SentimentRequest(want_trend=True, region="northeast"),
-    "southeast-trend": SentimentRequest(want_trend=True, region="southeast"),
-    "central-trend": SentimentRequest(want_trend=True, region="central"),
-    "west-trend": SentimentRequest(want_trend=True, region="west"),
-    "all-sites-previous-month": SentimentRequest(),
+    "all-sites-default-trend": SentimentRequest(want_trend=True, period=PeriodNone(kind="none")),
+    "northeast-trend": SentimentRequest(
+        want_trend=True, region="northeast", period=PeriodNone(kind="none")
+    ),
+    "southeast-trend": SentimentRequest(
+        want_trend=True, region="southeast", period=PeriodNone(kind="none")
+    ),
+    "central-trend": SentimentRequest(
+        want_trend=True, region="central", period=PeriodNone(kind="none")
+    ),
+    "west-trend": SentimentRequest(want_trend=True, region="west", period=PeriodNone(kind="none")),
+    "all-sites-previous-month": SentimentRequest(period=PeriodNone(kind="none")),
     "all-sites-quarterly-2025": SentimentRequest(
-        start=D(2025, 1, 1), end=D(2025, 12, 31), bucket="quarter"
+        period=PeriodRange.of_days(D(2025, 1, 1), D(2025, 12, 31)), bucket="quarter"
     ),
     "west-quarterly-trend": SentimentRequest(
-        start=D(2024, 7, 1), end=D(2026, 6, 30), bucket="quarter", want_trend=True, region="west"
+        period=PeriodRange.of_days(D(2024, 7, 1), D(2026, 6, 30)),
+        bucket="quarter",
+        want_trend=True,
+        region="west",
     ),
     "monthly-two-years-trend": SentimentRequest(
-        start=D(2024, 9, 1), end=D(2026, 8, 30), want_trend=True
+        period=PeriodRange.of_days(D(2024, 9, 1), D(2026, 8, 30)), want_trend=True
     ),
     "one-month-no-trend-possible": SentimentRequest(
-        start=D(2026, 7, 1), end=D(2026, 7, 31), want_trend=True
+        period=PeriodRange.of_days(D(2026, 7, 1), D(2026, 7, 31)), want_trend=True
     ),
-    "negative-quotes": SentimentRequest(want_examples=True, example_label="negative"),
+    "negative-quotes": SentimentRequest(
+        want_examples=True, example_label="negative", period=PeriodNone(kind="none")
+    ),
     "positive-quotes-west": SentimentRequest(
-        want_examples=True, example_label="positive", region="west"
+        want_examples=True, example_label="positive", region="west", period=PeriodNone(kind="none")
     ),
     "mixed-quotes": SentimentRequest(
-        start=D(2025, 1, 1), end=D(2025, 12, 31), want_examples=True, example_label="mixed"
+        period=PeriodRange.of_days(D(2025, 1, 1), D(2025, 12, 31)),
+        want_examples=True,
+        example_label="mixed",
     ),
     "neutral-quotes": SentimentRequest(
-        start=D(2025, 1, 1), end=D(2025, 12, 31), want_examples=True, example_label="neutral"
+        period=PeriodRange.of_days(D(2025, 1, 1), D(2025, 12, 31)),
+        want_examples=True,
+        example_label="neutral",
     ),
-    "trend-with-quotes": SentimentRequest(want_trend=True, want_examples=True, region="central"),
+    "trend-with-quotes": SentimentRequest(
+        want_trend=True, want_examples=True, region="central", period=PeriodNone(kind="none")
+    ),
 }
 
 
@@ -258,7 +277,9 @@ async def test_qas_recompute_equals_what_the_feedback_server_returned(world, mon
 
 
 async def test_the_default_trend_over_the_window_is_a_real_comparison(world, monkeypatch):
-    answer, _ = await world.ask(SentimentRequest(want_trend=True), monkeypatch)
+    answer, _ = await world.ask(
+        SentimentRequest(want_trend=True, period=PeriodNone(kind="none")), monkeypatch
+    )
     assert answer.trend.verdict in ("rose", "fell", "no clear change")
     assert answer.trend.latest_bucket == "2026-08" and answer.trend.earlier_buckets[0] == "2026-03"
 
@@ -269,7 +290,9 @@ async def test_flagged_only_quotes_are_valid_comments_but_not_the_selection_rule
     """The agent never asks for flagged-only comments, though the server can return them. They
     are real, in-set, correctly described comments, so QA's validity checks accept them; the
     selection rule (§6 rule 7: the three with the highest confidence) does not, and QA says so."""
-    request = SentimentRequest(start=D(2025, 1, 1), end=D(2025, 12, 31), want_examples=True)
+    request = SentimentRequest(
+        period=PeriodRange.of_days(D(2025, 1, 1), D(2025, 12, 31)), want_examples=True
+    )
     answer, _ = await world.ask(request, monkeypatch)
     flagged = await world.call(
         "get_feedback_examples",
@@ -295,7 +318,9 @@ async def test_the_agents_selection_is_the_top_three_by_confidence_then_lowest_i
 ):
     for label in (None, "negative", "mixed"):
         request = SentimentRequest(
-            start=D(2025, 1, 1), end=D(2025, 12, 31), want_examples=True, example_label=label
+            period=PeriodRange.of_days(D(2025, 1, 1), D(2025, 12, 31)),
+            want_examples=True,
+            example_label=label,
         )
         answer, _ = await world.ask(request, monkeypatch)
         lo, hi = utc_bounds(D(2025, 1, 1), D(2025, 12, 31))
@@ -306,7 +331,12 @@ async def test_the_agents_selection_is_the_top_three_by_confidence_then_lowest_i
 
 
 async def test_perturbed_figures_texts_and_quotes_are_caught_on_real_data(world, monkeypatch):
-    request = SentimentRequest(want_trend=True, want_examples=True, example_label="negative")
+    request = SentimentRequest(
+        want_trend=True,
+        want_examples=True,
+        example_label="negative",
+        period=PeriodNone(kind="none"),
+    )
     answer, text_ = await world.ask(request, monkeypatch)
     s = answer.summary
     counts = s.counts.model_copy(update={"negative": s.counts.negative + 1})
@@ -332,7 +362,7 @@ async def test_perturbed_figures_texts_and_quotes_are_caught_on_real_data(world,
 
 async def test_a_quote_from_another_region_or_outside_the_range_is_caught(world, monkeypatch):
     west = SentimentRequest(
-        start=D(2026, 7, 1), end=D(2026, 7, 31), region="west", want_examples=True
+        period=PeriodRange.of_days(D(2026, 7, 1), D(2026, 7, 31)), region="west", want_examples=True
     )
     answer, _ = await world.ask(west, monkeypatch)
     other = await world.call(
@@ -436,7 +466,9 @@ async def test_a_partial_answer_is_checked_inside_a_transaction_that_is_rolled_b
         ).rowcount
         assert removed == 40
         world = World(shared, shared)
-        request = SentimentRequest(start=D(2026, 8, 1), end=D(2026, 8, 30), want_trend=False)
+        request = SentimentRequest(
+            period=PeriodRange.of_days(D(2026, 8, 1), D(2026, 8, 30)), want_trend=False
+        )
         answer, text_ = await world.ask(request, monkeypatch)
         assert not answer.summary.complete
         assert answer.summary.n_comments - answer.summary.n_scored == 40

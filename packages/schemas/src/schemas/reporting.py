@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .incidents import IncidentSummary
 from .metrics import FirstTimeFixResult, IncidentRateResult, SlaComplianceResult
+from .period import PeriodExpression, check_trim_fields
 from .repeats import RepeatDriversResult
 from .sentiment import SiteRegion
 
@@ -56,9 +57,9 @@ DATASET_WINDOW_END = dt.date(2026, 8, 30)
 
 class ReportingRequest(BaseModel):
     """What the parsing call extracts from the question: the metric, an optional
-    breakdown, and an inclusive date range, or no dates when the question states none.
-    It never guesses a default range: code applies that (ADR-050). The agent, not the
-    model, picks the tool from `metric`."""
+    breakdown, and the period as a typed expression (ADR-128). The model never writes a date:
+    code resolves the expression and applies the default for `none` (ADR-050, ADR-128). The
+    agent, not the model, picks the tool from `metric`."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -67,23 +68,16 @@ class ReportingRequest(BaseModel):
     #: A technician named in the question, as written (ADR-073). Resolved by
     #: `find_technician`, never by the model. Field order is the order Gemini's structured
     #: output writes keys in, and it must match the parse prompt's JSON template: with
-    #: this field after `end`, the model wrote it third and then could not go back to the
-    #: dates (L-51). A unit test holds the two orders together.
+    #: this field after the period, the model wrote it third and then could not go back to
+    #: the dates (L-51). A unit test holds the two orders together.
     technician_name: str | None = Field(default=None, min_length=1, max_length=100)
     #: A site region the question restricts to, or "unsupported" for another area (ADR-086).
     region: RequestRegion | None = None
     #: An account named in the question, as written; resolved by `find_account`, never by
-    #: the model (ADR-086). Both fields sit before `start` and `end`, in the prompt
-    #: template's order (L-51).
+    #: the model (ADR-086). Both fields sit before `period`, in the prompt template's
+    #: order (L-51). `period` replaces the model-written `start` and `end` (ADR-128).
     account_name: str | None = Field(default=None, min_length=1, max_length=100)
-    start: dt.date | None = Field(default=None, description="First day, inclusive.")
-    end: dt.date | None = Field(default=None, description="Last day, inclusive.")
-
-    @model_validator(mode="after")
-    def _both_or_neither(self) -> ReportingRequest:
-        if (self.start is None) != (self.end is None):
-            raise ValueError("give both start and end, or neither")
-        return self
+    period: PeriodExpression
 
 
 class ReportingAnswer(BaseModel):
@@ -93,9 +87,14 @@ class ReportingAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request: ReportingRequest  # as parsed from the question
-    start: dt.date  # the range actually queried
+    start: dt.date  # the range actually queried (resolved, after any trim)
     end: dt.date
-    range_assumed: bool  # True when the question named no dates (ADR-050 default)
+    range_assumed: bool  # True only when the period kind is `none` (ADR-050, ADR-128)
+    #: True when the requested range was cut to the effective window (ADR-128, section 6 rule 5);
+    #: then `requested_start` and `requested_end` hold what the question asked for, else null.
+    range_trimmed: bool = False
+    requested_start: dt.date | None = None
+    requested_end: dt.date | None = None
     as_of: dt.date
     figures: Figures
 
@@ -122,6 +121,7 @@ class ReportingAnswer(BaseModel):
             getattr(self.figures, "account_id", None) is None
         ):
             raise ValueError("figures are filtered to an account exactly when one was named")
-        if self.range_assumed != (self.request.start is None):
-            raise ValueError("range_assumed must match whether the request had dates")
+        if self.range_assumed != (self.request.period.kind == "none"):
+            raise ValueError("range_assumed must match whether the question named a period")
+        check_trim_fields(self.range_trimmed, self.requested_start, self.requested_end)
         return self

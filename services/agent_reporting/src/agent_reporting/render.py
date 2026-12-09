@@ -19,7 +19,9 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from periods import trim_sentence
 from schemas import (
+    DATASET_WINDOW_START,
     MIN_GROUP_JOBS,
     UNATTRIBUTED,
     GroupRate,
@@ -349,13 +351,17 @@ def _rate_or_none(j) -> str:
 def render_answer(
     answer: ReportingAnswer, min_denominator: int = DEFAULT_MIN_GROUP_DENOMINATOR
 ) -> str:
-    """The as-of date is always stated; an assumed range says so (ADR-050)."""
+    """The as-of date is always stated; an assumed range says so (ADR-050), and a trimmed one
+    states what the data covers (ADR-128, data dictionary section 6, rule 7). "No dates named"
+    is said only for the period kind `none`, which is what `range_assumed` means now."""
     lead = f"As of {answer.as_of.isoformat()}: "
     if answer.range_assumed:
         lead += (
             "the question named no dates, so this covers the last full calendar month, "
             f"{answer.start.isoformat()} to {answer.end.isoformat()}. "
         )
+    if answer.range_trimmed:
+        lead += trim_sentence(DATASET_WINDOW_START, answer.as_of, answer.start, answer.end) + " "
     figures = answer.figures
     if isinstance(figures, IncidentSummary):
         return lead + render_incident_summary(figures)

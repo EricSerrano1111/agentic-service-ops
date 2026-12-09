@@ -30,6 +30,7 @@ from schemas import (
     IncidentRateResult,
     IncidentSummary,
     JobsRepeated,
+    PeriodRange,
     RepeatDriversResult,
     RepeatGroup,
     ReportingAnswer,
@@ -52,7 +53,9 @@ def text_problems(answer: ReportingAnswer, text: str | None = None) -> list[str]
 
 def reporting(figures, **request) -> ReportingAnswer:
     return ReportingAnswer(
-        request=ReportingRequest(metric=figures.metric, start=JULY[0], end=JULY[1], **request),
+        request=ReportingRequest(
+            metric=figures.metric, period=PeriodRange.of_days(JULY[0], JULY[1]), **request
+        ),
         start=JULY[0],
         end=JULY[1],
         range_assumed=False,

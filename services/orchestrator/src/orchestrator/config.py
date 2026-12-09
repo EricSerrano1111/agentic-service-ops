@@ -14,7 +14,7 @@ import datetime as dt
 import os
 from dataclasses import dataclass
 
-from schemas import DATASET_WINDOW_END
+from schemas import DATASET_WINDOW_END, check_as_of
 
 A2A_AUTH_MODES = ("none", "google_id_token")
 
@@ -76,6 +76,8 @@ class Settings:
     def from_env(cls) -> Settings:
         env = os.environ.get
         d = cls()
+        as_of = dt.date.fromisoformat(env("REPORTING_AS_OF_DATE") or d.as_of.isoformat())
+        check_as_of(as_of)  # refuses to start when A is after W's end (ADR-128, rule 1)
         return cls(
             agent_reporting_url=env("AGENT_REPORTING_URL", d.agent_reporting_url),
             agent_sentiment_url=env("AGENT_SENTIMENT_URL", d.agent_sentiment_url),
@@ -91,7 +93,7 @@ class Settings:
             forecast_a2a_timeout_s=float(
                 env("FORECAST_A2A_TIMEOUT_S", str(d.forecast_a2a_timeout_s))
             ),
-            as_of=dt.date.fromisoformat(env("REPORTING_AS_OF_DATE") or d.as_of.isoformat()),
+            as_of=as_of,
             a2a_auth=_a2a_auth(env("A2A_AUTH")),
             agent_card_ttl_s=float(env("AGENT_CARD_TTL_S", str(d.agent_card_ttl_s))),
             port=int(env("ORCHESTRATOR_PORT", str(d.port))),

@@ -60,8 +60,10 @@ from .logging import (
     text_fields,
     valid_trace_id,
 )
+from .startup import refuse_to_start
 
 __all__ = [
+    "refuse_to_start",
     "BreakerOpen",
     "CircuitBreaker",
     "COOLDOWN_S",

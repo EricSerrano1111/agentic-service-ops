@@ -1,0 +1,898 @@
+[
+ {
+  "n": 1,
+  "case": "smoke",
+  "part": "",
+  "run": 0,
+  "block": "smoke",
+  "retry": false,
+  "time_central": "2026-12-09T15:39:10-06:00",
+  "question": "How many incidents were reported last quarter?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 12.21,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 169 incidents reported from 2026-04-01 to 2026-06-30 (inclusive, UTC): 28 high, 57 medium, 84 low severity.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 2,
+  "case": "TS-01-B",
+  "part": "",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:39:31-06:00",
+  "question": "Has customer sentiment in the southeast gotten worse over the past six months?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 15.71,
+  "route": "sentiment",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "Customer feedback sentiment in the Southeast from 2026-03-01 to 2026-08-30 (inclusive, UTC), as of 2026-08-30.\n340 comments: positive 180 (52.9%), neutral 79 (23.2%), negative 65 (19.1%), mixed 16 (4.7%).\n3 comments (0.9%) are low-confidence and flagged for review.\nTrend: no clear change in the negative share. Latest month, 2026-08: 10 of 37 negative (27.0%). Earlier months, 2026-03 to 2026-07: 55 of 303 negative (18.2%). Two-proportion test p = 0.1950.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 3,
+  "case": "TS-05-A",
+  "part": "",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:39:52-06:00",
+  "question": "What was the overall incident rate from September 2023 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 7.82,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2023-09-04 to 2026-08-30. 11.4433 incidents per 100 completed requests from 2023-09-04 to 2026-08-30 (inclusive, UTC): 2,067 incidents over 18,063 completed requests.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 4,
+  "case": "TS-05-C",
+  "part": "",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:40:12-06:00",
+  "question": "What was the first-time fix rate from September 2023 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 13.95,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2023-09-04 to 2026-08-30. First-time fix rate was 97.98% from 2023-09-04 to 2026-08-30 (inclusive, UTC): 17,699 of 18,063 completed requests needed no return visit.",
+  "model_calls": 3,
+  "llm_log_lines": 4,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 5,
+  "case": "TS-05-D",
+  "part": "1",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:40:32-06:00",
+  "question": "Break down incidents by region for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 5.2,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By region, highest first: northeast 595; southeast 563; central 504; west 405.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 6,
+  "case": "TS-05-D",
+  "part": "2",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:40:52-06:00",
+  "question": "Break down incidents by service type for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 21.79,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By service type, highest first: repair 727; maintenance 523; install 359; inspection 254; upgrade 204.",
+  "model_calls": 3,
+  "llm_log_lines": 4,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 7,
+  "case": "TS-05-D",
+  "part": "3",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:41:16-06:00",
+  "question": "Break down incidents by account for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 32.45,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By account, highest first: Pinecrest Manufacturing Group 290; Summit Distribution Co. 151; Fairhaven Distribution Holdings 95; Silver Creek Labs Inc. 87; Brightpath Labs LLC 77. 43 more account groups are in the data. 48 groups in total; the top 25 are in the data, so their counts don't sum to the total.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 8,
+  "case": "TS-06-A",
+  "part": "",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:41:51-06:00",
+  "question": "Which incident types are most associated with repeat visits from September 2025 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 10.15,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2025-09-01 to 2026-08-30. 131 of 6,422 jobs completed from 2025-09-01 to 2026-08-30 (inclusive, UTC) needed a repeat visit (2.04%). Every repeat visit is recorded through a repeat-visit-required incident on the original job. No other incident type stands out: no difference is larger than chance would explain (Fisher's exact test, Bonferroni-corrected, groups with at least 20 jobs). By other incident type, worst first: wrong dispatch info 5.56% (7 of 126 jobs); equipment damage 5.41% (4 of 74 jobs); other 5.00% (4 of 80 jobs); technician conduct 4.00% (2 of 50 jobs); billing dispute 3.61% (3 of 83 jobs). Jobs with any other incident: 4.42% (23 of 520 jobs); jobs with none: 1.83% (108 of 5,902 jobs). In this period, jobs with another incident needed a repeat visit more often (4.42% vs 1.83%); this shows association, not cause.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 9,
+  "case": "TS-06-B",
+  "part": "",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:42:11-06:00",
+  "question": "Which service types have the highest repeat-visit rate over the full history?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 4.41,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 364 of 18,063 jobs completed from 2023-09-04 to 2026-08-30 (inclusive, UTC) needed a repeat visit (2.02%). Every repeat visit is recorded through a repeat-visit-required incident on the original job. No service type stands out: no difference is larger than chance would explain (Fisher's exact test, Bonferroni-corrected, groups with at least 20 jobs). By service type, worst first: upgrade 2.26% (44 of 1,948 jobs); inspection 2.17% (47 of 2,161 jobs); repair 2.10% (131 of 6,244 jobs); install 1.88% (62 of 3,291 jobs); maintenance 1.81% (80 of 4,419 jobs).",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 10,
+  "case": "TS-07-B",
+  "part": "",
+  "run": 1,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:42:31-06:00",
+  "question": "Is sentiment in the northeast getting worse over the past six months?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 11.09,
+  "route": "sentiment",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "Customer feedback sentiment in the Northeast from 2026-03-01 to 2026-08-30 (inclusive, UTC), as of 2026-08-30.\n399 comments: positive 209 (52.4%), neutral 89 (22.3%), negative 69 (17.3%), mixed 32 (8.0%).\n2 comments (0.5%) are low-confidence and flagged for review.\nTrend: no clear change in the negative share. Latest month, 2026-08: 7 of 55 negative (12.7%). Earlier months, 2026-03 to 2026-07: 62 of 344 negative (18.0%). Two-proportion test p = 0.3349.",
+  "model_calls": 3,
+  "llm_log_lines": 4,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 11,
+  "case": "TS-01-B",
+  "part": "",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:42:52-06:00",
+  "question": "Has customer sentiment in the southeast gotten worse over the past six months?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 5.47,
+  "route": "sentiment",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "Customer feedback sentiment in the Southeast from 2026-03-01 to 2026-08-30 (inclusive, UTC), as of 2026-08-30.\n340 comments: positive 180 (52.9%), neutral 79 (23.2%), negative 65 (19.1%), mixed 16 (4.7%).\n3 comments (0.9%) are low-confidence and flagged for review.\nTrend: no clear change in the negative share. Latest month, 2026-08: 10 of 37 negative (27.0%). Earlier months, 2026-03 to 2026-07: 55 of 303 negative (18.2%). Two-proportion test p = 0.1950.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 12,
+  "case": "TS-05-A",
+  "part": "",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:43:12-06:00",
+  "question": "What was the overall incident rate from September 2023 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 3.86,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2023-09-04 to 2026-08-30. 11.4433 incidents per 100 completed requests from 2023-09-04 to 2026-08-30 (inclusive, UTC): 2,067 incidents over 18,063 completed requests.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 13,
+  "case": "TS-05-C",
+  "part": "",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:43:32-06:00",
+  "question": "What was the first-time fix rate from September 2023 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 8.13,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2023-09-04 to 2026-08-30. First-time fix rate was 97.98% from 2023-09-04 to 2026-08-30 (inclusive, UTC): 17,699 of 18,063 completed requests needed no return visit.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 14,
+  "case": "TS-05-D",
+  "part": "1",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:43:52-06:00",
+  "question": "Break down incidents by region for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 17.9,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By region, highest first: northeast 595; southeast 563; central 504; west 405.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 15,
+  "case": "TS-05-D",
+  "part": "2",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:44:12-06:00",
+  "question": "Break down incidents by service type for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 10.06,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By service type, highest first: repair 727; maintenance 523; install 359; inspection 254; upgrade 204.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 16,
+  "case": "TS-05-D",
+  "part": "3",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:44:32-06:00",
+  "question": "Break down incidents by account for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 7.19,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By account, highest first: Pinecrest Manufacturing Group 290; Summit Distribution Co. 151; Fairhaven Distribution Holdings 95; Silver Creek Labs Inc. 87; Brightpath Labs LLC 77. 43 more account groups are in the data. 48 groups in total; the top 25 are in the data, so their counts don't sum to the total.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 17,
+  "case": "TS-06-A",
+  "part": "",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:44:52-06:00",
+  "question": "Which incident types are most associated with repeat visits from September 2025 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 25.34,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2025-09-01 to 2026-08-30. 131 of 6,422 jobs completed from 2025-09-01 to 2026-08-30 (inclusive, UTC) needed a repeat visit (2.04%). Every repeat visit is recorded through a repeat-visit-required incident on the original job. No other incident type stands out: no difference is larger than chance would explain (Fisher's exact test, Bonferroni-corrected, groups with at least 20 jobs). By other incident type, worst first: wrong dispatch info 5.56% (7 of 126 jobs); equipment damage 5.41% (4 of 74 jobs); other 5.00% (4 of 80 jobs); technician conduct 4.00% (2 of 50 jobs); billing dispute 3.61% (3 of 83 jobs). Jobs with any other incident: 4.42% (23 of 520 jobs); jobs with none: 1.83% (108 of 5,902 jobs). In this period, jobs with another incident needed a repeat visit more often (4.42% vs 1.83%); this shows association, not cause.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 18,
+  "case": "TS-06-B",
+  "part": "",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:45:20-06:00",
+  "question": "Which service types have the highest repeat-visit rate over the full history?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 14.32,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 364 of 18,063 jobs completed from 2023-09-04 to 2026-08-30 (inclusive, UTC) needed a repeat visit (2.02%). Every repeat visit is recorded through a repeat-visit-required incident on the original job. No service type stands out: no difference is larger than chance would explain (Fisher's exact test, Bonferroni-corrected, groups with at least 20 jobs). By service type, worst first: upgrade 2.26% (44 of 1,948 jobs); inspection 2.17% (47 of 2,161 jobs); repair 2.10% (131 of 6,244 jobs); install 1.88% (62 of 3,291 jobs); maintenance 1.81% (80 of 4,419 jobs).",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 19,
+  "case": "TS-07-B",
+  "part": "",
+  "run": 2,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:45:40-06:00",
+  "question": "Is sentiment in the northeast getting worse over the past six months?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 3.41,
+  "route": "sentiment",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "Customer feedback sentiment in the Northeast from 2026-03-01 to 2026-08-30 (inclusive, UTC), as of 2026-08-30.\n399 comments: positive 209 (52.4%), neutral 89 (22.3%), negative 69 (17.3%), mixed 32 (8.0%).\n2 comments (0.5%) are low-confidence and flagged for review.\nTrend: no clear change in the negative share. Latest month, 2026-08: 7 of 55 negative (12.7%). Earlier months, 2026-03 to 2026-07: 62 of 344 negative (18.0%). Two-proportion test p = 0.3349.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 20,
+  "case": "TS-01-B",
+  "part": "",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:46:00-06:00",
+  "question": "Has customer sentiment in the southeast gotten worse over the past six months?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 3.49,
+  "route": "sentiment",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "Customer feedback sentiment in the Southeast from 2026-03-01 to 2026-08-30 (inclusive, UTC), as of 2026-08-30.\n340 comments: positive 180 (52.9%), neutral 79 (23.2%), negative 65 (19.1%), mixed 16 (4.7%).\n3 comments (0.9%) are low-confidence and flagged for review.\nTrend: no clear change in the negative share. Latest month, 2026-08: 10 of 37 negative (27.0%). Earlier months, 2026-03 to 2026-07: 55 of 303 negative (18.2%). Two-proportion test p = 0.1950.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 21,
+  "case": "TS-05-A",
+  "part": "",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:46:20-06:00",
+  "question": "What was the overall incident rate from September 2023 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 6.41,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2023-09-04 to 2026-08-30. 11.4433 incidents per 100 completed requests from 2023-09-04 to 2026-08-30 (inclusive, UTC): 2,067 incidents over 18,063 completed requests.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 22,
+  "case": "TS-05-C",
+  "part": "",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:46:40-06:00",
+  "question": "What was the first-time fix rate from September 2023 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 5.59,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2023-09-04 to 2026-08-30. First-time fix rate was 97.98% from 2023-09-04 to 2026-08-30 (inclusive, UTC): 17,699 of 18,063 completed requests needed no return visit.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 23,
+  "case": "TS-05-D",
+  "part": "1",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:47:01-06:00",
+  "question": "Break down incidents by region for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 10.72,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By region, highest first: northeast 595; southeast 563; central 504; west 405.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 24,
+  "case": "TS-05-D",
+  "part": "2",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:47:21-06:00",
+  "question": "Break down incidents by service type for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 18.26,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By service type, highest first: repair 727; maintenance 523; install 359; inspection 254; upgrade 204.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 25,
+  "case": "TS-05-D",
+  "part": "3",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:47:41-06:00",
+  "question": "Break down incidents by account for the full history.",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 6.83,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 2,067 incidents reported from 2023-09-04 to 2026-08-30 (inclusive, UTC): 344 high, 691 medium, 1,032 low severity. By account, highest first: Pinecrest Manufacturing Group 290; Summit Distribution Co. 151; Fairhaven Distribution Holdings 95; Silver Creek Labs Inc. 87; Brightpath Labs LLC 77. 43 more account groups are in the data. 48 groups in total; the top 25 are in the data, so their counts don't sum to the total.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 26,
+  "case": "TS-06-A",
+  "part": "",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:48:01-06:00",
+  "question": "Which incident types are most associated with repeat visits from September 2025 through August 2026?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 23.32,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: The data covers 2023-09-04 to 2026-08-30, so this answer covers 2025-09-01 to 2026-08-30. 131 of 6,422 jobs completed from 2025-09-01 to 2026-08-30 (inclusive, UTC) needed a repeat visit (2.04%). Every repeat visit is recorded through a repeat-visit-required incident on the original job. No other incident type stands out: no difference is larger than chance would explain (Fisher's exact test, Bonferroni-corrected, groups with at least 20 jobs). By other incident type, worst first: wrong dispatch info 5.56% (7 of 126 jobs); equipment damage 5.41% (4 of 74 jobs); other 5.00% (4 of 80 jobs); technician conduct 4.00% (2 of 50 jobs); billing dispute 3.61% (3 of 83 jobs). Jobs with any other incident: 4.42% (23 of 520 jobs); jobs with none: 1.83% (108 of 5,902 jobs). In this period, jobs with another incident needed a repeat visit more often (4.42% vs 1.83%); this shows association, not cause.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 27,
+  "case": "TS-06-B",
+  "part": "",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:48:27-06:00",
+  "question": "Which service types have the highest repeat-visit rate over the full history?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 14.68,
+  "route": "reporting",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "As of 2026-08-30: 364 of 18,063 jobs completed from 2023-09-04 to 2026-08-30 (inclusive, UTC) needed a repeat visit (2.02%). Every repeat visit is recorded through a repeat-visit-required incident on the original job. No service type stands out: no difference is larger than chance would explain (Fisher's exact test, Bonferroni-corrected, groups with at least 20 jobs). By service type, worst first: upgrade 2.26% (44 of 1,948 jobs); inspection 2.17% (47 of 2,161 jobs); repair 2.10% (131 of 6,244 jobs); install 1.88% (62 of 3,291 jobs); maintenance 1.81% (80 of 4,419 jobs).",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ },
+ {
+  "n": 28,
+  "case": "TS-07-B",
+  "part": "",
+  "run": 3,
+  "block": "A",
+  "retry": false,
+  "time_central": "2026-12-09T15:48:47-06:00",
+  "question": "Is sentiment in the northeast getting worse over the past six months?",
+  "http_status": 200,
+  "transport_error": null,
+  "seconds": 10.87,
+  "route": "sentiment",
+  "outcome": "answered",
+  "reason": null,
+  "qa_status": "verified",
+  "answer": "Customer feedback sentiment in the Northeast from 2026-03-01 to 2026-08-30 (inclusive, UTC), as of 2026-08-30.\n399 comments: positive 209 (52.4%), neutral 89 (22.3%), negative 69 (17.3%), mixed 32 (8.0%).\n2 comments (0.5%) are low-confidence and flagged for review.\nTrend: no clear change in the negative share. Latest month, 2026-08: 7 of 55 negative (12.7%). Earlier months, 2026-03 to 2026-07: 62 of 344 negative (18.0%). Two-proportion test p = 0.3349.",
+  "model_calls": 3,
+  "llm_log_lines": 3,
+  "provider_error": false,
+  "leak_pattern": [],
+  "db_counts": {
+   "before": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   },
+   "after": {
+    "service_requests": 20230,
+    "sentiment_predictions": 7521
+   }
+  }
+ }
+]

@@ -78,6 +78,7 @@ from .degraded import (
     warning_for,
 )
 from .journey import Recorder, extract_telemetry, qa_summary_of, task_status
+from .period_decline import validated_period_decline
 from .result import (
     TaskFailed,
     extract_answer,
@@ -170,6 +171,11 @@ class AskResponse(BaseModel):
     #: answer (the payload's own `request` holds it) and when absent or invalid. A passthrough
     #: for the UI's "Interpreted as:" line; it changes no answer.
     parsed_request: dict[str, Any] | None = None
+    #: Why the question's period was declined, for a period decline only (ADR-128, data
+    #: dictionary section 6, rule 7): `reason` and the requested dates, validated by the
+    #: orchestrator's own model. Null otherwise and when absent or invalid. A passthrough for the
+    #: UI's "Interpreted as:" line; it changes no answer.
+    period_decline: dict[str, Any] | None = None
     #: How the request was handled: hops with timings, a QA summary, model calls and cost
     #: (data dictionary section 6 rule 10, ADR-117 item 5). Read-only telemetry: it changes no
     #: answer, figure, route or `qa_status`, and carries no figure, question text, typed name,
@@ -726,6 +732,9 @@ def create_app(
             answer=None if failure else attempt.payload.model_dump(mode="json"),
             error_code=failure.error_code if failure else None,
             parsed_request=failure.parsed_request if failure else None,
+            # Validated by the orchestrator's own model; QA works out the same decline itself and
+            # checks it (ADR-128, build ruling R1).
+            period_decline=validated_period_decline(failure.period_decline) if failure else None,
         )
         try:
             task = await delegate(
@@ -761,6 +770,7 @@ def create_app(
                     task_id=exc.task_id,
                     qa_status=qa_status,
                     parsed_request=validated_parsed_request(spec.key, exc.parsed_request),
+                    period_decline=validated_period_decline(exc.period_decline),
                 )
             return respond(
                 exc.reason,

@@ -25,7 +25,7 @@ from orchestrator import app as app_mod
 from orchestrator.a2a_client import send_question
 from orchestrator.app import create_app as create_orchestrator
 from orchestrator.config import Settings as OrchestratorSettings
-from schemas import ReportingRequest, RouteDecision
+from schemas import PeriodNone, ReportingRequest, RouteDecision
 
 NAME = "Quillfeather Zanthia"
 PIECES = ("Quillfeather", "Zanthia", "quillfeather", "zanthia")
@@ -80,7 +80,11 @@ def logs():
 def _run(monkeypatch, *, tool_error: Exception):
     agent = create_agent(
         AgentSettings(public_url=f"{AGENT_URL}/"),
-        FakeLLM(ReportingRequest(metric="sla_compliance", technician_name=NAME)),
+        FakeLLM(
+            ReportingRequest(
+                metric="sla_compliance", technician_name=NAME, period=PeriodNone(kind="none")
+            )
+        ),
     )
     transport = httpx.ASGITransport(app=agent)
 

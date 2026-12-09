@@ -10,7 +10,7 @@ import datetime as dt
 import os
 from dataclasses import dataclass
 
-from schemas import DATASET_WINDOW_END
+from schemas import DATASET_WINDOW_END, check_as_of
 
 
 @dataclass(frozen=True)
@@ -34,11 +34,13 @@ class Settings:
     def from_env(cls) -> Settings:
         env = os.environ.get
         d = cls()
+        as_of = dt.date.fromisoformat(env("REPORTING_AS_OF_DATE") or d.as_of.isoformat())
+        check_as_of(as_of)  # refuses to start when A is after W's end (ADR-128, rule 1)
         return cls(
             mcp_incidents_url=env("MCP_INCIDENTS_URL", d.mcp_incidents_url),
             mcp_timeout_s=float(env("MCP_TIMEOUT_S", str(d.mcp_timeout_s))),
             parse_timeout_s=float(env("PARSE_TIMEOUT_S", str(d.parse_timeout_s))),
-            as_of=dt.date.fromisoformat(env("REPORTING_AS_OF_DATE") or d.as_of.isoformat()),
+            as_of=as_of,
             min_group_denominator=int(
                 env("REPORTING_MIN_GROUP_DENOMINATOR") or d.min_group_denominator
             ),

@@ -139,7 +139,7 @@
 | 125 | A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part) | Accepted — superseded in part by ADR-126 |
 | 126 | The PowerPoint deck is a required, submitted deliverable (supersedes ADR-117 and ADR-125 in part) | Accepted |
 | 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
-| 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — not yet in effect (build and gate pending) |
+| 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — built and gate passed (2026-12-09); not yet deployed |
 
 ---
 

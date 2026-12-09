@@ -58,6 +58,23 @@ from .metrics import (
     SlaComplianceResult,
     rate_string,
 )
+from .period import (
+    MAX_PAST_N,
+    PERIOD_KINDS,
+    DeclineReason,
+    PeriodAllTime,
+    PeriodCurrent,
+    PeriodDecline,
+    PeriodExpression,
+    PeriodNamed,
+    PeriodNext,
+    PeriodNone,
+    PeriodPast,
+    PeriodPoint,
+    PeriodPrevious,
+    PeriodRange,
+    PeriodUnrecognised,
+)
 from .repeats import (
     MAX_ACCOUNT_MATCHES,
     MAX_REPEAT_GROUPS,
@@ -102,6 +119,14 @@ from .sentiment import (
     TrendVerdict,
     UnsupportedDimension,
 )
+from .startup import (
+    AS_OF_AFTER_WINDOW,
+    END_DIFFERS,
+    START_DIFFERS,
+    StartupRefused,
+    check_as_of,
+    check_window_override,
+)
 from .verification import (
     MAX_GUIDANCE_CHARS,
     CheckClass,
@@ -113,6 +138,27 @@ from .verification import (
 )
 
 __all__ = [
+    "AS_OF_AFTER_WINDOW",
+    "END_DIFFERS",
+    "START_DIFFERS",
+    "StartupRefused",
+    "check_as_of",
+    "check_window_override",
+    "MAX_PAST_N",
+    "PERIOD_KINDS",
+    "DeclineReason",
+    "PeriodAllTime",
+    "PeriodCurrent",
+    "PeriodDecline",
+    "PeriodExpression",
+    "PeriodNamed",
+    "PeriodNext",
+    "PeriodNone",
+    "PeriodPast",
+    "PeriodPoint",
+    "PeriodPrevious",
+    "PeriodRange",
+    "PeriodUnrecognised",
     "MAX_HOPS",
     "MAX_MS",
     "REPORTED_STATUSES",

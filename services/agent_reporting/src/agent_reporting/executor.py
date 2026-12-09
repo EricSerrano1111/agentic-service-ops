@@ -3,7 +3,9 @@
 Every task ends in a terminal state, completed or failed, inside one `SendMessage` call.
 No `input-required`, no streaming, no push (ADR-047). A failed task's status message
 carries user-facing text plus an `error_code` in its metadata, which the orchestrator
-maps to an HTTP status. A range is never guessed: an unparseable question fails.
+maps to an HTTP status. A range is never guessed: an unparseable question fails, and a
+period that cannot be answered (backwards, outside the data, not expressible) is declined with
+no query (ADR-128).
 
 A technician named in the question is resolved with `find_technician` before the metric
 call (ADR-073), and an account the same way with `find_account` (ADR-086). No match, or more
@@ -46,7 +48,9 @@ from llm import (
     LLMRateLimited,
     LLMRequestError,
 )
+from periods import decline_text
 from schemas import (
+    DATASET_WINDOW_START,
     AccountMatches,
     FirstTimeFixResult,
     IncidentRateResult,
@@ -311,6 +315,19 @@ class ReportingExecutor(AgentExecutor):
             if reason is not None:
                 await self._fail(updater, task.id, "not_supported", reason, parsed_request=parsed)
                 return
+            # The period is checked after the request's own rules and before any name is looked
+            # up: a period decline runs no query, not even a lookup (ADR-128, data dictionary
+            # section 6, rule 5).
+            if resolved.decline is not None:
+                await self._fail(
+                    updater,
+                    task.id,
+                    "not_supported",
+                    decline_text(resolved.decline, DATASET_WINDOW_START, self.settings.as_of),
+                    parsed_request=parsed,
+                    period_decline=resolved.decline.model_dump(mode="json"),
+                )
+                return
 
             tool, result_model = TOOLS[request.metric]
             arguments = {"start": resolved.start.isoformat(), "end": resolved.end.isoformat()}
@@ -384,11 +401,15 @@ class ReportingExecutor(AgentExecutor):
             if figures is None:
                 return
 
+            trimmed = resolved.resolution.range_trimmed
             answer = ReportingAnswer(
                 request=resolved.request,
                 start=resolved.start,
                 end=resolved.end,
                 range_assumed=resolved.assumed,
+                range_trimmed=trimmed,
+                requested_start=resolved.resolution.requested_start if trimmed else None,
+                requested_end=resolved.resolution.requested_end if trimmed else None,
                 as_of=self.settings.as_of,
                 figures=figures,
             )
@@ -482,13 +503,14 @@ class ReportingExecutor(AgentExecutor):
         log_reason: bool = True,
         log_extra: dict | None = None,
         parsed_request: dict | None = None,
+        period_decline: dict | None = None,
     ) -> None:
         """End the task failed. `reason` is the user-facing text; the log gets its length and a
         hash (ADR-108, L-98), never the text, since a tool's error text carries dates parsed
         from the question. With `log_reason` false (the text names what the user typed) it gets
         neither, and `log_extra` stands in. A decline
         also carries `parsed_request`, how the question was read, for QA (ADR-089); it is not
-        logged."""
+        logged. A period decline adds `period_decline` (reason and requested dates; ADR-128)."""
         fields = {"task_id": task_id, "code": code} | (log_extra or {})
         if log_reason:
             fields |= text_fields("reason", reason)
@@ -499,6 +521,7 @@ class ReportingExecutor(AgentExecutor):
                 metadata=cost_metadata(
                     {"error_code": code}
                     | ({} if parsed_request is None else {"parsed_request": parsed_request})
+                    | ({} if period_decline is None else {"period_decline": period_decline})
                 ),
             )
         )

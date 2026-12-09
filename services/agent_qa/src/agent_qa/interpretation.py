@@ -69,15 +69,28 @@ def load_interp_prompt(name: str = PROMPT_NAME) -> Prompt:
     return load_prompt("agent_qa", name, __file__)
 
 
+def _trim_note(trimmed_from: tuple[dt.date, dt.date] | None) -> str:
+    """Appended to `source` when the range was cut to the data (ADR-128, build ruling R8)."""
+    if trimmed_from is None:
+        return ""
+    return (
+        f"; trimmed to the data, the question asked for {trimmed_from[0].isoformat()} "
+        f"to {trimmed_from[1].isoformat()}"
+    )
+
+
 def reading_reporting(
     request: ReportingRequest,
     start: dt.date | None,
     end: dt.date | None,
     assumed: bool,
     as_of: dt.date,
+    trimmed_from: tuple[dt.date, dt.date] | None = None,
 ) -> str:
     """The reporting reading the model judges: the parsed request and the dates it ended up
-    with. `start`/`end` are None for a decline that never resolved a range."""
+    with. `start`/`end` are None for a decline that never resolved a range. The dates are the
+    resolved ones (ADR-128); a trim is stated in the existing `source` string, so an untrimmed
+    reading is byte for byte what it was before (build ruling R8)."""
     if start is None:
         date_range: Any = None
     elif assumed:
@@ -87,7 +100,11 @@ def reading_reporting(
             "source": "none named in the question; the last full calendar month before as_of",
         }
     else:
-        date_range = {"start": start.isoformat(), "end": end.isoformat(), "source": "named"}
+        date_range = {
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+            "source": "named" + _trim_note(trimmed_from),
+        }
     reading = {
         "metric": request.metric,
         "breakdown": request.group_by,
@@ -123,6 +140,7 @@ def reading_sentiment(
     bucket: str,
     assumed: bool,
     as_of: dt.date,
+    trimmed_from: tuple[dt.date, dt.date] | None = None,
 ) -> str:
     """The sentiment reading the model judges (advisory, L-74): the route, the parsed request
     and the range it ended up with. No figure, no answer text and no comment ever goes in."""
@@ -135,7 +153,7 @@ def reading_sentiment(
             "source": (
                 "none named in the question; the system's default for this kind of question"
                 if assumed
-                else "named"
+                else "named" + _trim_note(trimmed_from)
             ),
         }
     reading = {

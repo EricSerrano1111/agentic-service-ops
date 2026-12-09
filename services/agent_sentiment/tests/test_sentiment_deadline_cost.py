@@ -13,14 +13,14 @@ from a2a.types import Message, Part, Role, SendMessageRequest, TaskState
 from agent_sentiment.app import create_app
 from common import DEADLINE_KEY, add_cost
 from google.protobuf.json_format import MessageToDict
-from schemas import SentimentRequest
+from schemas import PeriodNone, SentimentRequest
 from test_agent_sentiment import BASE, SETTINGS, FakeLLM
 
 # Fixtures of the sibling module, re-bound here so pytest finds them.
 anyio_backend = base.anyio_backend
 mcp_calls = base.mcp_calls
 
-REQUEST = SentimentRequest(region="west", want_trend=True)
+REQUEST = SentimentRequest(region="west", want_trend=True, period=PeriodNone(kind="none"))
 
 
 class CostLLM(FakeLLM):

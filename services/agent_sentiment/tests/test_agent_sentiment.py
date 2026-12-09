@@ -24,7 +24,7 @@ from agent_sentiment.app import create_app
 from agent_sentiment.card import SKILL_ID, build_agent_card
 from agent_sentiment.config import Settings
 from agent_sentiment.mcp_client import McpToolError, mcp_ready, readiness_url
-from agent_sentiment.parsing import previous_month, resolve, trend_default
+from agent_sentiment.parsing import resolve
 from agent_sentiment.render import coverage_line, decline_message, render_answer
 from agent_sentiment.trend import negative_trend, two_proportion_z
 from fastapi.testclient import TestClient
@@ -37,6 +37,8 @@ from schemas import (
     FeedbackExamples,
     LabelCounts,
     LabelShares,
+    PeriodNone,
+    PeriodRange,
     SentimentAnswer,
     SentimentRequest,
     SentimentSummary,
@@ -125,9 +127,9 @@ def answer(request: SentimentRequest, s: SentimentSummary, examples=(), as_of=AS
 
 
 def test_request_defaults_and_vocabularies():
-    r = SentimentRequest()
-    assert (r.start, r.region, r.bucket, r.want_trend, r.want_examples) == (
-        None,
+    r = SentimentRequest(period=PeriodNone(kind="none"))
+    assert (r.period.kind, r.region, r.bucket, r.want_trend, r.want_examples) == (
+        "none",
         None,
         "month",
         False,
@@ -138,57 +140,67 @@ def test_request_defaults_and_vocabularies():
         {"bucket": "week"},
         {"example_label": "angry"},
         {"unsupported": "state"},
-        {"start": "2026-07-01"},
-        {"start": "2026-07-31", "end": "2026-07-01"},
+        {"start": "2026-07-01"},  # ADR-128: the model no longer writes dates
+        {"period": {"kind": "past", "unit": "month", "n": 0}},
         {"surprise": True},
     ):
         with pytest.raises(ValidationError):
-            SentimentRequest(**bad)
+            SentimentRequest(**({"period": PeriodNone(kind="none")} | bad))
+    with pytest.raises(ValidationError):  # and the period itself is required
+        SentimentRequest()
 
 
 def test_answer_rejects_inconsistent_parts():
     s = summary([bucket("2026-07", 40, 4)])
-    good = answer(SentimentRequest(start=JULY[0], end=JULY[1]), s)
+    good = answer(SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1])), s)
     with pytest.raises(ValidationError, match="quoted_feedback_ids"):
         good.model_copy(update={"quoted_feedback_ids": [1]}).model_validate(
             good.model_dump() | {"quoted_feedback_ids": [1]}
         )
     with pytest.raises(ValidationError, match="unsupported request"):
         SentimentAnswer.model_validate(
-            good.model_dump() | {"request": {"unsupported": "account", **_dates()}}
+            good.model_dump() | {"request": {"unsupported": "account", **_period()}}
         )
     with pytest.raises(ValidationError, match="trend is present"):
         SentimentAnswer.model_validate(
-            good.model_dump() | {"request": {"want_trend": True, **_dates()}}
+            good.model_dump() | {"request": {"want_trend": True, **_period()}}
         )
 
 
-def _dates() -> dict:
-    return {"start": JULY[0], "end": JULY[1]}
+def _period() -> dict:
+    return {"period": PeriodRange.of_days(*JULY).model_dump(mode="json")}
 
 
 # --------------------------------------------------------------------------- dates
 
 
 def test_dateless_trend_defaults_to_six_months_monthly():
-    r = resolve(SentimentRequest(want_trend=True, bucket="quarter"), AS_OF)
+    r = resolve(
+        SentimentRequest(want_trend=True, bucket="quarter", period=PeriodNone(kind="none")), AS_OF
+    )
     assert (r.start, r.end, r.bucket, r.assumed) == (
         dt.date(2026, 3, 1),
         AS_OF,
         "month",
         True,
     )
-    assert trend_default(dt.date(2026, 2, 10)) == (dt.date(2025, 9, 1), dt.date(2026, 2, 10))
+    early = resolve(
+        SentimentRequest(want_trend=True, period=PeriodNone(kind="none")), dt.date(2026, 2, 10)
+    )
+    assert (early.start, early.end) == (dt.date(2025, 9, 1), dt.date(2026, 2, 10))
 
 
 def test_dateless_summary_defaults_to_the_previous_month():
-    r = resolve(SentimentRequest(), AS_OF)
+    r = resolve(SentimentRequest(period=PeriodNone(kind="none")), AS_OF)
     assert (r.start, r.end, r.assumed) == (*JULY, True)
-    assert previous_month(dt.date(2026, 1, 15)) == (dt.date(2025, 12, 1), dt.date(2025, 12, 31))
+    january = resolve(SentimentRequest(period=PeriodNone(kind="none")), dt.date(2026, 1, 15))
+    assert (january.start, january.end) == (dt.date(2025, 12, 1), dt.date(2025, 12, 31))
 
 
 def test_stated_dates_are_kept():
-    r = resolve(SentimentRequest(start=JULY[0], end=JULY[1], want_trend=True), AS_OF)
+    r = resolve(
+        SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1]), want_trend=True), AS_OF
+    )
     assert (r.start, r.end, r.assumed) == (*JULY, False)
 
 
@@ -245,14 +257,16 @@ def test_z_test_with_no_variation():
 
 def test_every_answer_states_range_as_of_counts_shares_and_flags():
     s = summary([bucket("2026-07", 40, 4, flagged=2)], region="west")
-    text = render_answer(answer(SentimentRequest(start=JULY[0], end=JULY[1], region="west"), s))
+    text = render_answer(
+        answer(SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1]), region="west"), s)
+    )
     assert "in the West from 2026-07-01 to 2026-07-31 (inclusive, UTC), as of 2026-08-30" in text
     assert "40 comments: positive 36 (90.0%), neutral 0 (0.0%), negative 4 (10.0%)" in text
     assert "2 comments (5.0%) are low-confidence and flagged for review." in text
 
 
 def test_coverage_line_appears_if_and_only_if_incomplete():
-    req = SentimentRequest(start=JULY[0], end=JULY[1])
+    req = SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1]))
     complete = render_answer(answer(req, summary([bucket("2026-07", 40, 4)])))
     partial = render_answer(answer(req, summary([bucket("2026-07", 40, 4)], n_comments=300)))
     line = coverage_line(40, 300)
@@ -265,7 +279,11 @@ def test_coverage_line_appears_if_and_only_if_incomplete():
 
 
 def test_assumed_range_is_stated():
-    text = render_answer(answer(SentimentRequest(), summary([bucket("2026-07", 40, 4)])))
+    text = render_answer(
+        answer(
+            SentimentRequest(period=PeriodNone(kind="none")), summary([bucket("2026-07", 40, 4)])
+        )
+    )
     assert "no period was named, so this range was assumed" in text
 
 
@@ -280,7 +298,9 @@ def test_assumed_range_is_stated():
 def test_trend_text_shows_both_shares_and_counts(latest, earlier, phrase):
     buckets = [bucket(f"2026-0{i + 1}", n, x) for i, (n, x) in enumerate([*earlier, latest])]
     s = summary(buckets, start=dt.date(2026, 1, 1), end=dt.date(2026, 3, 31))
-    req = SentimentRequest(start=dt.date(2026, 1, 1), end=dt.date(2026, 3, 31), want_trend=True)
+    req = SentimentRequest(
+        period=PeriodRange.of_days(dt.date(2026, 1, 1), dt.date(2026, 3, 31)), want_trend=True
+    )
     text = render_answer(answer(req, s))
     assert phrase in text
     n1, x1 = latest
@@ -290,11 +310,13 @@ def test_trend_text_shows_both_shares_and_counts(latest, earlier, phrase):
 
 
 def test_small_sample_and_single_bucket_texts():
-    req = SentimentRequest(start=JULY[0], end=JULY[1], want_trend=True)
+    req = SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1]), want_trend=True)
     one = render_answer(answer(req, summary([bucket("2026-07", 40, 4)])))
     assert "A trend needs at least two periods" in one
     small = summary([bucket("2026-06", 50, 2), bucket("2026-07", 19, 10)])
-    req2 = SentimentRequest(start=dt.date(2026, 6, 1), end=JULY[1], want_trend=True)
+    req2 = SentimentRequest(
+        period=PeriodRange.of_days(dt.date(2026, 6, 1), JULY[1]), want_trend=True
+    )
     small_answer = answer(req2, small.model_copy(update={"start": dt.date(2026, 6, 1)}))
     text = render_answer(small_answer)
     assert "no clear change" in text and "at least 20 comments" in text
@@ -302,7 +324,9 @@ def test_small_sample_and_single_bucket_texts():
 
 def test_examples_are_quoted_verbatim_with_label_and_confidence():
     quoted = [example(5531, 'Showed up "three days" late.'), example(5062, "Lost a day.")]
-    req = SentimentRequest(start=JULY[0], end=JULY[1], want_examples=True, example_label="negative")
+    req = SentimentRequest(
+        period=PeriodRange.of_days(JULY[0], JULY[1]), want_examples=True, example_label="negative"
+    )
     text = render_answer(answer(req, summary([bucket("2026-07", 40, 4)]), quoted))
     assert "Example negative comments, quoted as written:" in text
     assert '- [negative, confidence 0.9952] "Showed up "three days" late." (feedback 5531' in text
@@ -368,8 +392,7 @@ def test_template_text_carries_nothing_that_is_not_in_the_data_part(partial):
         n_comments=400 if partial else None,
     )
     req = SentimentRequest(
-        start=dt.date(2026, 5, 1),
-        end=JULY[1],
+        period=PeriodRange.of_days(dt.date(2026, 5, 1), JULY[1]),
         region="west",
         want_trend=True,
         want_examples=True,
@@ -494,7 +517,7 @@ def _failure(task) -> tuple[str, str]:
 
 @pytest.mark.anyio
 async def test_trend_question_calls_the_summary_only_and_answers_from_templates(mcp_calls):
-    llm = FakeLLM(SentimentRequest(region="west", want_trend=True))
+    llm = FakeLLM(SentimentRequest(region="west", want_trend=True, period=PeriodNone(kind="none")))
     task = await _send(create_app(SETTINGS, llm), trace_id="trace-xyz")
 
     assert task.status.state == TaskState.TASK_STATE_COMPLETED
@@ -517,7 +540,9 @@ async def test_trend_question_calls_the_summary_only_and_answers_from_templates(
 
 @pytest.mark.anyio
 async def test_examples_are_requested_with_limit_3_and_never_reach_the_llm(mcp_calls):
-    req = SentimentRequest(start=JULY[0], end=JULY[1], want_examples=True, example_label="negative")
+    req = SentimentRequest(
+        period=PeriodRange.of_days(JULY[0], JULY[1]), want_examples=True, example_label="negative"
+    )
     llm = FakeLLM(req)
     task = await _send(create_app(SETTINGS, llm), text="show me negative comments from July")
 
@@ -544,7 +569,12 @@ async def test_examples_are_requested_with_limit_3_and_never_reach_the_llm(mcp_c
 @pytest.mark.anyio
 @pytest.mark.parametrize("dimension", ["account", "technician", "service_type", "other"])
 async def test_unsupported_is_declined_without_any_mcp_call(mcp_calls, dimension):
-    task = await _send(create_app(SETTINGS, FakeLLM(SentimentRequest(unsupported=dimension))))
+    task = await _send(
+        create_app(
+            SETTINGS,
+            FakeLLM(SentimentRequest(unsupported=dimension, period=PeriodNone(kind="none"))),
+        )
+    )
     assert task.status.state == TaskState.TASK_STATE_FAILED
     code, text = _failure(task)
     assert (code, text) == ("not_supported", decline_message(dimension))
@@ -580,7 +610,11 @@ async def test_mcp_failures_end_in_coded_failed_tasks(monkeypatch, error, code):
         raise error
 
     monkeypatch.setattr(executor_mod, "call_tool", fails)
-    task = await _send(create_app(SETTINGS, FakeLLM(SentimentRequest(start=JULY[0], end=JULY[1]))))
+    task = await _send(
+        create_app(
+            SETTINGS, FakeLLM(SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1])))
+        )
+    )
     assert task.status.state == TaskState.TASK_STATE_FAILED
     assert _failure(task)[0] == code
     assert not task.artifacts
@@ -588,10 +622,11 @@ async def test_mcp_failures_end_in_coded_failed_tasks(monkeypatch, error, code):
 
 @pytest.mark.anyio
 async def test_as_of_date_and_question_reach_the_parsing_prompt(mcp_calls):
-    llm = FakeLLM(SentimentRequest(start=JULY[0], end=JULY[1]))
+    llm = FakeLLM(SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1])))
     await _send(create_app(SETTINGS, llm), text="How did customers feel in July?")
     [prompt] = llm.prompts
-    assert "2026-08-30" in prompt and "How did customers feel in July?" in prompt
+    # ADR-128: parse_v2 holds no as-of date and no data window; code resolves the period.
+    assert "2026-08-30" not in prompt and "How did customers feel in July?" in prompt
     assert "time and by the customer site's region only" in prompt
 
 
@@ -615,7 +650,10 @@ def test_prompt_json_template_keys_follow_the_schema_property_order():
     from agent_sentiment.parsing import load_parse_prompt
 
     template = next(line for line in load_parse_prompt().text.splitlines() if line.startswith('{"'))
-    keys = re.findall(r'"(\w+)":', template)
+    # ADR-128: the first key holds a nested period object, whose own keys (`kind`, ...) are not
+    # properties of the request.
+    top_level = template.replace('{"kind": "<kind>", ...the fields of that kind}', "{}")
+    keys = re.findall(r'"(\w+)":', top_level)
     assert keys == list(SentimentRequest.model_json_schema()["properties"])
 
 
@@ -634,7 +672,7 @@ TEMPLATE_SYNTAX_QUESTIONS = [
 async def test_parse_sends_template_syntax_in_a_question_unchanged(question):
     from agent_sentiment.parsing import Parser
 
-    llm = FakeLLM(SentimentRequest())
+    llm = FakeLLM(SentimentRequest(period=PeriodNone(kind="none")))
     await Parser(llm, AS_OF).parse_request(question, trace_id="t-syntax")
     [prompt] = llm.prompts
     assert f"<question>\n{question}\n</question>" in prompt

@@ -15,9 +15,11 @@ from common import timed_step
 from llm import LLMError
 from pydantic import ValidationError
 from schemas import (
+    DATASET_WINDOW_START,
     CheckResult,
     ForecastAnswer,
     ForecastRequest,
+    PeriodDecline,
     ReportingAnswer,
     ReportingRequest,
     SentimentAnswer,
@@ -27,6 +29,7 @@ from schemas import (
 )
 
 from . import forecast, reporting, sentiment
+from . import period as qa_period
 from .config import Settings
 from .db import Source
 from .interpretation import (
@@ -74,6 +77,8 @@ class Verifier:
             request = self._parse_request(req)
             if request is None:
                 return _malformed("parsed_request_malformed")
+            if req.period_decline is not None:
+                return await self._verify_period_decline(req, request)
             async with timed_step("figures_check"):
                 checks = await asyncio.to_thread(self._decline_checks, req, request)
         if any(not c.passed for c in checks):
@@ -143,6 +148,25 @@ class Verifier:
             guidance=guidance_for(judgement),
         )
 
+    async def _verify_period_decline(self, req: VerificationRequest, request) -> Verdict:
+        """A decline of the question's period (ADR-128, build ruling R1): the figures check
+        `period_matches_definition` only. No interpretation call and no model call: the verdict
+        is the deterministic check's."""
+        try:
+            decline = PeriodDecline.model_validate(req.period_decline)
+        except ValidationError:
+            return _malformed("period_decline_malformed")
+        if req.domain == "forecast":
+            return _malformed("period_decline_not_for_this_domain")
+        checker = self.reporting if req.domain == "reporting" else self.sentiment
+        async with timed_step("figures_check"):
+            checks = await asyncio.to_thread(
+                checker.check_period_decline, request, req.error_code, req.text, decline
+            )
+        return Verdict(
+            verdict="fail" if any(not c.passed for c in checks) else "pass", checks=checks
+        )
+
     # ------------------------------------------------------------------ parsing the input
 
     def _parse_answer(self, req: VerificationRequest):
@@ -196,9 +220,17 @@ class Verifier:
         as_of = self.settings.as_of
         if req.kind == "answer":
             parsed = self._parse_answer(req)
+            if req.domain == "forecast":  # a forecast answer has no period fields (ADR-072)
+                return reading_forecast(parsed.request, as_of)
+            asked = (parsed.requested_start, parsed.requested_end) if parsed.range_trimmed else None
             if req.domain == "reporting":
                 return reading_reporting(
-                    parsed.request, parsed.start, parsed.end, parsed.range_assumed, as_of
+                    parsed.request,
+                    parsed.start,
+                    parsed.end,
+                    parsed.range_assumed,
+                    as_of,
+                    trimmed_from=asked,
                 )
             if req.domain == "sentiment":
                 return reading_sentiment(
@@ -208,26 +240,23 @@ class Verifier:
                     parsed.summary.bucket,
                     parsed.range_assumed,
                     as_of,
+                    trimmed_from=asked,
                 )
-            return reading_forecast(parsed.request, as_of)
+            raise ValueError("unknown domain")
+        # A decline of the request's own rules (not of the period): the dates, when the period
+        # resolves to some, are QA's own; none when the question named no period.
         request = self._parse_request(req)
+        if req.domain == "forecast":
+            return reading_forecast(request, as_of)
+        want = qa_period.expected(
+            request.period,
+            as_of=as_of,
+            window_start=DATASET_WINDOW_START,
+            domain=req.domain,
+            want_trend=getattr(request, "want_trend", False),
+        )
+        named = request.period.kind != "none" and isinstance(want, qa_period.Expected)
+        start, end = (want.start, want.end) if named else (None, None)
         if req.domain == "sentiment":
-            named = request.start is not None
-            return reading_sentiment(
-                request,
-                request.start if named else None,
-                request.end if named else None,
-                request.bucket,
-                False,
-                as_of,
-            )
-        if req.domain == "reporting":
-            named = request.start is not None
-            return reading_reporting(
-                request,
-                request.start if named else None,
-                request.end if named else None,
-                False,
-                as_of,
-            )
-        return reading_forecast(request, as_of)
+            return reading_sentiment(request, start, end, request.bucket, False, as_of)
+        return reading_reporting(request, start, end, False, as_of)
