@@ -379,7 +379,7 @@ Define these once, here. If the reporting agent and the QA agent each compute th
 
 The reporting and sentiment agents turn the question's period into dates with code, from these rules. QA implements the same rules in its own code and checks the result. The parse model never writes a date: it returns a **period expression**. The forecast agent's period rules (ADR-072) are separate and unchanged.
 
-**1. Constants** (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted). The data window **W** is the constants `DATASET_WINDOW_START` (2023-09-04) and `DATASET_WINDOW_END` (2026-08-30) in `packages/schemas/src/schemas/reporting.py`. The as-of date **A** is `REPORTING_AS_OF_DATE` (read in the `config.py` of `agent_reporting`, `agent_sentiment`, `agent_forecast`, `agent_qa` and `orchestrator`), defaulting to W's end (ADR-050). The tools `mcp_incidents` and `mcp_feedback` validate ranges against their own `window_start` and `window_end` settings, which a `DATASET_WINDOW_START` or `DATASET_WINDOW_END` environment variable can override (their `config.py`). Every service that resolves or validates a period refuses to start if A is after W's end, or if a tool's `DATASET_WINDOW_*` override differs from the constants. Dates are inclusive UTC days (the "Date filters" above).
+**1. Constants** (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted). The data window **W** is the constants `DATASET_WINDOW_START` (2023-09-04) and `DATASET_WINDOW_END` (2026-08-30) in `packages/schemas/src/schemas/reporting.py`. The as-of date **A** is `REPORTING_AS_OF_DATE` (read in the `config.py` of `agent_reporting`, `agent_sentiment`, `agent_forecast`, `agent_qa` and `orchestrator`), defaulting to W's end (ADR-050). The tools `mcp_incidents` and `mcp_feedback` validate ranges against their own `window_start` and `window_end` settings, which a `DATASET_WINDOW_START` or `DATASET_WINDOW_END` environment variable can override (their `config.py`). Every service that resolves or validates a period refuses to start if A is after W's end, or if a tool's `DATASET_WINDOW_*` override differs from the constants. The **effective window E** is W's start to A: every range below is trimmed and checked against E, not W. Rule 1 requires A to be on or before W's end, so E lies inside W. (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted) Dates are inclusive UTC days (the "Date filters" above).
 
 **2. Units.** A *month* is a calendar month; a *quarter* is a calendar quarter (Q1 is January to March); a *year* is a calendar year; a *week* is an ISO week, Monday to Sunday; a *day* is a UTC day. "The unit containing A" is the month, quarter, year or week in which A falls.
 
@@ -401,19 +401,19 @@ The reporting and sentiment agents turn the question's period into dates with co
 
 **4. From expression to requested dates** (before trimming):
 - `none`: the existing defaults, flagged as assumed. Reporting uses the previous calendar month (ADR-050). Sentiment uses the six calendar months ending with the unit containing A for a trend question (sentiment rule 3), and otherwise the previous calendar month.
-- `all_time`: W.
+- `all_time`: E (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
 - `previous`: the whole unit before the one containing A.
 - `current`: from the first day of the unit containing A through A.
 - `next`: the `n` units after the one containing A.
 - `past`, unit month, quarter or week: the `n` units ending with the unit containing A, from the first day of the first through A. Unit day: from A − (n − 1) days through A.
 - `named`: the whole named unit. With no year: the most recent occurrence whose first day is on or before A.
-- `range`: the start point expands to the first day of its unit, and the end point to the last day of its unit. An open end is A; an open start is the first day of W.
+- `range`: the start point expands to the first day of its unit, and the end point to the last day of its unit. An open end is A; an open start is E's start (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
 - `unrecognised`: no dates; see rule 6.
 
 **5. Checks and trimming,** in this order, on the requested dates:
 1. **Backwards.** If the requested end is before the requested start, the question is declined (`range_backwards`). No figure and no query. The decline text shows both requested dates.
-2. **Outside the data.** If the requested range does not overlap W, the question is declined (`range_outside_data`). No figure and no query. The decline text states W.
-3. **Trim.** Otherwise the resolved range is the requested range intersected with W. When the intersection differs from the requested range, `range_trimmed` is true and the requested dates are kept as `requested_start` and `requested_end`.
+2. **Outside the data.** If the requested range does not overlap E, the question is declined (`range_outside_data`). No figure and no query. The decline text states E (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
+3. **Trim.** Otherwise the resolved range is the requested range intersected with E (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted). When the intersection differs from the requested range, `range_trimmed` is true and the requested dates are kept as `requested_start` and `requested_end`.
 
 `range_assumed` is true only for `none`. Defaults never need trimming. `current`, `past` and an open-ended `range` end on A by definition, so ending on A is not a trim.
 
@@ -421,7 +421,7 @@ The reporting and sentiment agents turn the question's period into dates with co
 
 **7. What the answer says.**
 - The resolved `start` and `end` are the answer's range, as today.
-- When `range_trimmed` is true, the answer text adds one fixed sentence: "The data covers <W start> to <W end>, so this answer covers <start> to <end>." Its dates are ISO dates, so they are not text slots ("Answer text", rule 1).
+- When `range_trimmed` is true, the answer text adds one fixed sentence: "The data covers <E start> to <E end>, so this answer covers <start> to <end>." (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted) Its dates are ISO dates, so they are not text slots ("Answer text", rule 1).
 - An answer never says the question named no dates unless the kind was `none`.
 - The three declines above use the existing decline path, not HTTP 422 errors (owner-decided 2026-12-09) (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted). The specialist's task fails with code `not_supported`, a template text, no figures, the `parsed_request` and a `period_decline` object: `reason` (`range_backwards`, `range_outside_data` or `period_not_supported`), and `requested_start` and `requested_end` (null for `period_not_supported`). The orchestrator returns outcome `not_available` and passes `period_decline` through beside `parsed_request`, validated by its own small model. QA checks the reason and the dates with its own resolver. The user then sees the "Interpreted as" line, with the Period taken from `period_decline` (see "Answer display (UI)", rule 2). `invalid_range` stays as the tools' backstop.
 
@@ -457,6 +457,8 @@ The reporting and sentiment agents turn the question's period into dates with co
 | "next month" | `next` month 1 | declined, `range_outside_data` (requested 2026-09-01 to 2026-09-30) | |
 | "in 2022" | `named` year 2022 | declined, `range_outside_data` | |
 | "since the app update" | `unrecognised` | declined, `period_not_supported` | |
+
+The worked examples do not change under E, because A equals W's end today, so E equals W (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
 
 ### Sentiment answers (rules written 2026-10-09 from ADR-066, ADR-067, ADR-068 and ADR-087, so the sentiment agent and the QA agent share one written spec)
 
@@ -569,7 +571,7 @@ Example: `Area: incident reporting · Measure: SLA compliance · Period: 2026-07
 
 *2026-11-11 (audit follow-up, finding F-25; assistant-drafted; the rule and table above are unchanged.)* **The forecast line is built in a different order from the one the table gives.** As built (`services/api_gateway/src/api_gateway/interpret.py:133-141`) it reads: **Area, Measure, Slice, Period, Horizon, History**, then Not supported when present; a forecast has no Region. The table's order would put Period and Horizon before Slice. The tested behaviour is the as-built order: `test_a_forecast_answer_shows_the_resolved_weeks_and_the_horizon` (`services/api_gateway/tests/test_gateway_display.py:98`) asserts `Area: volume forecast · Measure: weekly service request volume · Slice: all service types · Period: weeks starting 2026-08-31 to 2026-10-19 · Horizon: next 8 weeks` (lines 108 to 112). The reporting and sentiment lines follow the table's order (`interpret.py:91-120`, read, not re-tested here). No code or test is changed.
 
-*2026-12-09 (ADR-128; owner-decided 2026-12-09; assistant-drafted.)* **Period part.** When `range_trimmed` is true, the Period part is followed by "(trimmed: the data covers <W start> to <W end>)". For a period decline, the Period shows `period_decline`'s `requested_start` and `requested_end` (not the request's own dates), followed by "(end before start)" for `range_backwards` or "(outside the data)" for `range_outside_data`, and is omitted for `period_not_supported` (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
+*2026-12-09 (ADR-128; owner-decided 2026-12-09; assistant-drafted.)* **Period part.** When `range_trimmed` is true, the Period part is followed by "(trimmed: the data covers <E start> to <E end>)" (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted). For a period decline, the Period shows `period_decline`'s `requested_start` and `requested_end` (not the request's own dates), followed by "(end before start)" for `range_backwards` or "(outside the data)" for `range_outside_data`, and is omitted for `period_not_supported` (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
 
 **3. `qa_status` wording (exact user-facing words).** `verified` means "the figures are correct for the request as the specialist parsed it" (L-74); it never says the question was understood correctly, so the words are never "verified correct".
 
