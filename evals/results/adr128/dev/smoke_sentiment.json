@@ -1,0 +1,79 @@
+{
+  "evidence": "observed",
+  "domain": "sentiment",
+  "set": "period_dev_v1.jsonl",
+  "model": "gemini-3.5-flash-lite",
+  "key": "free",
+  "prompt": "parse_v2",
+  "prompt_sha": "24f9340af640",
+  "as_of": "2026-08-30",
+  "pass": "smoke",
+  "stopped": null,
+  "requests": 1,
+  "calls": 1,
+  "summary": {
+    "n": 1,
+    "exact": 1,
+    "period_correct": 1,
+    "fields_correct": {
+      "region": 1,
+      "bucket": 1,
+      "want_trend": 1,
+      "want_examples": 1,
+      "example_label": 1,
+      "unsupported": 1
+    },
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": "ds01",
+      "category": "previous",
+      "question": "What was the mood of customer feedback last week?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "period": {
+          "kind": "previous",
+          "unit": "week"
+        },
+        "region": null,
+        "bucket": "month",
+        "want_trend": false,
+        "want_examples": false,
+        "example_label": null,
+        "unsupported": null
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "region": true,
+          "bucket": true,
+          "want_trend": true,
+          "want_examples": true,
+          "example_label": true,
+          "unsupported": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    }
+  ]
+}

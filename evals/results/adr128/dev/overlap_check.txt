@@ -1,0 +1,9 @@
+dev items: 47 (26 reporting, 21 sentiment)
+reference questions: G2 9, G3 reporting 28, G3 sentiment 14, G4 parse_filters_v1 12
+dev vs G2: exact matches 0 [], near matches (ratio >= 0.75) 0 []
+dev vs G3 reporting: exact matches 0 [], near matches (ratio >= 0.75) 0 []
+dev vs G3 sentiment: exact matches 0 [], near matches (ratio >= 0.75) 0 []
+dev vs G4 parse_filters_v1: exact matches 0 [], near matches (ratio >= 0.75) 0 []
+reporting parse_v5: 28 quoted examples of >= 4 words; hits against the sets and the dev set: 0 []
+sentiment parse_v2: 19 quoted examples of >= 4 words; hits against the sets and the dev set: 0 []
+RESULT: no overlap

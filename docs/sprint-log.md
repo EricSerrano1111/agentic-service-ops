@@ -1491,6 +1491,14 @@ disclosed difference from the evaluated system).
   - A `next` kind is added to the period expression; it is always declined here, because future periods belong to the forecast agent.
 - **Next:** the build and its gate (G1 to G4 in ADR-128) are the next prompt.
 
+*2026-12-09 (session D11a; assistant-drafted.)* ADR-128 is built and G1 has passed; G2, G3 and G4 are pre-registered and **not run**. Nothing is deployed, the trigger stays disabled, and the decisions-log status is unchanged.
+- **Built:** the period expression (nine kinds) in `packages/schemas`; the agents' resolver in a new package, `packages/periods`; QA's own independent resolver and the figures check `period_matches_definition`; the period decline path through the orchestrator (QA checks it, R1); the gateway's trim and decline wording; start-up checks (R4); prompts `parse_v5` (reporting) and `parse_v2` (sentiment). The build rulings R1 to R8 are in data dictionary §6.
+- **G1 (no model):** every row of §6's worked-examples table, the three R2 rows and two spec-rule-4 rows pass for both resolvers; the fixture matches the spec table; the guard that fails if `agent_qa` imports `periods` passes. Offline suite 3,320 passed, integration 1,096 passed, lint, format and the UI build clean.
+- **Development set** (47 items, 98 calls budgeted of 120, 50 used): reporting 25 of 26, sentiment 19 of 21 (one provider 503, one invalid output of unknown cause). No prompt revision was made. The prompts are frozen; their hashes are in `evals/results/adr128/gate/plan.md`.
+- **Converted G3 sets:** 28 reporting items (no expected dates change) and 14 sentiment items (`p14` changes; `p13`, "in the spring", is a spec gap for the owner).
+- **Pending:** the owner reviews the pre-registration (five questions in its section 11); D11b then runs G3, G4 and G2 in that order. A gate failure stops everything and nothing deploys.
+
+
 ---
 
 ## Cumulative Summary

@@ -1,0 +1,1350 @@
+{
+  "evidence": "observed",
+  "domain": "reporting",
+  "set": "period_dev_v1.jsonl",
+  "model": "gemini-3.5-flash-lite",
+  "key": "free",
+  "prompt": "parse_v5",
+  "prompt_sha": "0a890e579c20",
+  "as_of": "2026-08-30",
+  "pass": "1",
+  "stopped": null,
+  "requests": 26,
+  "calls": 26,
+  "summary": {
+    "n": 26,
+    "exact": 25,
+    "period_correct": 25,
+    "fields_correct": {
+      "metric": 26,
+      "group_by": 26,
+      "technician_name": 26,
+      "region": 26,
+      "account_name": 26
+    },
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": "dr01",
+      "category": "previous",
+      "question": "How many incidents were logged last week?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "previous",
+          "unit": "week"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-23",
+        "start": "2026-08-17",
+        "end": "2026-08-23",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr02",
+      "category": "current",
+      "question": "What is the SLA compliance rate for this quarter so far?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "sla_compliance",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "current",
+          "unit": "quarter"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-07-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-07-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr03",
+      "category": "previous",
+      "question": "Give me the first-time fix rate for last year.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "first_time_fix_rate",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "previous",
+          "unit": "year"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-01-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-01-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr04",
+      "category": "past",
+      "question": "How have incident rates looked over the past 3 months?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_rate",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "past",
+          "unit": "month",
+          "n": 3
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-06-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-06-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-06-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-06-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr05",
+      "category": "past",
+      "question": "How many incidents have we had in the past 10 days?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "past",
+          "unit": "day",
+          "n": 10
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-21",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-21",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-21",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-21",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr06",
+      "category": "past_year",
+      "question": "Compare incident counts across regions over the past year.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": "region",
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "past",
+          "unit": "month",
+          "n": 12
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-09-01",
+        "requested_end": "2026-08-30",
+        "start": "2025-09-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-09-01",
+        "requested_end": "2026-08-30",
+        "start": "2025-09-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr07",
+      "category": "named",
+      "question": "What was the incident count in November 2024?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "named",
+          "unit": "month",
+          "month": 11,
+          "quarter": null,
+          "year": 2024
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2024-11-01",
+        "requested_end": "2024-11-30",
+        "start": "2024-11-01",
+        "end": "2024-11-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2024-11-01",
+        "requested_end": "2024-11-30",
+        "start": "2024-11-01",
+        "end": "2024-11-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr08",
+      "category": "named",
+      "question": "SLA compliance in the third quarter of 2025",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "sla_compliance",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "named",
+          "unit": "quarter",
+          "month": null,
+          "quarter": 3,
+          "year": 2025
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-07-01",
+        "requested_end": "2025-09-30",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-07-01",
+        "requested_end": "2025-09-30",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr09",
+      "category": "named",
+      "question": "How many incidents occurred during 2024?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "named",
+          "unit": "year",
+          "month": null,
+          "quarter": null,
+          "year": 2024
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2024-01-01",
+        "requested_end": "2024-12-31",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2024-01-01",
+        "requested_end": "2024-12-31",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr10",
+      "category": "range_open_end",
+      "question": "Incident count since March 2026",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": 2026,
+            "quarter": null,
+            "month": 3,
+            "day": null
+          },
+          "end": null
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-03-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-03-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-03-01",
+        "requested_end": "2026-08-30",
+        "start": "2026-03-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr11",
+      "category": "range_days",
+      "question": "SLA compliance between 1 February and 20 April 2026",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "sla_compliance",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "day",
+            "year": 2026,
+            "quarter": null,
+            "month": 2,
+            "day": 1
+          },
+          "end": {
+            "granularity": "day",
+            "year": 2026,
+            "quarter": null,
+            "month": 4,
+            "day": 20
+          }
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-02-01",
+        "requested_end": "2026-04-20",
+        "start": "2026-02-01",
+        "end": "2026-04-20",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-02-01",
+        "requested_end": "2026-04-20",
+        "start": "2026-02-01",
+        "end": "2026-04-20",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr12",
+      "category": "range_open_start",
+      "question": "Show incident counts up to June 2025",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": null,
+          "end": {
+            "granularity": "month",
+            "year": 2025,
+            "quarter": null,
+            "month": 6,
+            "day": null
+          }
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2025-06-30",
+        "start": "2023-09-04",
+        "end": "2025-06-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2025-06-30",
+        "start": "2023-09-04",
+        "end": "2025-06-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr13",
+      "category": "range_yearless",
+      "question": "Since September, how many incidents per 100 completed requests have we had?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_rate",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 9,
+            "day": null
+          },
+          "end": null
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-09-01",
+        "requested_end": "2026-08-30",
+        "start": "2025-09-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-09-01",
+        "requested_end": "2026-08-30",
+        "start": "2025-09-01",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr14",
+      "category": "range_yearless",
+      "question": "First-time fix rate from June to September",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "first_time_fix_rate",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 6,
+            "day": null
+          },
+          "end": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 9,
+            "day": null
+          }
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-06-01",
+        "requested_end": "2025-09-30",
+        "start": "2025-06-01",
+        "end": "2025-09-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-06-01",
+        "requested_end": "2025-09-30",
+        "start": "2025-06-01",
+        "end": "2025-09-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr15",
+      "category": "range_yearless_wrap",
+      "question": "How many incidents were there from November to February?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 11,
+            "day": null
+          },
+          "end": {
+            "granularity": "month",
+            "year": null,
+            "quarter": null,
+            "month": 2,
+            "day": null
+          }
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-11-01",
+        "requested_end": "2026-02-28",
+        "start": "2025-11-01",
+        "end": "2026-02-28",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-11-01",
+        "requested_end": "2026-02-28",
+        "start": "2025-11-01",
+        "end": "2026-02-28",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr16",
+      "category": "all_time",
+      "question": "Incident counts by severity over all time",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": "severity",
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "all_time"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2026-08-30",
+        "start": "2023-09-04",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2023-09-04",
+        "requested_end": "2026-08-30",
+        "start": "2023-09-04",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr17",
+      "category": "next",
+      "question": "How many incidents will we have next month?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "next",
+          "unit": "month",
+          "n": 1
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2026-09-01",
+        "requested_end": "2026-09-30",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2026-09-01",
+        "requested_end": "2026-09-30",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "dr18",
+      "category": "range_half",
+      "question": "SLA compliance in the second half of 2025",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "sla_compliance",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": 2025,
+            "quarter": null,
+            "month": 7,
+            "day": null
+          },
+          "end": {
+            "granularity": "month",
+            "year": 2025,
+            "quarter": null,
+            "month": 12,
+            "day": null
+          }
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-07-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-07-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2025-07-01",
+        "requested_end": "2025-12-31",
+        "start": "2025-07-01",
+        "end": "2025-12-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr19",
+      "category": "unrecognised",
+      "question": "How many incidents were reported in the northeast during the holiday season?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": "northeast",
+        "account_name": null,
+        "period": {
+          "kind": "unrecognised"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "period_not_supported",
+        "requested_start": null,
+        "requested_end": null,
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "period_not_supported",
+        "requested_start": null,
+        "requested_end": null,
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "dr20",
+      "category": "unrecognised",
+      "question": "Incident count since the new dispatch system went live",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "unrecognised"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "period_not_supported",
+        "requested_start": null,
+        "requested_end": null,
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "period_not_supported",
+        "requested_start": null,
+        "requested_end": null,
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "dr21",
+      "category": "backwards",
+      "question": "How many incidents were there from December 2026 back to October 2026?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "range",
+          "start": {
+            "granularity": "month",
+            "year": 2026,
+            "quarter": null,
+            "month": 10,
+            "day": null
+          },
+          "end": {
+            "granularity": "month",
+            "year": 2026,
+            "quarter": null,
+            "month": 12,
+            "day": null
+          }
+        }
+      },
+      "score": {
+        "period": false,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": false
+      },
+      "expected_resolves_to": {
+        "reason": "range_backwards",
+        "requested_start": "2026-12-01",
+        "requested_end": "2026-10-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2026-10-01",
+        "requested_end": "2026-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "dr22",
+      "category": "outside",
+      "question": "Give me the SLA figure for 2021.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "sla_compliance",
+        "group_by": null,
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "named",
+          "unit": "year",
+          "month": null,
+          "quarter": null,
+          "year": 2021
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2021-01-01",
+        "requested_end": "2021-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      },
+      "got_resolves_to": {
+        "reason": "range_outside_data",
+        "requested_start": "2021-01-01",
+        "requested_end": "2021-12-31",
+        "start": null,
+        "end": null,
+        "range_trimmed": null,
+        "range_assumed": null
+      }
+    },
+    {
+      "id": "dr23",
+      "category": "past_technician",
+      "question": "Number of incidents attributed to Elena in the past 2 weeks",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": null,
+        "technician_name": "Elena",
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "past",
+          "unit": "week",
+          "n": 2
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-17",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-08-17",
+        "requested_end": "2026-08-30",
+        "start": "2026-08-17",
+        "end": "2026-08-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr24",
+      "category": "none",
+      "question": "Show the first-time fix rate by service type.",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "first_time_fix_rate",
+        "group_by": "service_type",
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "none"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-07-31",
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "range_trimmed": false,
+        "range_assumed": true
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-07-31",
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "range_trimmed": false,
+        "range_assumed": true
+      }
+    },
+    {
+      "id": "dr25",
+      "category": "previous",
+      "question": "Which service type had the most incidents last month?",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "incident_count",
+        "group_by": "service_type",
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "previous",
+          "unit": "month"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-07-31",
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-07-01",
+        "requested_end": "2026-07-31",
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    },
+    {
+      "id": "dr26",
+      "category": "previous",
+      "question": "Repeat-visit breakdown by incident type, previous quarter",
+      "outcome": "ok",
+      "error": null,
+      "got": {
+        "metric": "repeat_visit_drivers",
+        "group_by": "incident_type",
+        "technician_name": null,
+        "region": null,
+        "account_name": null,
+        "period": {
+          "kind": "previous",
+          "unit": "quarter"
+        }
+      },
+      "score": {
+        "period": true,
+        "fields": {
+          "metric": true,
+          "group_by": true,
+          "technician_name": true,
+          "region": true,
+          "account_name": true
+        },
+        "exact": true
+      },
+      "expected_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-04-01",
+        "requested_end": "2026-06-30",
+        "start": "2026-04-01",
+        "end": "2026-06-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      },
+      "got_resolves_to": {
+        "reason": null,
+        "requested_start": "2026-04-01",
+        "requested_end": "2026-06-30",
+        "start": "2026-04-01",
+        "end": "2026-06-30",
+        "range_trimmed": false,
+        "range_assumed": false
+      }
+    }
+  ]
+}

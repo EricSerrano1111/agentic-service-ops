@@ -1827,3 +1827,10 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **The fix is decided, not built and not deployed.** ADR-128 moves date arithmetic out of the parse model: the model names the period, and code resolves it from data dictionary §6, "Resolving the question's period". A range is trimmed to the data and the answer says so (covers (a)). "Past N months" is the N calendar months ending with the as-of month (covers (c)). Whole-history wording is the full window (covers (b)). The same decision covers L-38 and L-100.
 - **L-113 stays open.** It is closed by a dated note only after ADR-128's gate (G1 to G4) passes and the change is deployed. Nothing in the service code, the prompts or the deployed build has changed.
 - **Recorded in:** ADR-128; `docs/data-dictionary.md`, §6.
+
+**Update 2026-12-09 (session D11a; assistant-drafted).**
+- **The fix is built in code; it is not deployed and the gate is not complete.** ADR-128 is implemented on branch `adr-128-period-resolver` (a draft pull request): the model names the period, the agents' resolver (`packages/periods`) turns it into dates, and QA resolves it independently and checks the result (`period_matches_definition`).
+- **G1 passed** (unit tests, no model call): the 26 rows of §6's worked-examples table and the build's extra rows pass for both resolvers, and the import guard holds.
+- **G2, G3 and G4 are pre-registered and have not been run** (`evals/results/adr128/gate/plan.md`; prompts frozen by hash). They run in a later session, G3 first, and a failure stops everything.
+- **L-113 stays open.** It is closed only after the gate passes and the change is deployed.
+- **Recorded in:** `evals/results/adr128/`; `docs/data-dictionary.md`, §6 (rulings for the build); `docs/sprint-log.md`.
