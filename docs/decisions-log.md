@@ -4527,10 +4527,10 @@ After a start, one question through the gateway confirms the data path before th
 - **Deploy:** in an owner session (ADR-110, ADR-127), with a new owner invite. Records: L-113, L-38 and L-100 closed with dated notes if the gate passes; FR-06 and FR-07 re-checked in `docs/requirements-traceability.md`.
 
 ### ADR-129 — The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part)
-*Date: 2026-12-14. Owner-decided 2026-12-14; assistant-drafted. Supersedes in part: ADR-105 (the minimum paid balance of $5 before a window: "top up to at least $5"). The restatements of that floor in ADR-107, ADR-110 and ADR-127 and in the risk register (R-21) and the runbooks follow it. Everything else in ADR-105 stands.*
+*Date: 2026-12-14. Owner-decided 2026-12-14; assistant-drafted. Supersedes in part: ADR-105 (the minimum paid balance of $5 before a window: "top up to at least $5"). The restatements of that floor in ADR-107, ADR-110, ADR-124 and ADR-127, in the risk register (R-21) and in the runbooks follow it. Everything else in ADR-105 stands.*
 
 **Context:**
-- ADR-105 set a minimum prepaid balance of $5 on the paid AI Studio key, read in the console before each window, with auto-reload off (R-21: a balance that reaches zero fails every question while the services are up). ADR-107 and ADR-110 repeat the check, and the runbooks and ADR-127's cost defaults carry it.
+- ADR-105 decided that "the paid balance is topped up to at least $5 before each window" and "checked in the Billing console, not inferred", with auto-reload off (R-21: a balance that reaches zero fails every question while the services are up). ADR-107, ADR-110, ADR-124 and ADR-127 restate the $5 check, ADR-114 refers to it, and the runbooks carry it.
 - A session now costs cents. The 2026-12-14 deploy session (ten live questions, two `verify` runs, 33 model calls) cost $0.021 at list price, and the console fell from $6.09 to $6.07 (owner-read). The gateway's daily cap (50 questions) bounds spend at about $0.35 a day (ADR-104).
 - The project will likely be sunset, so topping the balance up to $5 again buys nothing the project needs. Auto-reload stays off.
 
@@ -4539,10 +4539,10 @@ After a start, one question through the gateway confirms the data path before th
 2. **Unchanged:** the console read before each session, auto-reload off, the $10 project budget alert, the gateway's daily cap, and the $5 prepaid amount recorded in R-02 and ADR-041 (that is the amount loaded, not the floor).
 
 **Alternatives considered:**
-- **Keep $5.** Rejected: it forces a top-up for a balance that already covers over 200 sessions of the size above before it reaches $1.50 ($6.07 less $1.50, at $0.021 a session), and four days at the daily cap's bound, on a project likely to end.
+- **Keep $5.** Rejected: it forces a top-up for a balance that already covers over 200 sessions of the size above before it reaches $1.50 ($6.07 less $1.50, at $0.021 a session), and about 13 days at the daily cap's bound ($4.57 at $0.35 a day), on a project likely to end.
 - **Drop the check.** Rejected: R-21's failure (every question fails at a zero balance, unannounced) is the reason for the check, and a console read costs seconds.
 
 **Consequences:**
-- Dated notes (the originals are not edited): R-21 in `docs/risk-register.md`; the balance steps in `deploy/RUNBOOK_GRADING.md` and `deploy/RUNBOOK_DEMO.md`. The index Status cell of ADR-105 is updated in place; the entries of ADR-105, ADR-107, ADR-110 and ADR-127 are unchanged.
+- Dated notes (the originals are not edited): R-21 in `docs/risk-register.md`; the balance steps in `deploy/RUNBOOK_GRADING.md` and `deploy/RUNBOOK_DEMO.md`. The index Status cell of ADR-105 is updated in place; the entries of ADR-105, ADR-107, ADR-110, ADR-114, ADR-124 and ADR-127 are unchanged.
 - The 2026-12-14 session read its Gate A balance ($6.09) against the old floor.
 - `docs/academic/` files `03`, `05` and `06` state the $5 floor and are the owner's to update; they are not edited here.

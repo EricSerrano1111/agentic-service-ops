@@ -71,6 +71,8 @@ parse `parse_v5` (reporting), `parse_v2` (sentiment), `parse_v1` (forecast); QA 
 | L9 | forecast | answered | verified | no flag | 3 | $0.001514 | met (8-week forecast; unchanged) |
 | L10 (extra) | sentiment | answered | verified | `faithful` false, `differs_in` ["dates"] (advisory) | 3 | $0.001913 | met (173 comments; 99 / 31 / 29 / 14; 1 flagged; exact trim sentence) |
 
+L-74 (owner-decided 2026-12-14): the interpretation check flagged `faithful` false, `differs_in` ["dates"] on all four answers whose period kind was not `previous` (L2 `range`, L3 `all_time`, L4 `past`, L10 `named`), including L4, which was not trimmed; L1 and L8 (kind `previous`) were not flagged, and on 2026-12-01 the same check did not flag the 2026-03-01 "past six months" answers. The cause is not trimming alone; the likely cause is what the check receives after ADR-128's request change (R8), not yet verified against the code.
+
 Notes. The reason of a decline (L5 to L7) is not in the logs (redacted to a length and a hash, code
 `not_supported`); it is read from the card's text, which is the template for that reason, and its length
 equals the log's `reason_chars` (128 for L5, 162 for L6; L7's text equals the template byte for byte). L1's
