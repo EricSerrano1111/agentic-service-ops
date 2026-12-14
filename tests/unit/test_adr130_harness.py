@@ -323,9 +323,12 @@ def test_a_lost_call_is_retried_after_ten_minutes_and_twice_lost_is_unresolved()
 
 
 class FakeClient:
-    """`LLMClient` for the harness: answers every call, or raises what it is given."""
+    """`LLMClient` for the harness: answers every call, or raises what it is given. `verdict`
+    maps a call's trace id to `(faithful, differs_in)`."""
 
-    def __init__(self, errors: dict[int, Exception] | None = None):
+    def __init__(self, errors: dict[int, Exception] | None = None, verdict=None):
+        self.verdict = verdict or (lambda _trace: (True, []))
+        self.traces: list[str] = []
         self.settings = SimpleNamespace(mode="free", default_model="gemini-3.5-flash-lite")
         self.totals = SimpleNamespace(requests=0, calls=0)
         self.errors = errors or {}
@@ -336,9 +339,13 @@ class FakeClient:
     async def generate(self, prompt, *, model=None, response_model=None, trace_id):
         self.totals.calls += 1
         self.totals.requests += 1
+        self.traces.append(trace_id)
         if error := self.errors.get(self.totals.calls):
             raise error
-        parsed = response_model(meaning="secret words", faithful=True, note="more words")
+        faithful, differs_in = self.verdict(trace_id)
+        parsed = response_model(
+            meaning="secret words", faithful=faithful, differs_in=differs_in, note="more words"
+        )
         return SimpleNamespace(parsed=parsed, model="gemini-3.5-flash-lite")
 
 
@@ -359,11 +366,13 @@ def offline(monkeypatch, tmp_path):
     log = logging.getLogger("llm")
     handlers, level, propagate = list(log.handlers), log.level, log.propagate
 
-    def run(client: FakeClient, ids: list[str], phase: str = "smoke") -> int:
+    def run(
+        client: FakeClient, ids: list[str], phase: str = "smoke", prompt: str = "qa_interp_v4"
+    ) -> int:
         monkeypatch.setattr(llm.LLMClient, "from_env", classmethod(lambda cls, role: client))
         args = Namespace(
             phase=phase,
-            prompt="qa_interp_v4",
+            prompt=prompt,
             session="T",
             ids=",".join(ids),
             ledger=str(tmp_path / "ledger.jsonl"),
@@ -457,3 +466,240 @@ def test_a_confirmation_run_needs_the_freeze_to_match(offline, monkeypatch):
     with pytest.raises(SystemExit, match="differ from the freeze"):
         offline.run(client, [], phase="confirm")
     assert client.totals.calls == 0
+
+
+# --------------------------------------------------------------------------- v2's reading
+
+
+def test_the_harness_builds_v2s_reading_as_the_service_did_before_adr_130(monkeypatch):
+    """The pinned strings were captured from the pre-ADR-130 service code."""
+    monkeypatch.syspath_prepend(str(ROOT / "services" / "agent_qa" / "tests"))
+    import qa_reading_cases
+
+    pinned = json.loads(
+        (ROOT / "services" / "agent_qa" / "tests" / "qa_v2_readings.json").read_text("utf-8")
+    )
+    cases = {n: c for n, c in qa_reading_cases.CASES.items() if c[0] != "forecast"}
+    assert len(cases) == 11
+    for name, (domain, _kind, request, _answer) in cases.items():
+        assert harness.v2_reading(domain, request) == pinned[name], name
+
+
+# --------------------------------------------------------------------------- the paired gate
+
+CONFIRM_ALL = gate.read_pairs(harness.pairs_files("confirm"))
+
+
+def wanted(p: dict, pairs: list[dict] = CONFIRM_ALL) -> set[str]:
+    base = gate.correct_requests(pairs)[gate.item_key(p)]
+    return gate.categories(p["domain"], gate.mutated_fields(p, base))
+
+
+@pytest.mark.parametrize("phase", ["dev", "confirm"])
+def test_the_mutated_fields_are_taken_from_the_items_own_correct_pair(phase):
+    """Reporting and forecast source ids collide in the development pairs."""
+    pairs = gate.read_pairs(harness.pairs_files(phase))
+    base = gate.correct_requests(pairs)
+    for p in pairs:
+        if p["label"] != "matches":
+            changed = gate.mutated_fields(p, base[gate.item_key(p)])
+            assert changed and changed <= set(p["mutation"]["change"]), p["id"]
+
+
+def test_every_wrong_confirmation_pair_has_a_category_for_what_it_mutated():
+    by_id = {p["id"]: p for p in CONFIRM_ALL}
+    assert all(wanted(p) for p in CONFIRM_ALL if p["label"] != "matches")
+    # a horizon mutation that restates an empty period must not accept `dates`
+    assert wanted(by_id["f-f04-bad"]) == {"horizon"}
+    assert wanted(by_id["f-f07-bad"]) == {"horizon", "dates"}
+
+
+@pytest.mark.parametrize(
+    ("domain", "fields", "expected"),
+    [
+        ("sentiment", {"want_trend", "want_examples", "example_label"}, {"metric"}),
+        ("sentiment", {"bucket"}, {"breakdown"}),
+        ("sentiment", {"unsupported"}, {"unsupported", "breakdown"}),
+        ("forecast", {"unsupported"}, {"unsupported"}),
+        ("reporting", {"group_by"}, {"breakdown"}),
+        ("reporting", {"account_name"}, {"account"}),
+        ("reporting", {"technician_name"}, {"technician"}),
+        ("reporting", {"period"}, {"dates"}),
+        ("forecast", {"horizon_weeks", "period_start", "period_end"}, {"horizon", "dates"}),
+    ],
+)
+def test_the_category_mapping(domain, fields, expected):
+    assert gate.categories(domain, fields) == expected
+
+
+def right_cells(pairs: list[dict], **changes) -> list[dict]:
+    """Every pair judged correctly and for the right reason, `changes[id]` overriding."""
+    out = []
+    for p in pairs:
+        wrong = p["label"] != "matches"
+        cell = {
+            "id": p["id"],
+            "outcome": "judged",
+            "faithful": not wrong,
+            "differs_in": sorted(wanted(p))[:1] if wrong else [],
+        }
+        out.append(cell | changes.get(p["id"], {}))
+    return out
+
+
+def arm(prompt: str, *runs: list[dict]) -> dict:
+    return {"prompt": prompt, "k": 3, "runs": list(runs)}
+
+
+def paired(new_runs: list[list[dict]], v2_runs=None, prompt="qa_interp_v4") -> dict:
+    perfect = right_cells(CONFIRM_ALL)
+    return gate.evaluate_paired(
+        arm("qa_interp_v2", *(v2_runs or [perfect] * 3)), arm(prompt, *new_runs), CONFIRM_ALL
+    )
+
+
+def ids(role: str, n: int) -> list[str]:
+    return [p["id"] for p in CONFIRM_ALL if p.get("role") == role and not p.get("decline")][:n]
+
+
+def forecasts(label: str, n: int) -> list[str]:
+    return [p["id"] for p in CONFIRM_ALL if p["domain"] == "forecast" and p["label"] == label][:n]
+
+
+def missed(*names: str) -> list[dict]:
+    """A run in which those pairs are judged the wrong way round."""
+    by_id = {p["id"]: p for p in CONFIRM_ALL}
+    flip = {n: {"faithful": by_id[n]["label"] != "matches", "differs_in": []} for n in names}
+    return right_cells(CONFIRM_ALL, **flip)
+
+
+def test_two_perfect_arms_pass_with_the_expected_denominators():
+    got = paired([right_cells(CONFIRM_ALL)] * 3)
+    run = got["new"][0]
+    assert got["passes"] and got["b_claim"] and got["arm"] == "B"
+    assert [run[k]["of"] for k in ("a", "decline_correct", "b", "c")] == [19, 5, 24, 24]
+    assert got["sums"]["c"] == {"v2": 72, "new": 72}
+    assert "B passes: yes" in gate.table_paired(got)
+
+
+def test_a_is_at_most_one_false_reject_in_every_run():
+    a, b = ids("correct", 2)
+    perfect = right_cells(CONFIRM_ALL)
+    assert paired([missed(a), perfect, perfect])["a_ok"]
+    got = paired([perfect, missed(a, b), perfect])
+    assert not got["a_ok"] and got["failed"]
+
+
+def test_c_and_forecast_allow_two_below_v2_summed_over_the_runs():
+    perfect = right_cells(CONFIRM_ALL)
+    other, wrong = ids("other", 3), forecasts("mismatch", 3)
+    right = forecasts("matches", 3)
+    two = [missed(other[0], wrong[0], right[0]), missed(other[1], wrong[1], right[1]), perfect]
+    assert paired(two)["passes"]
+    third = missed(other[2], wrong[2], right[2])
+    three = [two[0], two[1], third]
+    got = paired(three)
+    assert (got["c_ok"], got["forecast_ok"], got["passes"]) == (False, False, False)
+    assert got["sums"]["forecast_false_rejects"] == {"v2": 0, "new": 3}
+    # the same three misses by v2 as well is no regression
+    assert paired(three, v2_runs=three)["passes"]
+
+
+def test_a_catch_needs_the_mutated_field_named():
+    other, period = ids("other", 1)[0], ids("period", 1)[0]
+    vague = {"faithful": False, "differs_in": ["technician", "history"]}
+    pairs_by_id = {p["id"]: p for p in CONFIRM_ALL}
+    assert not wanted(pairs_by_id[other]) & set(vague["differs_in"])
+    run = right_cells(CONFIRM_ALL, **{other: vague, period: vague})
+    got = paired([run] * 3)
+    assert (got["new"][0]["c"]["n"], got["new"][0]["b"]["n"]) == (23, 23)
+
+
+def test_b_is_reported_only_and_the_claim_needs_21_of_24_in_every_run():
+    perfect = right_cells(CONFIRM_ALL)
+    got = paired([perfect, missed(*ids("period", 4)), perfect])
+    assert got["passes"] and not got["b_claim"]
+
+
+def test_an_unresolved_pair_leaves_no_verdict():
+    lost = {ids("other", 1)[0]: {"outcome": "lost", "faithful": None, "differs_in": None}}
+    perfect = right_cells(CONFIRM_ALL)
+    got = paired([perfect, right_cells(CONFIRM_ALL, **lost), perfect])
+    assert not got["passes"] and not got["failed"]
+
+
+def test_c_is_judged_without_the_period_pairs():
+    pairs = [p for p in CONFIRM_ALL if p.get("role") != "period"]
+    got = paired([right_cells(pairs)] * 3, prompt="qa_interp_v4c")
+    assert got["passes"] and got["arm"] == "C" and not got["b_claim"]
+    assert len(pairs) == 76 and "period caught" not in gate.table_paired(got)
+
+
+# --------------------------------------------------------------------------- the paired run
+
+
+@pytest.fixture
+def paired_run(offline, monkeypatch):
+    monkeypatch.setattr(harness, "check_freeze", lambda *a: None)
+    monkeypatch.setattr(harness, "DAY_STOP", 10_000)
+
+    def run(client, prompt="qa_interp_v4"):
+        return offline.run(client, [], phase="confirm", prompt=prompt)
+
+    yield SimpleNamespace(run=run, tmp=offline.tmp)
+
+
+def arms_of(traces: list[str]) -> list[str]:
+    return [t.split("-")[1] for t in traces]
+
+
+def test_the_paired_run_alternates_which_prompt_goes_first(paired_run, monkeypatch):
+    monkeypatch.setattr(harness, "DAY_STOP", 5)
+    client = FakeClient()
+    assert paired_run.run(client) == 2
+    # a day stop falls between pairs: three whole pairs, not five calls
+    assert arms_of(client.traces) == [
+        "qa_interp_v2",
+        "qa_interp_v4",
+        "qa_interp_v4",
+        "qa_interp_v2",
+        "qa_interp_v2",
+        "qa_interp_v4",
+    ]
+    assert [t.split("-", 2)[2] for t in client.traces[::2]] == [
+        f"{p['id']}-k1" for p in CONFIRM_ALL[:3]
+    ]
+
+
+def test_only_b_or_c_can_be_asked_for_in_a_confirmation_run(paired_run):
+    client = FakeClient()
+    for prompt in ("qa_interp_v5", "qa_interp_v2"):
+        with pytest.raises(SystemExit, match="a confirmation run is"):
+            paired_run.run(client, prompt)
+    assert client.totals.calls == 0
+
+
+def test_the_fallback_waits_for_b_to_fail_and_then_runs_without_period_pairs(paired_run):
+    with pytest.raises(SystemExit, match="results are missing"):
+        paired_run.run(FakeClient(), "qa_interp_v4c")
+
+    # B calls everything unfaithful, so (a) fails; v2 calls everything faithful
+    client = FakeClient(
+        verdict=lambda t: (False, ["dates"]) if "-qa_interp_v4-" in t else (True, [])
+    )
+    assert paired_run.run(client) == 0 and client.totals.calls == 600
+    confirm = paired_run.tmp / "results" / "confirm"
+    files = [str(confirm / f"qa_interp_{v}_k3.json") for v in ("v2", "v4")]
+    assert gate.main(["gate.py", *files]) == 1  # the paired table: B failed
+    fallback = FakeClient()
+    assert paired_run.run(fallback, "qa_interp_v4c") == 0
+    assert fallback.totals.calls == 228 and set(arms_of(fallback.traces)) == {"qa_interp_v4c"}
+    assert not any("-period-" in t for t in fallback.traces)
+
+
+def test_the_fallback_is_refused_when_b_passes(paired_run):
+    assert paired_run.run(FakeClient()) == 0
+    fallback = FakeClient()
+    with pytest.raises(SystemExit, match="only if B fails"):
+        paired_run.run(fallback, "qa_interp_v4c")
+    assert fallback.totals.calls == 0

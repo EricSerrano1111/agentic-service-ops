@@ -1896,3 +1896,10 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Sentiment flags were never specified.** `qa_interp_v2` has no sentiment section, so nothing tells the check what `wants_trend`, `wants_example_comments` or `bucket` should be. The advisory check in production runs `v2`.
 - **The one revision, `qa_interp_v5`, shows no improvement** on the 110 development pairs judged so far (81 right verdicts against `v4`'s 86); pass 2 is incomplete.
 - **Records:** `evals/results/adr130/dev/notes.md`; ADR-130's dated notes of 2026-12-14.
+
+### L-74 update — the ADR-130 gate is amended and pre-registered, not run (2026-12-14)
+*2026-12-14 (session D14a; owner-decided 2026-12-14; assistant-drafted.)*
+- **The criteria changed after the development results were seen** (ADR-130, "Amendment after development, before confirmation"). (c) and the forecast check are now no-regression against `qa_interp_v2` run on the same pairs, so a pass will say the new reading is not worse than production on those, not that the check is good.
+- **A pass therefore leaves the weaknesses in place:** on development pairs `v4` caught 4 of 17 wrong sentiment fields, and the check has no sentiment trend, example or bucket rules in `v2`, `v4` or `v4c`. Roadmap: those rules, and testing a higher thinking level.
+- **Frozen:** B = `qa_interp_v4`, fallback `qa_interp_v4c`; `evals/results/adr130/gate/plan.md` and `freeze.json`. The default is still `v2`.
+

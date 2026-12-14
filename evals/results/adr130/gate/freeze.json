@@ -1,0 +1,31 @@
+{
+ "adr": "ADR-130",
+ "model": "gemini-3.5-flash-lite",
+ "thinking_level": "minimal",
+ "files": {
+  "services/agent_qa/prompts/qa_interp_v2.md": "5199ef6684d50bfd6d50a48d3d9a3ab32fbdce1da940442e04aca352856fdc10",
+  "services/agent_qa/prompts/qa_interp_v4.md": "cfa2079a80bd558ea01487926c71f66f0c2da3dc9b9836e399d091b22e4490a8",
+  "services/agent_qa/prompts/qa_interp_v4c.md": "41c00d8b2de4cf3c2a9865dead41238d21e5dceeb3f8bab0f118414ff4d25b80",
+  "services/agent_qa/src/agent_qa/interpretation.py": "a986f19c4048e534306797466d5dd000ef124971d728cbff2ccb06bd8d337e95",
+  "services/agent_qa/src/agent_qa/verify.py": "37e58382461bdac10c1cadc9b18c7bc31ba49f82a10ab139774d6cd12192595a",
+  "services/agent_qa/src/agent_qa/period.py": "f8b6d35c4f6e32151975d732c2030cc4a4926169db06ce42d10e611231e2fa04",
+  "services/agent_qa/src/agent_qa/sentiment.py": "b7835c312a25af71f4e798b4249c9a787fd82236366f1faccafd8dd38ed4fcda",
+  "services/agent_qa/src/agent_qa/reporting.py": "610135573320bb8ed9be21cbbf258b9930adb1b102ebe1eeecebf57c5c3ca7d6",
+  "packages/schemas/src/schemas/period.py": "496bd2e97fc6ac9efaea4b37b27eab06e1bd4150210ad0c68be05b3fb78c91ca",
+  "packages/schemas/src/schemas/reporting.py": "c054458df705242781161e949df14e8d8363939d6435fabdad8fb16f1b02187d",
+  "packages/schemas/src/schemas/sentiment.py": "35b7fc383a20ff15af19e26f5535c40c8d886f9650304ef5ca1c3af2d23e45ce",
+  "packages/schemas/src/schemas/forecast.py": "95fb5473e9a1a54eae763c1e4ee10f27caaab39d83c4e5de8dce42af43253d01",
+  "evals/qa_interp/build_sets_v2.py": "5bd2857bfe342362875e8e9d1c4225c54cb80321587f3194696a6232cac7bf9c",
+  "evals/qa_interp/pairs_confirm_v2.jsonl": "13d4b21257e0ae3057521c536439afdab4fff867853b360af1182b1a136ff41e",
+  "evals/qa_interp/pairs_dev_v2.jsonl": "e5fce5281a33a136a42c853276434011ae3b9bcd09511d9689dac942eee71353",
+  "evals/qa_interp/pairs_v1.jsonl": "871f52d9b94e92e07968c23178897a21575b584a70f37a927e8b8ce1a62e8321",
+  "evals/qa_interp/run.py": "cefc684a9fb0b497fde6a9f61e9500b6c5536fdfe6e7fea05a847818fc54168f",
+  "evals/qa_interp/gate.py": "db93a250e6f9fa4567da80ca5d8a77031fc7cca08f2ba3d3c68780ee1714e8fb",
+  "evals/qa_interp/check_overlap_v4.py": "b9903e08a1095aa1d59efa2df9acc59873a904fd8c055323fdc2c3018f86f34e"
+ },
+ "readings_sha256": {
+  "qa_interp_v2": "46be720d95452bc151e841437b58757e8172c2e84f5ce0b23e10a6173c647f0c",
+  "qa_interp_v4": "93e47807b86e3360fc2a6295bd405cf36e74ebb2120e2ba4a14520c1c8dac9b4",
+  "qa_interp_v4c": "a57f84182ae7560a916ba80cae2851731a20b7790e5b1b4b239284e5d813a437"
+ }
+}

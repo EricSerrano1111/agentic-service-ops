@@ -48,7 +48,7 @@ ReadingVariant = Literal["dates", "period", "no_period"]
 READING_VARIANTS: dict[str, ReadingVariant] = {
     "qa_interp_v2": "dates",
     "qa_interp_v4": "period",
-    "qa_interp_v5": "period",
+    "qa_interp_v5": "period",  # rejected after development (ADR-130 amendment); unused
     "qa_interp_v4c": "no_period",
 }
 #: Added to the period of a question that named none (ADR-130, decision 1).

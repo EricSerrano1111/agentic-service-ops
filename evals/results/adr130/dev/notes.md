@@ -181,3 +181,13 @@ confirmation pair.
 
 Also the assistant's choice in `v5`, not the spec's: a wrong sentiment trend or example flag is
 reported as `metric` in `differs_in` and a wrong bucket as `breakdown`, to keep the closed set.
+
+## After pass 2: owner rulings (2026-12-14)
+
+B is `qa_interp_v4`; `v5` is rejected and pass 2 is **not** finished (the resume command above is
+not to be used). The confirmation criteria were amended after these results (ADR-130, "Amendment
+after development, before confirmation"). The gate is pre-registered in `../gate/plan.md`.
+
+Under the amended correct-reason rule, pass 1 (`v4`) rescores, with no model call, to: (a) 0 of 63;
+(b) 43 of 63; (c) 47 of 66 (reporting 43 of 49, sentiment 4 of 17); forecast false rejects 3 of
+14, caught 9 of 14. `v2` was not run on these pairs, so this gives no comparison.

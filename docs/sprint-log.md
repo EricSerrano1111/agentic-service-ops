@@ -1530,6 +1530,12 @@ disclosed difference from the evaluated system).
 
 *2026-12-14 (session D14a; assistant-drafted.)* On the attribution of the entry above: only its "Owner rulings" line is owner-decided. The build, the results, `v5` and what comes next are the assistant's.
 
+*2026-12-14 (session D14a, continued; assistant-drafted.)* **ADR-130's gate is amended, frozen and pre-registered; no confirmation call has been made.** No model call since the development passes; nothing deployed.
+- **Owner-decided:** B is `qa_interp_v4`; `v5` rejected, its pass unfinished; the fallback stays `v4c`; the criteria amended after the development results (paired with `v2`, correct-reason catches, no-regression for (c) and forecast, (b) reported only); the sentiment category mapping; interleaved order; C's scope; D14b's ceiling 960 requests.
+- **Built for it:** paired scoring and the interleaved run in `evals/qa_interp/`; `v2`'s reading in the harness, byte-equal to the pinned pre-ADR-130 readings.
+- **Roadmap (not built, portfolio value):** sentiment rules for the interpretation check; testing a higher thinking level for it.
+- **Next:** D14b runs the gate from `evals/results/adr130/gate/plan.md`.
+
 ---
 
 ## Cumulative Summary
