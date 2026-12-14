@@ -427,6 +427,8 @@ The reporting and sentiment agents turn the question's period into dates with co
 
 **8. QA.** The check `period_matches_definition` (class `figures`) recomputes the requested dates, the resolved dates, `range_trimmed` and `range_assumed` from the parsed `period` and the constants, by these rules, and requires the agent's values to equal them. It also requires the trim sentence when `range_trimmed` is true, and requires its absence otherwise. A mismatch fails the answer (`qa_status: failed`), with fixed wording naming the field, never a value. A wrong *kind* (the model reading "full history" as `none`) is a misreading; it is not caught here (L-74). It is visible to the user on the "Interpreted as" line. QA shares the period expression's schema, never the code that resolves it. A test fails if `agent_qa` imports the agents' resolver module (amended 2026-12-09, owner-decided 2026-12-09; assistant-drafted).
 
+*2026-12-14 (ADR-130; owner-decided 2026-12-14; assistant-drafted.)* When ADR-130 is in effect, a wrong *kind* is judged by the advisory interpretation check, which compares the period expression with the question's wording. It is still not caught by `period_matches_definition`, and it still never fails an answer. ADR-130 is accepted but not yet built, gated or deployed; until it is in effect, the sentence above stands as written.
+
 **9. Worked examples** (A = 2026-08-30, a Sunday; W = 2023-09-04 to 2026-08-30). Both resolvers are tested against every row.
 
 | Wording | Expression | Resolved | Flag |
@@ -680,6 +682,20 @@ Clicking an example fills the input and does not submit it. Each example is chec
 - **Every outcome has a journey.** A clarification or a decline shows the route step and any specialist step that ran. A degraded answer shows the hop where it stopped, with that hop's status.
 
 *2026-10-23 (ADR-117 item 5; assistant-drafted.)* **Clarifications from the build.** (1) The journey is carried by every AskResponse. An HTTP error from the orchestrator (rule 5’s fixed messages) is not an AskResponse and has no journey; the button is not shown. (2) The interpretation chip can also read “Interpretation check: advisory · unavailable”, when the interpretation call could not run. (3) The gateway’s forward hop spans its whole wait on the orchestrator, network included. (4) model_calls counts the calls of completed hops; a hop that timed out adds none, so the count is a lower bound for degraded answers.
+
+*2026-12-14 (ADR-130; owner-approved wording, 2026-12-14; assistant-drafted.)* **Interpretation chip and legend.** Ships with ADR-130's deploy; until then the chip wording above stands. The build adds exact-text tests for both. No internal IDs appear in either.
+- **Chip relabel.** The interpretation chip reads "Interpretation check (advisory): <word>", where the word is "faithful", "not faithful", "not run" or "unavailable". It replaces "Interpretation check: advisory · <word>". In enforce mode the "(advisory)" is omitted.
+- **Legend.** Directly under the chips, always visible (no tooltip), a fixed block, exactly:
+
+> **What these mean**
+> - **Model calls:** how many times a language model was used for this question: to route it, to read it, and to run the interpretation check. No model writes a figure.
+> - **Estimated cost:** what those calls would cost at the provider's list price. An estimate, not a bill.
+> - **QA figures check:** the QA agent recalculated every figure from the database with its own queries. "pass" means they match for the request as interpreted.
+> - **Interpretation check:** a second reading by a language model, comparing your question with the "Interpreted as" line. It is advisory: it never blocks or changes an answer, and it can be wrong.
+>   - "faithful": the second reading agreed.
+>   - "not faithful": it read your question differently. Compare the "Interpreted as" line with what you meant.
+>   - "not run": no check was needed, for example because the question was declined or needed clarifying.
+>   - "unavailable": the check couldn't run this time.
 
 **11. Evaluation results page (2026-10-29; ADR-117 item 4; owner-decided 2026-10-22; assistant-drafted).** The page `/results/` shows the evaluation's headline figures. **Every figure comes from `web/data/results.json`,** which `scripts/build_results_data.py` generates from committed result files and which is committed. Each entry carries:
 - the figure;

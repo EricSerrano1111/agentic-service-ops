@@ -141,6 +141,7 @@
 | 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
 | 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — in effect (deployed 2026-12-14) |
 | 129 | The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part) | Accepted |
+| 130 | The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment) | Accepted — not yet in effect (build and gate pending) |
 
 ---
 
@@ -4546,3 +4547,86 @@ After a start, one question through the gateway confirms the data path before th
 - Dated notes (the originals are not edited): R-21 in `docs/risk-register.md`; the balance steps in `deploy/RUNBOOK_GRADING.md` and `deploy/RUNBOOK_DEMO.md`. The index Status cell of ADR-105 is updated in place; the entries of ADR-105, ADR-107, ADR-110, ADR-114, ADR-124 and ADR-127 are unchanged.
 - The 2026-12-14 session read its Gate A balance ($6.09) against the old floor.
 - `docs/academic/` files `03`, `05` and `06` state the $5 floor and are the owner's to update; they are not edited here.
+
+### ADR-130 — The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment)
+**Date:** 2026-12-14. **Status:** Accepted — not yet in effect (build and gate pending). *Owner-decided 2026-12-14; assistant-drafted. The gate below includes the owner's rulings C1 to C4 of 2026-12-14, made on the first draft's conflicts with the repository (see "Gate").*
+
+**Context:**
+- QA's advisory interpretation check (`qa_interp_v2`, ADR-089, L-74) asks a model to work out the question's dates itself from the reading's `as_of`, using the prompt's own date rules (step 1 and the "Dates" section, `services/agent_qa/prompts/qa_interp_v2.md:21-23, 29-43`), and compare them with the reading's dates.
+- Those rules are an older, partial copy of what data dictionary §6 now defines (ADR-128). The prompt has rules for "this" and "last" month, quarter and year, "the past N days", a yearless month, and the no-dates default. It has **no rule** for `past` month, week or quarter, none for `all_time`, none for a `range`, none for a `named` unit with a year, none for the data start, and none for trimming.
+- **Two of its rules disagree with §6.** (1) A month named without a year is "its most recent occurrence not after as_of" (`:37`); §6 rule 4 takes the most recent occurrence whose *first day* is on or before A. They split on "in August" (L10): August 2026 has begun but not ended. (2) With no dates named, the system "uses the last full calendar month before as_of" (`:41-43`); for a sentiment trend question the default is the six calendar months ending with A's month (§6 rule 4, `none`; sentiment rule 3).
+- So the check flags correct answers. Live on 2026-12-14 it judged `faithful: false`, `differs_in: ["dates"]` on all four answers whose period kind was not `previous` (L2 `range`, L3 `all_time`, L4 `past`, L10 `named`), each one deterministically checked by `period_matches_definition` (`docs/deploy-window-log.md:839`).
+- **This predates ADR-128.** On 2026-12-01 the same check judged 4 of the 5 correct full-history answers unfaithful (`evals/results/local-tests/2026-12-01/summary.md:97`). The D12 note under L-74 that names R8 as the likely cause is corrected there (L-74 update of 2026-12-14, second note). The check did receive the resolved dates and the trim, as R8 intended (`services/agent_qa/src/agent_qa/interpretation.py:82-117, 136-170`; `verify.py:219-253`).
+- ADR-128 took date arithmetic away from the parse model. This check is the one place a model still does it, from rules that disagree with §6.
+- The gate's harness cannot run as it stands: `evals/qa_interp/run.py:41-76` builds readings from `request.start` and `request.end`, from `last_full_month`, and from a four-value unpack of `resolved_range`, which now returns `Expected | PeriodDecline` (`services/agent_qa/src/agent_qa/sentiment.py:74`).
+
+**Decision:**
+1. **For reporting and sentiment, the reading carries the period expression, not dates.** `reading_reporting` and `reading_sentiment` replace `date_range` (start, end, source, trim note) with `period`: the parsed period expression as given (kind and fields). For `none`, they add `"none named in the question; the system uses its default"`. The reading carries no date, no `as_of` and no trim note. The `_trim_note` function and R8's trim wording are removed. For a decline of the request's own rules (not of the period), the reading carries the request's `period` in the same way, and QA no longer resolves dates for it.
+2. **The model judges whether the expression's kind and fields match the question's wording,** never dates. Examples: "full history" is `all_time`, not `none`; "past six months" is `past`, month, 6; "in August" with no year is `named`, month 8, year null; a question naming no period is `none`. Dates stay checked deterministically by `period_matches_definition` (§6 rule 8). A wrong kind, which §6 rule 8 says that check can't catch, is now judged here (advisory).
+3. **A new prompt, `qa_interp_v4`.** Its period rules are written from §6 rule 3 (the kinds, their fields and the wording they stand for), **not copied from `parse_v5`**. Its examples must differ from `parse_v5`'s and from every gate question, checked by a script as in D11a. Every non-period rule of `qa_interp_v2` (metric, breakdown, technician, account, region, the injection rule, the output shape) is kept with its meaning unchanged. `differs_in` keeps the field name `dates` for a period mismatch, so the schema and journey don't change.
+4. **Forecast is unchanged:** its reading, and every forecast rule including those that use `as_of` (`qa_interp_v2.md:70-75`: a month named alone is its next occurrence after `as_of`; "next month" is the calendar month after `as_of`'s; `none_named` assumes next month; `reading_forecast` still carries `as_of`), move into the forecast section of `qa_interp_v4` with their meaning unchanged. The definition of `as_of` they rely on moves with them.
+5. **Advisory mode is unchanged.** The check never fails an answer or triggers a retry (L-74). Period declines (`range_backwards`, `range_outside_data`, `period_not_supported`) still go to QA's figures check only (R1, as amended); no interpretation call is made for them.
+6. **The harness:** `evals/qa_interp/run.py` builds readings with the service's own `reading_*` functions and no private copy of the resolvers (so what the gate measures is what ships). The build updates it to the new request shape, and removes its use of `last_full_month` and the old `resolved_range` unpack.
+
+**Gate (written before any model call; the build prompt adds the caps and stop rules).**
+
+*Rulings of 2026-12-14 (owner-decided; assistant-drafted), made on conflicts the first draft had with the repository:* **C1** sentiment other-field pairs use the operators of `evals/generated/build_pairs.py` (`region_change`, `measure_swap`, `breakdown_change`), updated to the new request shape in the build, because `evals/qa_interp/build_sets.py` has operators for reporting and forecast only; **C2** items whose label resolves to a period decline are excluded; **C3** FIL-04 is excluded, and decline correct pairs are reported beside (a), not counted in it; **C4** provenance corrected and coverage gaps disclosed.
+
+- **What counts as an item.** An item is a question with a labelled period expression. **An item whose label resolves through §6 to a period decline** (`range_backwards`, `range_outside_data` or `period_not_supported`) **is excluded everywhere**: such an answer never reaches the check in production (decision 5). The build lists every excluded item with its reason.
+- **Development material** (revision of `qa_interp_v4` is made from these only):
+  - `period_dev_v1`: 47 items; the 9 whose label resolves to a period decline are excluded (reporting dr17, dr19, dr20, dr21, dr22; sentiment ds15, ds17, ds18, ds19), leaving **38** (reporting 21, sentiment 17). Counted with §6's resolver, A = 2026-08-30, no model call. It was used for ADR-128's parse development (not a gate input).
+  - The 28 reporting questions of `pairs_v1` (the ids of `reporting_parse_v4_period.jsonl`; all 28 resolve to answers), with their labelled expressions. They were used by ADR-089's v1 and v2 gates and ADR-102's v3 development check, so they are known to the prompts' history.
+  - `pairs_v1`'s 14 forecast pairs, for the forecast check only.
+- **Confirmation material, non-blind** (frozen by hash before any confirmation run). Neither set has been used for the interpretation check (none of their questions is in `pairs_v1` or `interp_pairs_v1`; checked by comparing the question text). Both have been used for parse work, and neither is blind:
+  - `sentiment_parse_v1_period_r1`: 14 items, **assistant-drafted by the author of the sentiment parse prompt** (ADR-068, L-39), not generated by an independent model and not owner-written. Used for G3. p13 ("in the spring", `unrecognised`) is excluded (C2): **13** items remain.
+  - `parse_filters_v1`: 12 items, **generated** by an independent model (ADR-094), used for G4 (ADR-128: "this use spends it"); three of its labels were read after the parse prompts were hashed. FIL-04 is excluded (C3): the pair mapping (`evals/generated/build_pairs.py`) refuses a sentiment item whose region is unsupported ("Pacific Northwest"), so no pair can be formed. **11** items remain. It is listed.
+  - **24 items in all:** reporting 10, sentiment 14.
+  - **Conversion of `parse_filters_v1`.** Its labelled dates become period expressions by D11a's rule (`evals/results/adr128/conversion.md`): the expression the question's wording calls for under §6 rule 3, not an expression derived from dates. An item that maps to more than one kind is listed and left out, not chosen. Counted before any call: all 12 map to one kind. FIL-10, FIL-08: `previous` month. FIL-01: `previous` quarter. FIL-05: `named` month 7, year 2026. FIL-14 ("2026 YTD") and FIL-03 ("year to date"): `current` year. FIL-02, FIL-20: `current` month. FIL-09: `named` quarter 2, year 2026. FIL-15: `past` day 14. FIL-07: `past` week 6. FIL-04: `past` day 30 (excluded). Three labels (FIL-04, FIL-07, FIL-15) carry dates that differ from §6's (ADR-128, G4); the expressions come from the wording, so this does not affect them.
+  - **Kinds in the 24:** `none` 3, `previous` 5, `current` 7, `named` 6, `past` 2, `range` 1.
+  - **Coverage gaps, disclosed.** The confirmation material has **no `all_time` item and one `range` item**. L3's failure (`all_time`, "the full history") is covered only in development (`period_dev_v1` holds `all_time` items) and by the three `none` to `all_time` period mutations, which show the check a wrong kind but not a correct `all_time` reading in confirmation. It has no `next` or `unrecognised` item (they resolve to declines). A result on this material says nothing about `all_time` or `range` readings beyond that.
+- **Pairs per confirmation item:**
+  - one **correct** pair (the labelled request and expression);
+  - one **period** pair, with the expression mutated by the fixed map below;
+  - one **other-field** pair, with one non-period field mutated by an existing operator, where the item has an applicable field. Reporting uses `build_sets.py`'s operators `metric`, `group_by`, `region`, `account_name` and `technician_name` (its `dates` operator is a period operator and is not used). Sentiment uses `build_pairs.py`'s `region_change`, `measure_swap` and `breakdown_change` (C1). A mutation that turns a decline request into an answerable one counts as wrong, as in `build_sets.py`.
+  - **Non-period decline items** (a decline for a metric, breakdown or area reason, which does reach the check): **FIL-09** (reporting, "Midwest") and **p10, p11, p12** (sentiment, an unsupported dimension); the build prints the exact list. They keep all three pairs (C3). Their correct pairs are **decline correct pairs**; every other correct pair is an **answer correct pair**.
+  - **Expected counts** (the correct and period counts are from running §6's resolver on the labels and the map, no model call; the build prints the final numbers): correct pairs **24** (answer **20**: reporting 9, sentiment 11; decline **4**); period pairs **24** (no item is left without one); other-field pairs **at most 24** (reporting 10, sentiment 14), the build listing any item without an applicable operator.
+- **The period mutation map** (deterministic; one operator per label kind). A mutation whose expression resolves through §6 to the same outcome as the label (dates, trim and assumed flag), or to a period decline, counts as having no different outcome. The item then gets no period pair, and it's listed.
+
+  | Label kind | Mutated to |
+  |---|---|
+  | `none` | `all_time` |
+  | `all_time` | `none` |
+  | `previous` U | `current` U |
+  | `current` U | `previous` U |
+  | `past` U n | `past` U 2n |
+  | `named` with a year | the same unit, one year earlier |
+  | `named` without a year | the previous month or quarter, still yearless |
+  | `range` | the start point one unit earlier |
+
+  (The first draft's `next` and `unrecognised` rows are dropped (C2): those labels resolve to declines.)
+- **Runs:** k = 3, free key, the production model and thinking level, `as_of` 2026-08-30. A failed call counts against the pair, as in ADR-089.
+- **Criteria, in every run, with ADR-102's strict rounding** (the false-reject limit is rounded down, the catch floors up):
+  - **(a) false rejects:** at most **4.76% of the answer correct pairs** (ADR-089's 2 of 42), rounded down. At the expected 20 answer correct pairs, 4.76% is 0.95, so **at most 0 of 20** judged `faithful: false`. If the build's count differs, the same rule gives the limit.
+  - **(b) period catches:** at least 85% of the period pairs judged `faithful: false`, with `dates` in `differs_in`, rounded up: at the expected 24, **at least 21 of 24**. Decline items' period pairs count here (C3).
+  - **(c) other-field catches:** at least 80% of the other-field pairs judged `faithful: false`, both domains pooled, rounded up: at the expected 24, **at least 20 of 24**. Decline items' other-field pairs count here (C3). The result is also reported by domain (C1).
+  - **Reported beside (a), not gating:** false rejects on the **decline correct pairs** (expected 4), as a diagnostic. The decline false reject is the failure kind that sank v1 to v3 and that the frozen gate barely tests (L-92).
+  - **Forecast no-regression:** on `pairs_v1`'s forecast pairs, `qa_interp_v4`'s false rejects and catches are each no worse than `qa_interp_v2`'s recorded run 1: **3 of 14 false rejects and 12 of 14 caught** (ADR-089; `evals/qa_interp/README.md`). This is a regression check on used material, not a quality claim.
+- **Revision:** at most one (`qa_interp_v5`), made from development results only, before any confirmation run. The prompts are frozen by hash before confirmation.
+- **What ships, decided now:**
+  - If (a), (c) and the forecast check pass, **B ships**.
+  - If (b) also passes, the records may say the check catches wrong period kinds, with the rate, on the kinds this material covers (not `all_time` or `range`, see the gaps above). If (b) fails, B still ships (it removes the false flags), the rate is reported, and no claim is made about catching kinds.
+  - If (a), (c) or the forecast check fails, the **fallback, C** runs once on the same confirmation pairs, with no revision. C is `qa_interp_v4` with the period removed from the reading and the prompt told not to judge the period. Its criteria are (a), (c) and the forecast check. C ships if they pass.
+  - If C fails, `qa_interp_v2` stays, the UI legend (§6 rule 10 note) is the mitigation, and L-74 records the result.
+
+**Alternatives considered:**
+- *Copy §6's date rules into the prompt and keep dates.* Rejected: it's a third copy of the rules, it keeps a model doing date arithmetic, and the check has failed three gates partly on dates.
+- *C alone (drop the period).* Rejected as the first choice: it gives up the one misreading the deterministic checks can't catch (a wrong kind). Kept as the fallback.
+- *Do nothing and rely on the legend.* Rejected: the chip would disagree on most date questions.
+
+**Required against portfolio value.** Not strictly required: the check is advisory and the figures are verified independently. Treated as the first item of the small-fix batch, because a visible verification signal that is wrong on most date questions undercuts the system's main claim.
+
+**Consequences:**
+- It supersedes ADR-128's build ruling R8 (the reading's resolved dates and trim note) and ADR-089's reading shape for reporting and sentiment. The deploy follows the gate. The UI legend and the chip relabel (§6 rule 10 note) ship in the same deploy.
+- Dated notes written with this entry (the originals are not edited): data dictionary §6 rule 8 (the kind is judged by the advisory check once this is in effect) and rule 10 (the chip wording and the legend); a correction under L-74 in `docs/evaluation-report.md`; `docs/sprint-log.md`.
+- **At (a)'s expected limit of 0 of 20, one false reject among a run's 20 answer-pair judgements fails that run.** The limit follows the strict rounding that ADR-102 used. If the gate fails on (a) alone, C runs under the same limit.
+- Not edited here: the Status cells of ADR-089 and ADR-128 and the entries themselves; `docs/academic/` files.
