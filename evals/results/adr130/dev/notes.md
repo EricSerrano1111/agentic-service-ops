@@ -135,3 +135,49 @@ resumes from the result file and retries the lost call):
 ```text
 .venv/Scripts/python evals/qa_interp/run.py --phase dev --prompt qa_interp_v5 --session D14a-2
 ```
+
+## Pass 2 in detail (110 judged pairs)
+
+Misses (29):
+
+```text
+miss r-dr01-period kind=previous mutation=period outcome=judged faithful=True differs_in=[]
+miss r-dr10-period kind=range mutation=period outcome=judged faithful=True differs_in=[]
+miss r-dr11-other kind=range mutation=metric outcome=judged faithful=True differs_in=[]
+miss r-dr13-period kind=range mutation=period outcome=judged faithful=True differs_in=[]
+miss r-dr15-period kind=range mutation=period outcome=judged faithful=True differs_in=[]
+miss r-dr24-period kind=none mutation=period outcome=judged faithful=True differs_in=[]
+miss r-dr25-period kind=previous mutation=period outcome=judged faithful=True differs_in=[]
+miss r-dr25-other kind=previous mutation=group_by outcome=judged faithful=True differs_in=[]
+miss s-ds01-period kind=previous mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds01-other kind=previous mutation=region_change outcome=judged faithful=True differs_in=[]
+miss s-ds03-other kind=all_time mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds04-other kind=named mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds05-other kind=named mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds06-other kind=named mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds07-period kind=previous mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds07-other kind=previous mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+miss s-ds08-other kind=range mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+miss s-ds10-period kind=past mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds10-other kind=past mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds11-period kind=current mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds11-other kind=current mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds12-other kind=current mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+miss s-ds13-period kind=range mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds14-period kind=none mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds14-other kind=none mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds20-period kind=none mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds20-other kind=none mutation=measure_swap outcome=judged faithful=True differs_in=[]
+miss s-ds21-period kind=current mutation=period outcome=judged faithful=True differs_in=[]
+miss s-ds21-other kind=current mutation=region_change outcome=judged faithful=True differs_in=[]
+```
+
+Verdicts that changed from `v4` to `v5` on these pairs:
+- wrong under `v4`, right under `v5` (4): r-dr18-period, r-dr26-other, s-ds02-period, s-ds06-period
+- right under `v4`, wrong under `v5` (9): r-dr10-period, r-dr11-other, r-dr15-period, r-dr24-period, s-ds01-other, s-ds11-period, s-ds13-period, s-ds20-period, s-ds21-period
+
+Model calls by pair set: every traced call (383) is a `pairs_dev_v2` pair; none is a
+confirmation pair.
+
+Also the assistant's choice in `v5`, not the spec's: a wrong sentiment trend or example flag is
+reported as `metric` in `differs_in` and a wrong bucket as `breakdown`, to keep the closed set.

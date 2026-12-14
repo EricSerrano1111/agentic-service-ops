@@ -1528,6 +1528,8 @@ disclosed difference from the evaluated system).
 - **Pass 2 (`v5`, the one revision):** 110 of 223 pairs judged before the 380-request day limit. On the same pairs `v5` gives 81 right verdicts against `v4`'s 86: no improvement so far.
 - **Next:** the owner rules on which prompt B is and whether the gate is still worth running; pass 2 finishes in a later session; then the freeze and pre-registration. Records: `evals/results/adr130/dev/notes.md`.
 
+*2026-12-14 (session D14a; assistant-drafted.)* On the attribution of the entry above: only its "Owner rulings" line is owner-decided. The build, the results, `v5` and what comes next are the assistant's.
+
 ---
 
 ## Cumulative Summary
