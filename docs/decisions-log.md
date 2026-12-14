@@ -4605,8 +4605,8 @@ After a start, one question through the gateway confirms the data path before th
 
   (The first draft's `next` and `unrecognised` rows are dropped (C2): those labels resolve to declines.)
 - **Runs:** k = 3, free key, the production model and thinking level, `as_of` 2026-08-30. A failed call counts against the pair, as in ADR-089.
-- **Criteria, in every run, with ADR-102's strict rounding** (the false-reject limit is rounded down, the catch floors up):
-  - **(a) false rejects:** at most **4.76% of the answer correct pairs** (ADR-089's 2 of 42), rounded down. At the expected 20 answer correct pairs, 4.76% is 0.95, so **at most 0 of 20** judged `faithful: false`. If the build's count differs, the same rule gives the limit.
+- **Criteria, in every run.** (b) and (c) use ADR-102's strict rounding (catch floors are rounded up); (a) is a fixed count:
+  - **(a) false rejects:** at most **1** of the answer correct pairs judged `faithful: false`, in each run (owner-decided 2026-12-14; at the expected 20, that is 1 of 20, 5%). It isn't derived from ADR-089's rate. If the build's count differs from 20, (a) stays at 1.
   - **(b) period catches:** at least 85% of the period pairs judged `faithful: false`, with `dates` in `differs_in`, rounded up: at the expected 24, **at least 21 of 24**. Decline items' period pairs count here (C3).
   - **(c) other-field catches:** at least 80% of the other-field pairs judged `faithful: false`, both domains pooled, rounded up: at the expected 24, **at least 20 of 24**. Decline items' other-field pairs count here (C3). The result is also reported by domain (C1).
   - **Reported beside (a), not gating:** false rejects on the **decline correct pairs** (expected 4), as a diagnostic. The decline false reject is the failure kind that sank v1 to v3 and that the frozen gate barely tests (L-92).
@@ -4628,5 +4628,5 @@ After a start, one question through the gateway confirms the data path before th
 **Consequences:**
 - It supersedes ADR-128's build ruling R8 (the reading's resolved dates and trim note) and ADR-089's reading shape for reporting and sentiment. The deploy follows the gate. The UI legend and the chip relabel (§6 rule 10 note) ship in the same deploy.
 - Dated notes written with this entry (the originals are not edited): data dictionary §6 rule 8 (the kind is judged by the advisory check once this is in effect) and rule 10 (the chip wording and the legend); a correction under L-74 in `docs/evaluation-report.md`; `docs/sprint-log.md`.
-- **At (a)'s expected limit of 0 of 20, one false reject among a run's 20 answer-pair judgements fails that run.** The limit follows the strict rounding that ADR-102 used. If the gate fails on (a) alone, C runs under the same limit.
+- **(a) allows one false reject among a run's answer correct pairs; a second fails that run.** The limit is a fixed 1, not a rate (owner-decided 2026-12-14, replacing a stricter reading of the first draft). If the gate fails on (a), C runs under the same limit.
 - Not edited here: the Status cells of ADR-089 and ADR-128 and the entries themselves; `docs/academic/` files.
