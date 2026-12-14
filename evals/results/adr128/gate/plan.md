@@ -294,3 +294,7 @@ Written 2026-12-09, in session D11b, after G3's reporting run 1 stopped and **be
 ## 14. Correction to section 13 (assistant-drafted, 2026-12-09)
 
 Section 13, ruling 2, gives the 2026-12-01 fingerprint as `a340b82d178af178...`. That is a transcription error by the assistant. The value in `evals/results/local-tests/2026-12-01/plan.md` (G1 amendment, section 1) is `a340b82d8af178173afae34cb17bb7f2a1e3a944baa879321f34c4ac137e259f`, and that is the value the restore is checked against. Section 13 is not edited (append-only after the first model call).
+
+## 15. Correction to section 13 and `g3.md` (assistant-drafted, 2026-12-14)
+
+Section 13, "What happened", and `g3.md` ("Run 1 stopped after 12 items") say G3 reporting run 1 scored 12 items (`m01`..`m04`, `c01`..`c03`, `t01`..`t03`, `d01`, `d02`). **It scored 11.** `t01` is in that list, but it was lost to a provider error (503 on both attempts) and not scored; D11b's report counts the scored items as 11, and the re-attempt of `t01` 16 minutes later was exact, as `summary.md` says. Nothing else changes: the ruling, the thresholds and the run's result are as written. Section 13 and `g3.md` are not edited (append-only after the first model call).

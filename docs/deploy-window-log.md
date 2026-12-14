@@ -792,3 +792,65 @@ The owner also ran one out-of-band read: `docker manifest inspect` of the pinned
 **Off-script.** A header read of the invite list printed the id of one invite, expired since 2026-10-13 (recorded as a slip; the id is not reproduced). The `ops-db` start ran in a separate PowerShell window, not at `!`, and was confirmed by read-back. The raise ran before its start time was noted; the Cloud Audit Log gave it. The commands differed from the runbook as the owner decided at the first gate (literal project id; `--quiet` on the database patches).
 
 **Closing state (read to 21:15:59Z).** `ops-db` `STOPPED NEVER`; no minimum instances; the six serving revisions unchanged; trigger `deploy-reporting-slice` disabled.
+
+## The ADR-128 deploy, 2026-12-14 (D12; ADR-110, ADR-127, ADR-128; owner present; assistant-drafted)
+
+*2026-12-14 (owner present; assistant-drafted; the rulings are owner-decided 2026-12-14.)* Times are UTC; the owner's machine is UTC-6, so 17:17Z is 11:17 CST. Project `a2a-agentic-service-ops-gcp`, region `us-central1`. The session deployed `main` (PR #113, ADR-128, the period resolver), checked the new behaviour live on the paid key, and closed the system down. Records: this entry; `evals/results/deploy/2026-12-14/` (`plan.md`, `ledger.jsonl`, `summary.md`).
+
+**In one paragraph.** The deploy **succeeded**: build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4` (commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`, `_RUN_VERIFY` `true`) finished `SUCCESS` at 17:42:39Z with all 17 steps passing, and its `results.buildStepImages` equal the ADR-121 pins. The pipeline's `verify` step and `verify.py --ipv4` from the owner's machine each gave 35 PASS and 0 FAIL. All nine planned live questions (L1 to L9) and the one extra (L10) met their written expectations; there was no retake, no retry and no rollback. Ten questions, 27 model calls and $0.01738 at list price were counted against the caps (12, 50, $0.10); the two `verify` runs added 6 calls and $0.003854. `ops-db` ran 1 h 10 min 33 s.
+
+**Who ran what.** **The owner ran every command that changed GCP state, by hand, at `!`,** with the literal project id and `--quiet` on the Cloud SQL patches, except the invite, which the owner made in their own PowerShell window (`owner-laptop-7`, expiring the end of 2026-12-15; reported as "created", no link or id recorded). The assistant ran reads only. The owner's state-changing commands, in order (times from the Cloud Audit Log):
+1. `gcloud sql instances patch ops-db --activation-policy=ALWAYS` (operation started 17:17:22Z; `DONE` 17:28:13Z)
+2. `gcloud builds triggers import --source=.local/d12/trigger_enabled.yaml` (a copy of `deploy/trigger_full.yaml` with `disabled: false` and nothing else changed; audit 17:35:13Z; read back enabled at 17:35:17Z)
+3. `gcloud builds triggers run deploy-reporting-slice --branch=main` (build created 17:35:55Z; no `--substitutions`, so `verify` ran)
+4. `gcloud builds triggers import --source=deploy/trigger_full.yaml` (disable; audit 17:43:24Z; read back `disabled: True` at 17:43:29Z)
+5. `gcloud sql instances patch ops-db --activation-policy=NEVER` (operation 18:27:12Z to `DONE` 18:27:55Z)
+
+The owner also typed every question in the browser. The trigger was enabled for 8 min 10 s.
+
+**Phase 0 (nothing live).**
+- **State:** `main` clean at `41a511b` (PR #113); the six serving revisions as expected (gateway `00005-m67`, orchestrator `00012-t27`, reporting `00010-xtq`, sentiment `00006-8jp`, forecast `00006-nsf`, QA `00007-w9l`; each 100%, `latestRevision` true, tag `8ec22db…`, minScale 0); `ops-db` `STOPPED NEVER`; the trigger `disabled: True` and equal to `deploy/trigger_full.yaml`; retry log (`llm attempt failed`, 7 days) 0. The code diff `8ec22db..HEAD` was PR #113's commits and three `deploy/RUNBOOK_*.md` files.
+- **Deploy configuration:** no deploy file sets `REPORTING_AS_OF_DATE` or `DATASET_WINDOW_*`, so the constants apply and the R4 start-up checks could not refuse.
+- **Model status (L-104, R-15):** the `gemini-3.5-flash-lite` row on Google's deprecations page, read through a fetch tool (the page redirects to `aistudio.google.com/docs/deprecations`; clean markdown): release July 21, 2026, shutdown "No shutdown date announced".
+- **Next.js (owner ruling 2026-12-14):** the pin is `16.4.1`. The GitHub Security Advisories API lists seven published advisories, all medium, 2026-11-03, whose fix is `16.4.5`: GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf, GHSA-7qx7-33qx-rqx2, GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-f3mh-rxg3-f5g2. The prompt made this a stop. The owner ruled it **not a blocker for this deploy**: the gateway is a static export served by FastAPI with no Node runtime (ADR-080), every advisory requires a Next.js server runtime, and the currently deployed gateway already ships 16.4.1, so the deploy neither adds nor increases exposure. The upgrade to 16.4.5 goes to the small-fix batch.
+- **The 31 skipped tests:** the integration suite ran once on the local database: 1127 passed, 0 failed, 0 skipped. The predictions fingerprint (7,521 rows, `a340b82d…e259f`) was equal before and after, and `git status` was clean. This run of the suite did not change the predictions table (the owner's account of the 2026-12-09 emptying is in `docs/evaluation-report.md`, next to D11b's record).
+
+**`ops-db`.** Start run by the owner at `!`; the operation started 17:17:22Z and read `DONE` at 17:28:13Z (10 min 51 s), then `RUNNABLE ALWAYS` on two reads (17:28:21Z and 17:29:37Z, 76 s apart). The CLI printed "taking longer than expected" after its 120 s wait and exited 1; that was the CLI's wait, not a failure, and the state was confirmed by the operation list and the reads, not by the return. Stop: operation 18:27:12Z to `DONE` 18:27:55Z; `STOPPED NEVER` on two reads (18:28:07Z and 18:29:22Z). **It ran 1 h 10 min 33 s** from the start operation to the stop's `DONE` (59 min between `RUNNABLE` and the stop command).
+
+**The build.** Build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, created 17:35:55Z, started 17:36:54Z, finished 17:42:39Z, `SUCCESS`; `COMMIT_SHA` equal to Phase 0's HEAD. Steps: eight image builds (17:37:03 to 17:38:14), push, render, six deploys in the order QA, sentiment, forecast, reporting, orchestrator, gateway (17:39:16 to 17:42:16), `verify` (17:42:16 to 17:42:39); all `SUCCESS`. `results.buildStepImages`: docker `sha256:fbc05705…`, python `sha256:5e2bdb1b…`, cloud-sdk `sha256:b38f2881…`, equal to the pins in `deploy/cloudbuild.yaml` and ADR-121. The `verify` step: 35 PASS, 0 FAIL; its end-to-end question was `answered` (3 calls, $0.001977), outside the caps.
+
+**The new revisions against the rollback targets** (each at 100%, `latestRevision` true, image tag `41a511b…`, minScale 0): gateway `00005-m67` to `00006-9g9`; orchestrator `00012-t27` to `00013-4zd`; reporting `00010-xtq` to `00011-6d5`; sentiment `00006-8jp` to `00007-48n`; forecast `00006-nsf` to `00007-svv`; QA `00007-w9l` to `00008-p9l`. `deploy/verify.py --ipv4` from the owner's machine with the `RUNBOOK_V.md` §6 environment: exit 0, 35 PASS, 0 FAIL, 21 INFO (its question: 3 calls, $0.001877). No `ERROR` or higher log line on any revision from the build start to the close, and no "refusing to start" line. Eight WARNING lines (orchestrator and reporting, 17:42:19Z and 17:44:37Z), all the `verify` runs' deliberate unauthenticated probes being refused.
+
+**The live questions** (the owner typed each once; the sign-in was a gateway `POST /auth/exchange` 200 at 18:06:14Z; routing `route_v6` throughout).
+
+| id | Route | Outcome | `qa_status` | Calls | Cost | Expectations |
+|---|---|---|---|---|---|---|
+| L1 | reporting | answered | verified | 3 | $0.001899 | **met** (141 of 160, 88.13%, 2026-07-01 to 2026-07-31; no trim marker) |
+| L2 | reporting | answered | verified | 3 | $0.002148 | **met** (2,067 over 18,063, 11.4433; the trim sentence exactly; Period "(trimmed: …)") |
+| L3 | reporting | answered | verified | 3 | $0.002011 | **met** (northeast 595, southeast 563, central 504, west 405; no "assumed"; no trim marker) |
+| L4 | sentiment | answered | verified | 3 | $0.001925 | **met** (2026-03-01 to 2026-08-30; 340 comments; every figure equal to `g2.md`, so the cloud predictions equal the local ones) |
+| L5 | reporting | `not_available` | gateway `verified`, no line on the card | 2 | $0.001471 | **met** (the R7 backwards template; "(end before start)") |
+| L6 | reporting | `not_available` | gateway `verified`, no line on the card | 2 | $0.001352 | **met** (the outside-data template; "(outside the data)") |
+| L7 | reporting | `not_available` | gateway `verified`, no line on the card | 2 | $0.001346 | **met** (text equal to `NOT_SUPPORTED_TEXT`; no Period part) |
+| L8 | sentiment | answered | verified | 3 | $0.001801 | **met** (212 comments, 2026-07-01 to 2026-07-31) |
+| L9 | forecast | answered | verified | 3 | $0.001514 | **met** (8-week forecast, unchanged behaviour) |
+| L10 (extra, owner-requested) | sentiment | answered | verified | 3 | $0.001913 | **met** ("How was sentiment in August?": 173 comments, 99 / 31 / 29 / 14, 1 flagged, equal to the figures computed before it was asked; the trim sentence exactly) |
+
+- **QA's interpretation check** (advisory): `faithful` false with `differs_in` `["dates"]` on L2, L3, L4 and L10 (read from the QA service's log); the verdict stayed `pass` and `qa_status` stayed `verified`. No flag on L1, L8, L9 or the declines. The journey's interpretation field reads `not_faithful` on those answers, and the chip shows "not faithful" (`web/app/lib/journey.mjs`). L-74 update, `docs/evaluation-report.md`.
+- **L5 to L7:** the decline's reason is not in the logs (redacted to a length and a hash, code `not_supported`); it is read from the card's template text and Period marker, and the text length equals the log's `reason_chars` (128 for L5, 162 for L6). L7's text equals the template byte for byte.
+- **L9's total:** the card's eight weekly values, as displayed, sum to 1,323 and the total reads 1,322. This is correct by data dictionary §6, "Answer text", rule 2 (the total is rounded from the exact sum), not an error.
+- **L10's card** reads "1 comments" for a count of 1 (a plural form); cosmetic, to the small-fix batch.
+- **Caps:** 10 of 12 questions, 27 of 50 model calls, $0.01738 of $0.10 at list price; the first question took 32.4 s (cold start) and no other took over 20 s (L4 17.4 s and L9 19.7 s, each a cold start of the sentiment or forecast service). The `verify` runs, outside the caps: 6 calls, $0.003854.
+
+**Deviations from the prompt, and slips.**
+- **Dockerfiles (owner-accepted as a deviation from the prompt's wording, not a finding):** the prompt expected QA's Dockerfile not to copy `packages/periods`. Every Dockerfile runs `COPY packages packages`, QA's included; `periods` is installed only where the service declares it (reporting and sentiment), so QA's venv and image exclude it. That keeps QA's period resolution independent, as ADR-128 requires. I did not independently confirm the images D11b's local stack ran; the evidence is its report and the CI unit job (commit `5a77dc1`).
+- **Next.js:** a stop under the prompt, ruled a non-blocker by the owner (above).
+- **L1's paste had no verification line;** the log verdict is `pass` and the gateway `qa_status` is `verified`, so it is recorded as met from the log. The owner included the line from L2 on.
+- **The wording for L-74** that the assistant was given described the flagged answers as "trimmed or full-history ranges". L4 ("the past six months") is inside the data and not trimmed, and was flagged too, so the L-74 update lists the flags as they occurred.
+- `scripts/predictions_fingerprint.py` does not read `.env`; the shell loaded it for the run.
+- The enable time of the trigger was bounded by a read (17:35:17Z) when the session first noted it; the audit log gives 17:35:13Z.
+- The paid-balance floor was lowered from $5 to $1.50 by ADR-129, written in this pull request; the Gate A balance was read against the old floor.
+
+**The paid balance.** $6.09 before (owner-read, AI Studio console, 2026-12-14) and $6.07 after (owner-read), a $0.02 fall against $0.021 at list price for the questions and `verify` runs together.
+
+**Closing state (read 18:29Z).** Trigger `deploy-reporting-slice` `disabled: True`; `ops-db` `STOPPED NEVER`; the six services on the new revisions at 100%, `latestRevision` true, no minimum instances; retry log (`llm attempt failed`, 1 day) 0. The invite `owner-laptop-7` expires on its own; revoking it earlier is the owner's choice.

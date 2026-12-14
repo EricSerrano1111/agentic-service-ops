@@ -859,6 +859,8 @@ build are appended here as they are found (CLAUDE.md).
 
 *2026-12-09 (session D11b; assistant-drafted.)* **Resolved in code by ADR-128; closes on deploy.** "In August" with no year is now a `named` month resolved by code (most recent occurrence starting on or before the as-of date); the gate passed on 2026-12-09 (`evals/results/adr128/gate/summary.md`). The deployed system is unchanged until the deploy session, so this entry stays open until then (see L-113).
 
+**Closing note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted).** **Closed 2026-12-14: fixed (ADR-128) and deployed (build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`); live check L10 met.** "How was sentiment in August?" was answered for 2026-08-01 to 2026-08-30, "trimmed: the data covers 2023-09-04 to 2026-08-30" (decision 6: a month named without a year is its most recent occurrence that starts on or before the as-of date), with the trim sentence, 173 comments equal to the figures computed before the question was asked, and `qa_status` verified. The gate's scores are in the L-113 closing note. Records: `docs/deploy-window-log.md`, 2026-12-14; `evals/results/deploy/2026-12-14/`.
+
 ### L-39 — The sentiment parse set is small and shares an author with the prompt (2026-10-01)
 - **What:** parse_v1 has 14 questions, written by the same author as `parse_v1.md`, just
   after the prompt. 13/14 shows the prompt does what its author intended on phrasings its
@@ -1547,6 +1549,8 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 
 *2026-12-09 (session D11b; assistant-drafted.)* **Resolved in code by ADR-128; closes on deploy.** A backwards range is now declined with `range_backwards` and a message that shows both dates, not reordered; the gate passed on 2026-12-09 (`evals/results/adr128/gate/summary.md`). The deployed system is unchanged until the deploy session, so this entry stays open until then (see L-113).
 
+**Closing note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted).** **Closed 2026-12-14: fixed (ADR-128) and deployed (build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`); live check L5 met.** "What was SLA compliance from August 2026 to January 2026?" is declined (`not_available`, no figures), the text shows both dates ("the question asks for 2026-08-01 to 2026-01-31") and the Period reads "2026-08-01 to 2026-01-31 (end before start)". The range is no longer reordered. The gate's scores are in the L-113 closing note. Records: `docs/deploy-window-log.md`, 2026-12-14.
+
 ### L-101 — Independent scaling is not demonstrated on the deployed system (2026-10-15)
 - **What:** under TS-18-C, six concurrent reporting questions at concurrency 8 per instance were served by one instance (`ops-reporting` 1 instance, `ops-forecast` 1). The design (separate services, max 2 instances each) allows independent scaling, but no deployed run has shown it.
 - **Why accepted:** Scaling is Cloud Run behaviour set by the services' concurrency and maximum instances, and it does not affect answer correctness. Demonstrating it needs more than 8 concurrent questions to one service, a large share of the daily cap of 50, for portfolio evidence rather than a requirement at this scale. The TS-18-C clause that asked for it is classed by the owner as a 05 criterion flaw.
@@ -1847,6 +1851,17 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 
 **Note 2026-12-09 (session D11b; owner-decided 2026-12-09; assistant-drafted): stale evaluation scripts.** `evals/qa_interp/run.py`, `evals/qa_faults/*` and `evals/generated/build_pairs.py` use the request shape from before ADR-128 (a request carrying `start` and `end`), so they reproduce the evaluated Sprint 5 system only at the tag `submission-2026-12-05`. They are not maintained on `main`. This note sits beside the D11a update above, which left them untouched.
 
+**Closing note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted).**
+- **Closed 2026-12-14: fixed (ADR-128) and deployed (build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`); live checks L1 to L7 met.** The deploy build finished `SUCCESS` (17 of 17 steps; `verify` 35 PASS, 0 FAIL), no rollback.
+- **Scores.**
+  - Gate (session D11b, 2026-12-09, local, free key): G1 passed (no model call); G3 reporting 16/16 and 12/12, 15/16 and 12/12, 16/16 and 12/12, sentiment 14/14 in all three runs; G4 12/12 in 3 of 3 runs; G2 (seven cases, 27 scored asks) every case 3 of 3.
+  - Live (paid key, 2026-12-14; ten questions, 27 model calls, $0.01738 at list price): L1 to L10 all met. The three behaviours of this entry, as asked live: (a) a range through August 2026 is answered and trimmed (L2: 2,067 incidents over 18,063 completed requests, 11.4433 per 100, with the trim sentence); (b) "full history" resolves to 2023-09-04 to 2026-08-30 with nothing "assumed" (L3: 595, 563, 504 and 405 by region, summing to 2,067); (c) "past six months" starts 2026-03-01 (L4: 340 comments, the figures of the gate). The three period declines (L5, L6, L7) carry no figures and show no verification line.
+  - Not asked live: TS-05-C, TS-06-A, TS-06-B and TS-07-B (their wording matches the cases that were, but they were not run deployed).
+- **What stays open:** L-114 (the sentiment span cap, which refuses ranges over two years); L-74 (the interpretation check; see its 2026-12-14 update); L-58 (router flakiness; none seen in the ten questions).
+- **Recorded in:** `docs/deploy-window-log.md`, 2026-12-14; `evals/results/deploy/2026-12-14/`; `evals/results/adr128/gate/`.
+
+**Note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted): the source of the local data reload of 2026-12-09.** The local database was reloaded on 2026-12-09 at about 19:12 UTC, and session D11b found its `sentiment_predictions` table empty the same day (plan section 13, ruling 2) and restored it by backfill (7,521 rows, fingerprint equal to 2026-12-01's). Asked where the reload came from, the owner gave this account: **possible cause: an owner laptop cleanout (removing unused files and software) around that time; not confirmed.** The local database was intact on 2026-12-13 (20,230 requests, 7,521 predictions) and on 2026-12-14 (fingerprint `a340b82d…`; the integration suite run that day left it unchanged).
+
 ### L-114 — A sentiment question longer than two years is refused, including the full history (2026-12-09)
 *2026-12-09 (session D11b; owner-decided 2026-12-09; assistant-drafted.)*
 - **What:** the sentiment tool's span cap, `MAX_SPAN_DAYS` (731 days) in `mcp_feedback`, refuses a sentiment question whose range is longer than two years. Under ADR-128 the full history resolves to 2023-09-04 to 2026-08-30 (about 1,090 days; data dictionary §6, rule 2), so "full history" and any longer named range are refused by the tool as `invalid_range`, and the user gets that error's message instead of an answer. It is a gap between §6 rule 2 and the cap, found in D11a (build choice (e)).
@@ -1855,3 +1870,12 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Fix (options):** raise the cap, or decline with the data's range. Either changes answers and needs its own decision and gate.
 - **Status:** open.
 - **Recorded in:** `docs/data-dictionary.md` §6 (build choice (e)); `evals/results/adr128/gate/plan.md` sections 10 and 12.
+
+### L-74 update — the advisory interpretation check flagged correct, gate-verified answers after ADR-128 (2026-12-14)
+*2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted.)*
+- **What:** on the deployed system at build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`, the interpretation check (`qa_interp_v2`, advisory) judged **four correct answers not faithful**, each with `differs_in` `["dates"]`: L2 ("from September 2023 through August 2026", answered and trimmed to 2023-09-04 to 2026-08-30), L3 ("the full history", 2023-09-04 to 2026-08-30), L4 ("the past six months", 2026-03-01 to 2026-08-30; inside the data and not trimmed) and L10 ("in August", trimmed to 2026-08-01 to 2026-08-30). Each answer's figures were verified by QA's figures checks and equal the independent calculation (the gate's figures for L2 to L4; the figures computed before L10). The check was not raised on L1 and L8 (the previous month), on L9 (a forecast) or on the declines.
+- **Effect:** the check is advisory, so the verdict stayed `pass` and `qa_status` stayed `verified`. The journey's interpretation field reads `not_faithful` on those answers, and the journey chip shows "not faithful" (`web/app/lib/journey.mjs`). A reader of the journey sees a flag on an answer whose period and figures are correct.
+- **Likely cause (not tested):** the check is not given the effective window or the trim, so a period that code resolved (a trim, the whole history, "past N months") can look unlike the words of the question. This is the premise of the backlog item below, not a finding. The flags are false positives on these four answers; none hid a wrong figure.
+- **Why accepted:** the check is advisory (ADR-089, ADR-102): it never fails an answer, triggers a re-ask or changes a status. A fix changes a QA prompt, so it has its own gate.
+- **Fix (backlog, small-fix batch):** give the interpretation check the effective window and trim; a QA prompt change, so its own gate.
+- **Recorded in:** `docs/deploy-window-log.md`, 2026-12-14; `evals/results/deploy/2026-12-14/ledger.jsonl` (`qa_interp` on L2, L3, L4 and L10).

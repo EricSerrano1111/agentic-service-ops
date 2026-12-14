@@ -464,6 +464,8 @@ The same steps are in the README's "Local environment recovery". Check the memor
 
 **Update 2026-12-08 (owner-decided 2026-12-06; assistant-drafted):** **Closed.** No grading window remains (ADR-127). The last balance reading was $6.11, owner-read at the 2026-12-05 preflight (`evals/results/demo/2026-12-05/summary.md`). The exposure, the paid balance running out during a live session, carries to any future owner session, which reads the balance first (ADR-110).
 
+
+**Update 2026-12-14 (ADR-129; owner-decided 2026-12-14; assistant-drafted):** The $5 minimum balance in this risk's mitigation and in the 2026-10-15 to 2026-11-11 updates is now **$1.50** before an owner session (ADR-129, which supersedes ADR-105 in part). The risk stays Closed (no grading window remains, ADR-127); the console read before each session, and auto-reload off, are unchanged. Balance read 2026-12-14: $6.09 before the deploy session and $6.07 after it (owner-read, console).
 ---
 
 ## Closed / Realized Risks

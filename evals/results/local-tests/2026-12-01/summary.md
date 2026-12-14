@@ -195,3 +195,5 @@ Partial: the empty and oversize inputs got the orchestrator's default validation
 - `ledger.jsonl`: one `ask` line per request (question, route, status, QA status, full answer, response, the request's log lines, time, model calls), then `score`, `probe` and `result` lines; `event` lines mark the amendments.
 - `plan.md`: the pre-registration, with its dated G1 amendment.
 - The runner, expected-figure queries and checker stay in `.local/d6/` (not committed).
+
+**Note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted).** The seven cases that failed in this session (TS-01-B, TS-05-A, TS-05-C, TS-05-D, TS-06-A, TS-06-B, TS-07-B) **pass under ADR-128**: every case 3 of 3 runs on the local stack (gate G2, 2026-12-09; `evals/results/adr128/gate/g2.md`). On the deployed system (build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, 2026-12-14) the wordings of three of them were confirmed live: TS-05-A (L2), TS-05-D's first question (L3) and TS-01-B (L4); TS-05-C, TS-06-A, TS-06-B and TS-07-B were not asked live. The results above are unchanged. Records: `docs/deploy-window-log.md`, 2026-12-14; `evals/results/deploy/2026-12-14/`.

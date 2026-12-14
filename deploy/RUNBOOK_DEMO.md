@@ -1,5 +1,7 @@
 # Runbook: the live demonstration (ADR-117 item 6)
 
+*2026-12-14 (ADR-129; owner-decided 2026-12-14; assistant-drafted.)* **The paid-balance floor is $1.50, not $5.** The lines below that say "$5 or more" (the preconditions and the 2026-11-23 preflight) are left as written; for any owner session the minimum is now $1.50 or more, read in the console first.
+
 *2026-12-08 (owner-decided 2026-12-06; assistant-drafted.)* **Historical from 2026-12-06 (ADR-127).** The demonstration ran on 2026-12-05 (`evals/results/demo/2026-12-05/`). This runbook is no longer maintained, and its superseded lines are left as written, including "No slides", the "browser window only" sharing lines, the tab list and segment 6a (ADR-125, ADR-126). **Still true for any future session:**
 - Section H's warm-instance procedure, as observed on 2026-11-23 (section H's note of that date) and 2026-12-05 (`evals/results/demo/2026-12-05/summary.md`).
 - How long instances take to start. 2026-11-23: 72 to 92 s after each service's own `--min` call (`evals/results/rehearsal/2026-11-23/summary.md`). 2026-12-05: 86 s after the first call, with all probes passing about 2 minutes after it (`evals/results/demo/2026-12-05/summary.md`).

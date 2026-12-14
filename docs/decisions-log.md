@@ -116,7 +116,7 @@
 | 102 | The Sprint 5 interpretation gate: `qa_interp_v3` failed (a) in run 1; the check stays advisory with `qa_interp_v2` | Accepted |
 | 103 | Evaluation freeze for Sprint 5: the system Prompt X measures | Accepted — superseded in part by ADR-104 |
 | 104 | Deployed model calls use the paid key for the evaluation and grading window | Accepted |
-| 105 | Grading availability: `ops-db` stopped by default, started for announced windows; the paid key stays on (builds on ADR-104 and ADR-083; supersedes nothing) | Accepted — superseded in part by ADR-110 and ADR-127 |
+| 105 | Grading availability: `ops-db` stopped by default, started for announced windows; the paid key stays on (builds on ADR-104 and ADR-083; supersedes nothing) | Accepted — superseded in part by ADR-110, ADR-127 and ADR-129 |
 | 106 | Sprint 6.5 scope is decided at the Sprint 6 close (supersedes ADR-093 in part) | Accepted — superseded in part by ADR-109 and ADR-113 |
 | 107 | Grading windows and grader access (extends ADR-105; supersedes nothing that still holds) | Accepted — superseded in part by ADR-118, ADR-122 and ADR-124 and ADR-127 |
 | 108 | Trace ID end to end, log redaction, retry error logging (extends ADR-088 and ADR-097; supersedes nothing) | Accepted |
@@ -139,7 +139,8 @@
 | 125 | A PowerPoint deck carries the framing parts of the final presentation; the system walk-through stays live (supersedes ADR-117 and ADR-123 in part) | Accepted — superseded in part by ADR-126 |
 | 126 | The PowerPoint deck is a required, submitted deliverable (supersedes ADR-117 and ADR-125 in part) | Accepted |
 | 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
-| 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — built and gate passed (2026-12-09); not yet deployed |
+| 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — in effect (deployed 2026-12-14) |
+| 129 | The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part) | Accepted |
 
 ---
 
@@ -4524,3 +4525,24 @@ After a start, one question through the gateway confirms the data path before th
 - **Answers change.** They are stated against the evaluated system (ADR-103) and against the submitted state (the `submission-2026-12-05` tag). Ranges that ran past the data now get trimmed answers where they were refused before. Backwards and outside ranges become declines, not HTTP 422 errors. The golden and held-out sets are spent and are not re-scored to claim an improvement.
 - **The definition is written down, and so is its cost.** "Past month" (2026-08-01 to 08-30) differs from "last month" (July 2026). This follows from decision 4 together with ADR-050's "last month", and it is accepted.
 - **Deploy:** in an owner session (ADR-110, ADR-127), with a new owner invite. Records: L-113, L-38 and L-100 closed with dated notes if the gate passes; FR-06 and FR-07 re-checked in `docs/requirements-traceability.md`.
+
+### ADR-129 — The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part)
+*Date: 2026-12-14. Owner-decided 2026-12-14; assistant-drafted. Supersedes in part: ADR-105 (the minimum paid balance of $5 before a window: "top up to at least $5"). The restatements of that floor in ADR-107, ADR-110 and ADR-127 and in the risk register (R-21) and the runbooks follow it. Everything else in ADR-105 stands.*
+
+**Context:**
+- ADR-105 set a minimum prepaid balance of $5 on the paid AI Studio key, read in the console before each window, with auto-reload off (R-21: a balance that reaches zero fails every question while the services are up). ADR-107 and ADR-110 repeat the check, and the runbooks and ADR-127's cost defaults carry it.
+- A session now costs cents. The 2026-12-14 deploy session (ten live questions, two `verify` runs, 33 model calls) cost $0.021 at list price, and the console fell from $6.09 to $6.07 (owner-read). The gateway's daily cap (50 questions) bounds spend at about $0.35 a day (ADR-104).
+- The project will likely be sunset, so topping the balance up to $5 again buys nothing the project needs. Auto-reload stays off.
+
+**Decision:**
+1. **The floor is $1.50.** The paid balance is read in the Billing console (there is no API) before each owner session, as before, and must be $1.50 or more. Below it, top up before the session.
+2. **Unchanged:** the console read before each session, auto-reload off, the $10 project budget alert, the gateway's daily cap, and the $5 prepaid amount recorded in R-02 and ADR-041 (that is the amount loaded, not the floor).
+
+**Alternatives considered:**
+- **Keep $5.** Rejected: it forces a top-up for a balance that already covers over 200 sessions of the size above before it reaches $1.50 ($6.07 less $1.50, at $0.021 a session), and four days at the daily cap's bound, on a project likely to end.
+- **Drop the check.** Rejected: R-21's failure (every question fails at a zero balance, unannounced) is the reason for the check, and a console read costs seconds.
+
+**Consequences:**
+- Dated notes (the originals are not edited): R-21 in `docs/risk-register.md`; the balance steps in `deploy/RUNBOOK_GRADING.md` and `deploy/RUNBOOK_DEMO.md`. The index Status cell of ADR-105 is updated in place; the entries of ADR-105, ADR-107, ADR-110 and ADR-127 are unchanged.
+- The 2026-12-14 session read its Gate A balance ($6.09) against the old floor.
+- `docs/academic/` files `03`, `05` and `06` state the $5 floor and are the owner's to update; they are not edited here.
