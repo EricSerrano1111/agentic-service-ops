@@ -47,3 +47,20 @@ figures) and `g2.md`; L1's figures are from the D12 prompt.
   has no such step). A mismatch on L4 would be traced to that first.
 - Local checks before the deploy: integration suite 1127 passed, 0 skipped; predictions fingerprint
   7,521 rows, `a340b82d…e259f`, unchanged before and after.
+
+## Extra question L10 (owner-decided 2026-12-14; assistant-drafted; appended after L1 to L9 and before it was asked)
+
+L1 to L9 were all met (nine questions, 24 model calls, $0.015467). One extra question, owner-requested
+(the first of the three the rules allow). Its expectation, written before it is asked:
+
+| id | Question | Expected |
+|---|---|---|
+| L10 | How was sentiment in August? | sentiment; answered; verified; Period "2026-08-01 to 2026-08-30" followed by "(trimmed: the data covers 2023-09-04 to 2026-08-30)"; the answer contains exactly "The data covers 2023-09-04 to 2026-08-30, so this answer covers 2026-08-01 to 2026-08-30."; counts equal the pre-computed ones below |
+
+Pre-computed counts (local database, fingerprint equal to the cloud one, 7,521 predictions, one stored
+model version; the plan's fixed method, data dictionary section 6, sentiment rules 4 and 6, as in
+`.local/d11b/expected_resolved.py`'s `comments` and `summary`; range 2026-08-01 to 2026-08-30, all
+regions, comments with text): **173 comments, all 173 scored**: positive 99 (57.2%), neutral 31
+(17.9%), negative 29 (16.8%), mixed 14 (8.1%); **1 flagged** (0.6%). The four counts sum to 173.
+
+Caps after L10: 10 of 12 questions; calls 27 of 50 at most (3 for an answered question).
