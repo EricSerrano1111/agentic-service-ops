@@ -10,6 +10,11 @@ untrusted again).
 
 The same `reading_*` functions build the model's input in production and in the gate
 (`evals/qa_interp/`), so what the gate measures is what ships.
+
+What the reading says about the period follows from the prompt (ADR-130): the `dates` variant
+(`qa_interp_v2`) gives the resolved dates, the `period` variant gives the parsed period expression
+and no date, and the `no_period` variant (the fallback) says nothing about the period. The prompt
+and the variant are chosen by one name, so they cannot disagree.
 """
 
 from __future__ import annotations
@@ -23,13 +28,30 @@ from typing import Any, Literal, Protocol
 from llm import LLMResult
 from llm.prompts import Prompt, load_prompt
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
-from schemas import MAX_GUIDANCE_CHARS, ForecastRequest, ReportingRequest, SentimentRequest
+from schemas import (
+    MAX_GUIDANCE_CHARS,
+    ForecastRequest,
+    PeriodExpression,
+    ReportingRequest,
+    SentimentRequest,
+)
 
 log = logging.getLogger("agent_qa")
 
-#: v1 and v2 both failed their gate; v2 is the one shipped, in advisory mode, because it caught more
-#: wrong readings (39 of 42 against 37 in the first run; ADR-089, L-74).
+#: The default prompt, when `QA_INTERP_PROMPT` is unset. v1 and v2 both failed their gate; v2 is
+#: the one shipped, in advisory mode, because it caught more wrong readings (39 of 42 against 37
+#: in the first run; ADR-089, L-74). It stays the default until ADR-130's gate decides.
 PROMPT_NAME = "qa_interp_v2"
+
+ReadingVariant = Literal["dates", "period", "no_period"]
+#: The prompts `QA_INTERP_PROMPT` may name, and the reading each one is given (ADR-130).
+READING_VARIANTS: dict[str, ReadingVariant] = {
+    "qa_interp_v2": "dates",
+    "qa_interp_v4": "period",
+    "qa_interp_v4c": "no_period",
+}
+#: Added to the period of a question that named none (ADR-130, decision 1).
+NONE_PERIOD_SOURCE = "none named in the question; the system uses its default"
 CHECK_CODE = "interpretation_matches_question"
 
 DiffField = Literal[
@@ -170,6 +192,57 @@ def reading_sentiment(
     return json.dumps(reading, indent=1)
 
 
+def _period_of(period: PeriodExpression) -> dict[str, Any]:
+    """The parsed period expression as given, its null fields kept (`year: null` is what a
+    yearless month reads as). It holds no date the question did not spell out."""
+    out = period.model_dump(mode="json")
+    if period.kind == "none":
+        out["source"] = NONE_PERIOD_SOURCE
+    return out
+
+
+def reading_reporting_period(request: ReportingRequest, *, with_period: bool = True) -> str:
+    """The reporting reading of ADR-130: the parsed request, with the period expression in place
+    of dates, or with no period at all (the fallback). No date, no `as_of`, no trim note. An
+    answer and a decline read the same way."""
+    reading: dict[str, Any] = {
+        "metric": request.metric,
+        "breakdown": request.group_by,
+        "technician_name": request.technician_name,
+        "region": request.region,
+        "account_name": request.account_name,
+    }
+    if with_period:
+        reading["period"] = _period_of(request.period)
+    return json.dumps(reading, indent=1)
+
+
+def reading_sentiment_period(
+    request: SentimentRequest, bucket: str, *, with_period: bool = True
+) -> str:
+    """The sentiment reading of ADR-130. `bucket` is the one the answer used, or the parsed one
+    for a decline."""
+    reading: dict[str, Any] = {"route": "sentiment", "region": request.region}
+    if with_period:
+        reading["period"] = _period_of(request.period)
+    reading |= {
+        "bucket": bucket,
+        "wants_trend": request.want_trend,
+        "wants_example_comments": request.want_examples,
+        "example_comment_label": request.example_label,
+        "unsupported_breakdown": request.unsupported,
+    }
+    return json.dumps(reading, indent=1)
+
+
+def reading_variant(prompt_name: str) -> ReadingVariant:
+    """The reading `prompt_name` is given; an unknown name is refused, never guessed."""
+    try:
+        return READING_VARIANTS[prompt_name]
+    except KeyError:
+        raise ValueError(f"no reading is defined for the prompt {prompt_name!r}") from None
+
+
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]+")
 
 
@@ -185,6 +258,7 @@ class Interpreter:
     def __init__(self, llm: InterpretationLLM, prompt: Prompt | None = None) -> None:
         self.llm = llm
         self.prompt = prompt or load_interp_prompt()
+        self.variant = reading_variant(self.prompt.version)
 
     def render(self, domain: str, question: str, reading: str) -> str:
         return self.prompt.render(domain=domain, question=question, reading=reading)
@@ -225,6 +299,9 @@ def guidance_for(judgement: Judgement) -> str:
 
 __all__ = [
     "CHECK_CODE",
+    "NONE_PERIOD_SOURCE",
+    "PROMPT_NAME",
+    "READING_VARIANTS",
     "Interpreter",
     "Judgement",
     "clean_note",
@@ -232,4 +309,8 @@ __all__ = [
     "load_interp_prompt",
     "reading_forecast",
     "reading_reporting",
+    "reading_reporting_period",
+    "reading_sentiment",
+    "reading_sentiment_period",
+    "reading_variant",
 ]

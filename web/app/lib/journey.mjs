@@ -140,6 +140,33 @@ const INTERPRETATION_WORDS = {
   unavailable: "unavailable",
 };
 
+// The legend under the chips (rule 10, 2026-12-14), exactly as the data dictionary writes it.
+export const LEGEND_TITLE = `What these mean`;
+export const LEGEND = [
+  {
+    term: `Model calls`,
+    text: `how many times a language model was used for this question: to route it, to read it, and to run the interpretation check. No model writes a figure.`,
+  },
+  {
+    term: `Estimated cost`,
+    text: `what those calls would cost at the provider's list price. An estimate, not a bill.`,
+  },
+  {
+    term: `QA figures check`,
+    text: `the QA agent recalculated every figure from the database with its own queries. "pass" means they match for the request as interpreted.`,
+  },
+  {
+    term: `Interpretation check`,
+    text: `a second reading by a language model, comparing your question with the "Interpreted as" line. It is advisory: it never blocks or changes an answer, and it can be wrong.`,
+    words: [
+      `"faithful": the second reading agreed.`,
+      `"not faithful": it read your question differently. Compare the "Interpreted as" line with what you meant.`,
+      `"not run": no check was needed, for example because the question was declined or needed clarifying.`,
+      `"unavailable": the check couldn't run this time.`,
+    ],
+  },
+];
+
 /** The chips under the timeline: [{ text, tone }], tone one of "plain", "ok", "bad". */
 export function chips(journey) {
   const figures = figuresResult(journey.qa);
@@ -152,9 +179,10 @@ export function chips(journey) {
     },
   ];
   const interp = journey.qa ? journey.qa.interpretation : "not_run";
-  const mode = journey.qa ? journey.qa.mode : null;
+  const enforced = journey.qa ? journey.qa.mode === "enforce" : false;
+  const label = enforced ? "Interpretation check:" : "Interpretation check (advisory):";
   out.push({
-    text: `Interpretation check: ${mode ? `${mode} · ` : ""}${INTERPRETATION_WORDS[interp] || "not run"}`,
+    text: `${label} ${INTERPRETATION_WORDS[interp] || "not run"}`,
     tone: "plain",
   });
   return out;

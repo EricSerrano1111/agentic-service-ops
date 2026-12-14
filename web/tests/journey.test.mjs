@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  LEGEND,
+  LEGEND_TITLE,
   barLayout,
   boxOrder,
   browserTimeLabel,
@@ -93,7 +95,7 @@ test("the chips read as the rule words", () => {
     "Model calls: 3",
     "Estimated cost: $0.0018 (list price)",
     "QA figures check: pass",
-    "Interpretation check: advisory · faithful",
+    "Interpretation check (advisory): faithful",
   ]);
 });
 
@@ -101,13 +103,32 @@ test("chip states for a failed, unrun and unavailable QA", () => {
   const failed = { ...JOURNEY, qa: { ...JOURNEY.qa, verdict: "fail", interpretation: "not_run",
     checks: [{ code: "x", class: "figures", passed: false }] } };
   assert.equal(chips(failed)[2].text, "QA figures check: fail");
-  assert.equal(chips(failed)[3].text, "Interpretation check: advisory · not run");
+  assert.equal(chips(failed)[3].text, "Interpretation check (advisory): not run");
   const none = { ...JOURNEY, qa: null };
   assert.equal(chips(none)[2].text, "QA figures check: not run");
-  assert.equal(chips(none)[3].text, "Interpretation check: not run");
+  assert.equal(chips(none)[3].text, "Interpretation check (advisory): not run");
   const notFaithful = { ...JOURNEY, qa: { ...JOURNEY.qa, interpretation: "not_faithful" } };
-  assert.equal(chips(notFaithful)[3].text, "Interpretation check: advisory · not faithful");
+  assert.equal(chips(notFaithful)[3].text, "Interpretation check (advisory): not faithful");
   assert.equal(chips({ ...JOURNEY, cost_usd: 0 })[1].text, "Estimated cost: $0.0000 (list price)");
+});
+
+test("the interpretation chip says advisory, and drops it in enforce mode", () => {
+  const chip = (qa) => chips({ ...JOURNEY, qa: { ...JOURNEY.qa, ...qa } })[3].text;
+  assert.equal(chip({ interpretation: "unavailable" }), "Interpretation check (advisory): unavailable");
+  assert.equal(chip({ mode: "enforce" }), "Interpretation check: faithful");
+  assert.equal(chip({ mode: "enforce", interpretation: "not_faithful" }), "Interpretation check: not faithful");
+});
+
+test("the legend has a line for each chip and for each interpretation word", () => {
+  assert.equal(LEGEND_TITLE, "What these mean");
+  assert.deepEqual(LEGEND.map((e) => e.term), [
+    "Model calls", "Estimated cost", "QA figures check", "Interpretation check",
+  ]);
+  const words = LEGEND.flatMap((e) => e.words ?? []);
+  assert.deepEqual(words.map((w) => w.split(":")[0]), [
+    '"faithful"', '"not faithful"', '"not run"', '"unavailable"',
+  ]);
+  for (const entry of LEGEND) assert.doesNotMatch(entry.text, /ADR|L-\d|R-\d/);
 });
 
 test("the routed line is built only from the journey", () => {

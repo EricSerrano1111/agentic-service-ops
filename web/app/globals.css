@@ -422,6 +422,11 @@ button.example:hover { border-color: var(--accent); background: var(--accent-tin
 .chip-ok { background: var(--ok-ground); border-color: var(--ok-border); color: var(--ok-ink); }
 .chip-bad { background: var(--error-ground); border-color: var(--error-border); color: var(--error-ink); }
 
+.legend { font-size: 0.875rem; color: var(--muted); }
+.journey .legend h3 { font-size: 0.875rem; color: var(--ink); margin-bottom: 6px; }
+.legend ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.legend ul ul { margin-top: 4px; }
+
 @media (max-width: 760px) {
   .timeline { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .timeline-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }

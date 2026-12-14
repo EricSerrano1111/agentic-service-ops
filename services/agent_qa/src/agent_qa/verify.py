@@ -35,10 +35,13 @@ from .db import Source
 from .interpretation import (
     CHECK_CODE,
     Interpreter,
+    ReadingVariant,
     guidance_for,
     reading_forecast,
     reading_reporting,
+    reading_reporting_period,
     reading_sentiment,
+    reading_sentiment_period,
 )
 
 log = logging.getLogger("agent_qa")
@@ -49,6 +52,29 @@ def _malformed(what: str) -> Verdict:
         verdict="fail",
         checks=[CheckResult(code=what, check_class="figures", passed=False, detail="")],
     )
+
+
+def reading_for_request(variant: ReadingVariant, domain: str, request, *, as_of) -> str:
+    """The model's input for one parsed request, wherever that needs no resolved dates: the
+    forecast reading (the same in every variant, ADR-130 decision 4) and the reporting and
+    sentiment readings of the `period` and `no_period` variants. Production and the gate's
+    harness both call this, so they cannot build different readings.
+
+    A sentiment answer's bucket is the one section 6 gives (monthly for a trend question with no
+    period); the figures check has already required the answer to use it. A decline shows the
+    parsed bucket."""
+    if domain == "forecast":
+        return reading_forecast(request, as_of)
+    if variant == "dates":
+        raise ValueError("the dates variant needs the resolved dates")
+    with_period = variant == "period"
+    if domain == "reporting":
+        return reading_reporting_period(request, with_period=with_period)
+    if domain == "sentiment":
+        declined = request.unsupported is not None
+        bucket = request.bucket if declined else sentiment.expected_bucket(request)
+        return reading_sentiment_period(request, bucket, with_period=with_period)
+    raise ValueError("unknown domain")
 
 
 class Verifier:
@@ -218,6 +244,14 @@ class Verifier:
 
     def _reading_of(self, req: VerificationRequest) -> str:
         as_of = self.settings.as_of
+        variant = self.interpreter.variant
+        if variant != "dates":  # ADR-130: no dates to resolve, for an answer or a decline
+            request = (
+                self._parse_answer(req).request
+                if req.kind == "answer"
+                else self._parse_request(req)
+            )
+            return reading_for_request(variant, req.domain, request, as_of=as_of)
         if req.kind == "answer":
             parsed = self._parse_answer(req)
             if req.domain == "forecast":  # a forecast answer has no period fields (ADR-072)
