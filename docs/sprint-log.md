@@ -1505,6 +1505,14 @@ disclosed difference from the evaluated system).
 - **Backlog (small-fix batch):** an "Interpreted as" line on the degraded-decline paths; L-114's fix decision; the gateway's missing local `GATEWAY_SESSION_KEY`.
 - **Next:** the deploy session (not planned here). L-113, L-38 and L-100 close only after it. Records: `evals/results/adr128/gate/` (`summary.md`).
 
+*2026-12-14 (session D12; owner session, ADR-110 and ADR-127; assistant-drafted.)* **ADR-128 is deployed and live-checked.** build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`, 17 of 17 steps `SUCCESS`; `verify` 35 PASS, 0 FAIL (pipeline, and from the owner's machine); no rollback. The decisions-log status reads "Accepted — in effect (deployed 2026-12-14)".
+- **Live questions (paid key):** L1 to L10 all met (L10 was one extra, owner-requested): 10 questions, 27 model calls, $0.01738 at list price (caps 12, 50, $0.10); paid balance $6.09 to $6.07. The three period declines (L5 to L7) showed the templates and no figures; L2 to L4 and L10 showed the trim and the new periods.
+- **Closed:** L-113, L-38 and L-100 (dated notes in `docs/evaluation-report.md`). FR-06 and FR-07 returned to met (Gate E, owner-decided); counts met 15, partly met 8, not yet built 0, open 1, optional 3 (27). Open: L-114, L-74 (updated: the advisory interpretation check flagged four correct answers on dates, not trimming alone).
+- **Owner rulings:** the seven Next.js advisories (fix `16.4.5`, pin `16.4.1`) are not a blocker (static export, ADR-080); ADR-129 lowers the paid-balance floor from $5 to $1.50 (supersedes ADR-105 in part).
+- **Backlog (small-fix batch, owner-decided 2026-12-14):** first, read what `qa_interp_v2` receives for a period request after ADR-128, against what it received before, and fix the input or the prompt (the prompt under its own gate; L-74 update); upgrade Next.js to 16.4.5.
+- **Backlog (assistant-drafted, not yet owner-reviewed):** the card's "1 comments" plural form for a count of 1. Earlier items still open: an "Interpreted as" line on the degraded-decline paths; L-114's fix decision; the gateway's missing local `GATEWAY_SESSION_KEY`.
+- **Closed down:** `ops-db` ran 1 h 10 min 33 s and is `STOPPED NEVER`; the trigger is disabled (enabled 8 min 10 s); no minimum instances. Records: `docs/deploy-window-log.md`; `evals/results/deploy/2026-12-14/`.
+
 
 ---
 
