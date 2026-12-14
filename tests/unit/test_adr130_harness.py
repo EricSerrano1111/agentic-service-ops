@@ -172,7 +172,7 @@ def test_the_period_map(label, mutated):
     assert builder.mutate_expression(label) == mutated
 
 
-@pytest.mark.parametrize("name", ["qa_interp_v4", "qa_interp_v4c"])
+@pytest.mark.parametrize("name", ["qa_interp_v4", "qa_interp_v5", "qa_interp_v4c"])
 def test_no_prompt_example_overlaps_a_parse_prompt_or_a_set_question(name):
     parse_texts, sets = overlap.inputs()
     text = (ROOT / "services" / "agent_qa" / "prompts" / f"{name}.md").read_text("utf-8")
@@ -402,8 +402,22 @@ def test_a_provider_error_is_lost_and_invalid_output_is_a_result(offline):
     got = json.loads(
         (offline.tmp / "results" / "dev" / "smoke_qa_interp_v4.json").read_text("utf-8")
     )["runs"][0]
-    assert [c["outcome"] for c in got] == ["lost", "invalid_output", "judged"]
+    assert [c["outcome"] for c in got] == ["lost", "invalid_output"]  # smoke stops there
     assert got[0]["lost"][0]["session"] == "T" and got[0]["faithful"] is None
+
+
+def test_an_invalid_output_stops_the_smoke(offline):
+    from llm import LLMOutputInvalid
+
+    client = FakeClient({1: LLMOutputInvalid("bad", raw_text="x")})
+    assert offline.run(client, smoke_ids()) == 2 and client.totals.calls == 1
+
+
+def test_the_readings_digest_moves_with_the_variant():
+    pairs = gate.read_pairs(harness.pairs_files("confirm"))
+    assert len(pairs) == 72 + 28
+    digests = {harness.readings_digest(v, pairs) for v in ("period", "no_period")}
+    assert len(digests) == 2 and harness.readings_digest("period", pairs) in digests
 
 
 def test_a_rejected_request_stops_at_once_and_is_not_recorded_as_a_result(offline):

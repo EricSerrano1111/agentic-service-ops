@@ -191,7 +191,7 @@ def test_a_known_value_is_read_from_the_environment(monkeypatch):
     assert Settings.from_env().interp_prompt == "qa_interp_v4c"
 
 
-@pytest.mark.parametrize("name", ["qa_interp_v4", "qa_interp_v4c"])
+@pytest.mark.parametrize("name", ["qa_interp_v4", "qa_interp_v5", "qa_interp_v4c"])
 def test_the_period_prompts_give_no_date_instruction_for_reporting_or_sentiment(name):
     """ADR-130, decision 3: v2's date rules are gone. `as_of` is named only by the forecast
     section, whose rules need it."""

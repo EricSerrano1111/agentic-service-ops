@@ -33,7 +33,9 @@ def test_the_shipped_prompt_is_qa_interp_v2_and_renders_with_its_three_placehold
     assert "Domain: reporting" in text and "Q?" in text and "{{" not in text
 
 
-@pytest.mark.parametrize("name", ["qa_interp_v1", "qa_interp_v2", "qa_interp_v4", "qa_interp_v4c"])
+@pytest.mark.parametrize(
+    "name", ["qa_interp_v1", "qa_interp_v2", "qa_interp_v4", "qa_interp_v5", "qa_interp_v4c"]
+)
 def test_a_prompt_keeps_its_json_template_in_the_schemas_key_order(name):
     """L-51: the model writes keys in the order the prompt shows them."""
     text = load_interp_prompt(name).text

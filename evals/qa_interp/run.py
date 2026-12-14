@@ -21,7 +21,7 @@ judge `pairs_dev_v2.jsonl` only (k = 1). `confirm` judges `pairs_confirm_v2.json
 - **Lost calls** (ADR-130, amendment A1): a provider error that persists after the client's own
   one retry is not scored. The pair gets one more attempt in a later invocation at least 10
   minutes on; a second loss stops the session with the pair unresolved.
-- **Stops** also on a rejected request, an auth failure, the open circuit breaker, a daily-quota
+- **Stops** also on an invalid output in `smoke`, a rejected request, an auth failure, the open circuit breaker, a daily-quota
   429 and three lost calls in a row. A stopped run resumes from its result file.
 
 The result file (`evals/results/adr130/<phase>/`) holds ids, verdicts and field names only: no
@@ -89,7 +89,14 @@ def reading_for(pair: dict, variant: str) -> str:
     return reading_for_request(variant, pair["domain"], model(**pair["request"]), as_of=AS_OF)
 
 
-def check_freeze(model: str, thinking: str) -> None:
+def readings_digest(variant: str, pairs: list[dict]) -> str:
+    """SHA-256 of every pair's id and rendered reading: it moves with anything that changes
+    what the model is shown, whichever module that lives in. No model call."""
+    text = "".join(f"{p['id']}\n{reading_for(p, variant)}\n" for p in pairs)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def check_freeze(prompt: str, variant: str, model: str, thinking: str) -> None:
     if not FREEZE.exists():
         raise SystemExit("stop: no freeze.json; a confirmation run needs the pre-registration")
     frozen = json.loads(FREEZE.read_text("utf-8"))
@@ -100,6 +107,9 @@ def check_freeze(model: str, thinking: str) -> None:
         raise SystemExit(
             f"stop: model or thinking level differs from the freeze: {model}, {thinking}"
         )
+    confirm = load_gate().read_pairs(pairs_files("confirm"))
+    if frozen.get("readings_sha256", {}).get(prompt) != readings_digest(variant, confirm):
+        raise SystemExit(f"stop: the readings for {prompt} differ from the freeze")
 
 
 # --------------------------------------------------------------------------- ledger
@@ -200,7 +210,7 @@ async def run(args: argparse.Namespace) -> int:
     if interpreter.variant == "dates":
         raise SystemExit("this harness runs ADR-130's prompts; v2's figures are recorded")
     if args.phase == "confirm":
-        check_freeze(model, thinking)
+        check_freeze(args.prompt, interpreter.variant, model, thinking)
 
     gate = load_gate()
     files = pairs_files(args.phase)
@@ -293,6 +303,8 @@ async def run(args: argparse.Namespace) -> int:
             cell["differs_in"] = list(judgement.differs_in)
         except LLMOutputInvalid:
             cell["outcome"], cell["error_class"] = "invalid_output", "LLMOutputInvalid"
+            if args.phase == "smoke":  # the schema smoke: no pass is started on it
+                stopped = "the smoke output did not validate"
         except LLMError as exc:
             cell["error_class"] = type(exc).__name__
             if client_mod.counts_against_gemini(exc):

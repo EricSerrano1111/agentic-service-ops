@@ -1521,6 +1521,13 @@ disclosed difference from the evaluated system).
 - **Next:** the build prompt (`qa_interp_v4`, readings, harness and tests, development runs); then the gate, then the deploy.
 
 
+*2026-12-14 (session D14a; owner-decided 2026-12-14; assistant-drafted.)* **ADR-130 is built and partly developed. The prompts are not frozen and the gate is not pre-registered or run.** Nothing is deployed, the trigger stays disabled, no GCP state changed; 380 free-key requests.
+- **Built:** a reading per prompt, chosen by `QA_INTERP_PROMPT` (default still `qa_interp_v2`); `qa_interp_v4`, `v5` and the fallback `v4c`; the pair builder (`pairs_dev_v2`, `pairs_confirm_v2`); the harness and ADR-130 scoring; the chip relabel and legend (§6 rule 10 note).
+- **Owner rulings:** A1 to A3 (lost calls; `v4c` written now; the default stays `v2`); FIL-20 is a non-period decline item (answer correct pairs 19, decline 5); p10 to p12 each get one other-field pair (24, so (c) needs 20). Dated notes under ADR-130.
+- **Development, pass 1 (`v4`):** (a) 0 of 63 false rejects, met; (b) 43 of 63, (c) 48 of 66 (reporting 43 of 49, sentiment 5 of 17) and forecast catches 9 of 14, all not met.
+- **Pass 2 (`v5`, the one revision):** 110 of 223 pairs judged before the 380-request day limit. On the same pairs `v5` gives 81 right verdicts against `v4`'s 86: no improvement so far.
+- **Next:** the owner rules on which prompt B is and whether the gate is still worth running; pass 2 finishes in a later session; then the freeze and pre-registration. Records: `evals/results/adr130/dev/notes.md`.
+
 ---
 
 ## Cumulative Summary

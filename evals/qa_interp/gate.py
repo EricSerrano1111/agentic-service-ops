@@ -282,7 +282,8 @@ def table_130(verdict: dict) -> str:
             f"run {number}{state}",
             f"  (a) false rejects, answer correct: {a['false_rejects']} of {a['of']} "
             f"(at most {MAX_ANSWER_FALSE_REJECTS}) {'ok' if r['a_ok'] else 'FAIL'}",
-            f"      beside (a), decline correct: {d['false_rejects']} of {d['of']} (not gating)",
+            f"      beside (a), false rejects, decline correct: {d['false_rejects']} of {d['of']} "
+            "(not gating)",
             f"  (b) period caught with `dates`: {b['caught']} of {b['of']} (at least {b['need']}) "
             f"{'ok' if r['b_ok'] else 'FAIL'}",
             f"  (c) other-field caught: {c['caught']} of {c['of']} (at least {c['need']}) "

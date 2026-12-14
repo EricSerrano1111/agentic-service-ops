@@ -1888,3 +1888,11 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **They predate ADR-128.** On 2026-12-01 the same check judged 4 of the 5 correct full-history answers unfaithful: "The advisory interpretation check judged all 7 July answers unfaithful on dates, and also 4 of the 5 correct full-history answers" (`evals/results/local-tests/2026-12-01/summary.md:97`).
 - **The comparison in the earlier note's second bullet is not evidence of a change.** The two 2026-12-01 "past six months" answers that started on 2026-03-01 and were not flagged are two runs; the same check flagged 2 of the 4 that started on 2026-03-02. That cannot show that the check behaves differently after ADR-128.
 - **The fix is ADR-130** (the check judges the period expression, not dates; gate pre-registered there; not yet built). The earlier note is unchanged.
+
+### L-74 update — ADR-130 built; development results fall short of its gate (2026-12-14)
+*2026-12-14 (session D14a; assistant-drafted.)* ADR-130's readings, prompts, harness and legend are built. The default prompt is still `qa_interp_v2` and nothing is deployed. The confirmation gate is **not pre-registered and not run**.
+- **`qa_interp_v4` on the development pairs** (one run, not a gate; `gemini-3.5-flash-lite`, thinking `minimal`): (a) 0 of 63 false rejects among answer correct pairs; (b) 43 of 63 wrong periods caught; (c) 48 of 66 other wrong fields caught, reporting 43 of 49 and **sentiment 5 of 17**; forecast 3 of 14 false rejects and 9 of 14 caught, against `v2`'s recorded 12 of 14.
+- **The pattern:** the model accepts readings that clearly contradict the question, for example the current unit where the question says "last", or a month number off by one.
+- **Sentiment flags were never specified.** `qa_interp_v2` has no sentiment section, so nothing tells the check what `wants_trend`, `wants_example_comments` or `bucket` should be. The advisory check in production runs `v2`.
+- **The one revision, `qa_interp_v5`, shows no improvement** on the 110 development pairs judged so far (81 right verdicts against `v4`'s 86); pass 2 is incomplete.
+- **Records:** `evals/results/adr130/dev/notes.md`; ADR-130's dated notes of 2026-12-14.
