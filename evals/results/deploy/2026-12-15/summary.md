@@ -61,19 +61,20 @@ lowering call), about **$0.61** at $0.6156 an hour. The 4-hour limit was not clo
 Sign-in: gateway `POST /auth/exchange` 200 at 17:32:02Z (no id or link recorded). All routing `route_v6`; QA prompt
 `qa_interp_v4c` on every judged answer. Interpretation columns are from the QA service's log (`interpretation judged`).
 
-| id | Route | Outcome | Gateway line | Interpretation (`faithful`, `differs_in`) | Calls | Cost | Browser time | Expectations |
+| id | Route | Outcome | Card | Interpretation (`faithful`, `differs_in`) | Calls | Cost | Browser time | Expectations |
 |---|---|---|---|---|---|---|---|---|
-| M1 | reporting | answered | verified | true, [] | 3 | $0.001820 | 2.9 s | **met** (141 of 160, 88.13%, 2026-07-01 to 2026-07-31; no trim) |
-| M2 | reporting | answered | verified | true, [] | 3 | $0.001982 | 2.9 s | **met** (2,067 / 18,063, 11.4433; exact trim sentence; Period "(trimmed: …)") |
-| M3 | reporting | answered | verified | true, [] | 3 | $0.001803 | 2.8 s | **met** (northeast 595, southeast 563, central 504, west 405; no "assumed"; no trim) |
-| M4 | sentiment | answered | verified | true, [] | 3 | $0.001714 | 3.3 s | **met** (2026-03-01 to 2026-08-30; 340 comments; 3 flagged; p = 0.1950) |
-| M5 | sentiment | answered | verified | true, [] | 3 | $0.001699 | 2.8 s | **met** (173 comments; exact trim sentence; **"1 comment (0.6%) is low-confidence and flagged for review"**, F4) |
-| M6 | reporting | `not_available` | no line shown | not run (no model call) | 2 | $0.001439 | 1.9 s | **met** (backwards template; "(end before start)") |
-| M7 | reporting | `not_available` | no line shown | not run (no model call) | 2 | $0.001352 | 1.8 s | **met** (outside-data template; "(outside the data)") |
-| M8 | reporting | `not_available` | no line shown | not run (no model call) | 2 | $0.001293 | 1.9 s | **met** (text equals `NOT_SUPPORTED_TEXT`; no Period part) |
-| M9 | forecast | answered | verified | true, [] | 3 | $0.001445 | 3.0 s | **met** (8-week forecast, unchanged; no cold start) |
-| M10 | reporting | `not_available` | n/a | true, [] | 3 | $0.001752 | 2.6 s | **met** (F2: "Interpreted as: Area: incident reporting · Measure: not recognised · Region: all regions"; "measure" once) |
+| M1 | reporting | answered | verification line shown | true, [] | 3 | $0.001820 | 2.9 s | **met** (141 of 160, 88.13%, 2026-07-01 to 2026-07-31; no trim) |
+| M2 | reporting | answered | verification line shown | true, [] | 3 | $0.001982 | 2.9 s | **met** (2,067 / 18,063, 11.4433; exact trim sentence; Period "(trimmed: …)") |
+| M3 | reporting | answered | verification line shown | true, [] | 3 | $0.001803 | 2.8 s | **met** (northeast 595, southeast 563, central 504, west 405; no "assumed"; no trim) |
+| M4 | sentiment | answered | verification line shown | true, [] | 3 | $0.001714 | 3.3 s | **met** (2026-03-01 to 2026-08-30; 340 comments; 3 flagged; p = 0.1950) |
+| M5 | sentiment | answered | verification line shown | true, [] | 3 | $0.001699 | 2.8 s | **met** (173 comments; exact trim sentence; **"1 comment (0.6%) is low-confidence and flagged for review"**, F4) |
+| M6 | reporting | `not_available` | no verification line | not run (no model call) | 2 | $0.001439 | 1.9 s | **met** (backwards template; "(end before start)") |
+| M7 | reporting | `not_available` | no verification line | not run (no model call) | 2 | $0.001352 | 1.8 s | **met** (outside-data template; "(outside the data)") |
+| M8 | reporting | `not_available` | no verification line | not run (no model call) | 2 | $0.001293 | 1.9 s | **met** (text equals `NOT_SUPPORTED_TEXT`; no Period part) |
+| M9 | forecast | answered | verification line shown | true, [] | 3 | $0.001445 | 3.0 s | **met** (8-week forecast, unchanged; no cold start) |
+| M10 | reporting | `not_available` | no verification line | true, [] | 3 | $0.001752 | 2.6 s | **met** (F2: "Interpreted as: Area: incident reporting · Measure: not recognised · Region: all regions"; "measure" once) |
 
+- **"Card" column:** whether the card showed its verification line ("Figures checked for the request as interpreted…"). The `qa_status` field itself was not read in this session; the QA verdict in the logs was `pass` on every one of these.
 - **ADR-130's point.** M2 to M5 read `faithful` with an empty `differs_in`; `qa_interp_v2` flagged `["dates"]` on all four of the same questions on 2026-12-14.
   No `dates` appeared on any reporting or sentiment answer. This says v2's false `dates` flag is gone on four correct answers (one run each).
   It is not evidence that the check catches a wrong period: v4c does not judge the period for past figures or customer feedback (L-74's claim rule).
@@ -100,11 +101,18 @@ and no invite was created. The assistant made no model call and ran no read duri
 - **`qa_status` is not in the gateway or orchestrator logs** (the gateway line carries only the HTTP status; the orchestrator's carries
   the outcome and route). The QA service's log shows 7 verdicts `pass` and 7 interpretations judged, all `faithful`; the other 3 requests
   (the two out-of-scope declines and one ambiguous clarification, 1 call each) never reached QA, so their `qa_status` is the code default
-  `not_applicable` (`services/orchestrator/src/orchestrator/app.py:168`, not logged). The 7th verdict is inferred to be the other
+  `not_applicable`: their response paths pass none (`services/orchestrator/src/orchestrator/app.py:168` and `:646-653`); the value was read from the code, not from a log. The 7th verdict is inferred to be the other
   clarification (route reporting, 3 calls), which therefore ran the interpretation check.
 - **24 model calls, $0.013207** at list price (orchestrator log totals). No `ERROR` line.
 - Gateway caps: 10 requests before the demo (this session's) and 10 during, 20 of the 50 a day by the gateway's in-process count
   (per instance, reset on a restart, L-88). Per-invite: 30 an hour; the demo's 10 asks plus the session's 10 in the hour from 17:32Z stayed under it.
+
+## Deviations and slips
+
+- **A write attempt by mistake:** `gh api … -f per_page=5` without `-X GET` became a POST to create a repository security advisory on `vercel/next.js`; GitHub refused it (403), nothing was created. It was re-run as an explicit GET.
+- **A mistaken tool call:** while writing the window-log entry the assistant called an unrelated artifacts tool (`edit_version`) with a placeholder slug and no edits, instead of the file-edit tool. The server rejected it (HTTP 400, invalid slug); no artifact was read, created or changed. Nothing in this repository or in GCP was involved.
+- **A denied shell call:** the first attempt to append the window-log entry through a shell heredoc was denied by the auto-mode check, which gave no reason; the text quoted the owner's `gcloud sql instances patch` commands, which that check's rules name. The command ran nothing. The entry was then written with the file-edit tool; no gcloud command was involved.
+- `verify.py`'s first run lacked its environment (`FAIL configuration`, no check ran); the `sed` CRLF slip on the enabled trigger file (remade byte-exactly); the "before" state captured before Gate W's "go"; Gate W's "go" given by running the command; the demo-close time stated without a clock read; `plan.md` committed before the scan; the deprecations page read through a fetch subagent; the stale `qa.yaml` comment (not changed). Detail: `docs/deploy-window-log.md`, 2026-12-15.
 
 ## Close
 
