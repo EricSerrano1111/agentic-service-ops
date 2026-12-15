@@ -452,3 +452,80 @@ def test_rule_10s_chip_reads_as_the_dictionary_says():
     lib = source("lib", "journey.mjs")
     assert '"Interpretation check:" : "Interpretation check (advisory):"' in lib
     assert "Interpretation check: ${mode" not in lib
+
+
+# ---------------------------------------------------------------- rule 12: the data and models page
+
+DATA_PAGE = ROOT / "web" / "app" / "data-and-models" / "page.jsx"
+REPO_URL = "https://github.com/EricSerrano1111/agentic-service-ops"
+
+
+def rule_12_strings() -> tuple[list[str], list[str]]:
+    """(the fixed strings, the scope tags), each as rule 12 quotes them."""
+    text = rule(12)
+    fixed = text.split("**The page states these fixed strings verbatim**", 1)[1]
+    fixed, rest = fixed.split("**The scope tags, fixed strings**", 1)
+    tags = rest.split("**Links:**", 1)[0]
+    return (
+        re.findall(r'^- [^"\n]*?: "(.+)"$', fixed, re.M),
+        re.findall(r'^- [^"\n]*?: "(.+)"$', tags, re.M),
+    )
+
+
+def test_rule_12_fixed_strings_and_tags_are_on_the_page_exactly():
+    strings, tags = rule_12_strings()
+    assert (len(strings), len(tags)) == (13, 4)
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    for string in [*strings, *tags]:
+        assert page.count(f'"{string}"') == 1, string
+    # the first string is also the first line of the page and the first caveat
+    assert "{S.synthetic}" in page and page.count("<li>{S.synthetic}</li>") == 1
+
+
+def test_rule_12_links_are_the_two_it_lists_and_the_sentence_is_exact():
+    text = rule(12).split("**Links:**", 1)[1]
+    sentence = re.search(r'sentence "(.+?)"\)', text).group(1)
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    parts = re.search(r"evaluationLink: \[(.+?)\],\n", page).group(1)
+    assert "".join(re.findall(r'"([^"]*)"', parts)) == sentence
+    assert (
+        sentence == "Every evaluation figure, with its source, is on the Evaluation results page."
+    )
+    assert re.findall(r"href=(\S+?)>", page) == ['"/results/"', "{REPO_URL}"]
+    assert f'REPO_URL = "{REPO_URL}"' in page and ">Repository</a>" in page
+    assert page.count("<a ") == 2  # the page links nothing else
+
+
+def test_the_data_page_reads_figures_only_from_its_json_and_shows_every_source_path():
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    assert 'import data from "../../data/data_models.json";' in page
+    assert re.findall(r'^import .+ from "(.+)";$', page, re.M) == ["../../data/data_models.json"]
+    assert "fetch(" not in page and "useState" not in page and "style=" not in page
+    assert '<code className="src">{f.source}</code>' in page  # every stat
+    assert "{row.sources.map" in page  # every signal row
+    assert '<code className="src">{access.source}</code>' in page  # the access section
+    for token in ("F.lm_name.source", "F.clf_name.source", "F.fc_form.source"):
+        assert f'<code className="src">{{{token}}}</code>' in page
+
+
+def test_the_data_page_has_no_numeric_literals_but_layout_constants():
+    numbers = re.findall(r"(?<![\w.$])\d+(?:\.\d+)?(?![\w.])", _code_without_text(DATA_PAGE))
+    assert set(numbers) <= {"0", "1", "10", "100"}, numbers
+
+
+def test_the_data_page_has_its_four_sections_in_order_and_the_designed_labels():
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    headings = re.findall(r"<h2>(.+?)</h2>", page)
+    assert headings == ["The data", "Who can read what", "The models", "Caveats and links"]
+    assert page.index("<h1>Data and models</h1>") < page.index('className="lede"')
+    for column in ("Signal", "Designed", "Recovered", "Validation pass mark"):
+        assert f'<th scope="col">{column}</th>' in page
+
+
+def test_the_nav_has_a_data_and_models_link_beside_evaluation_results():
+    header = source("components", "SiteHeader.jsx")
+    links = re.findall(r'\{ href: "(.+?)", label: "(.+?)" \}', header)
+    assert links[-2:] == [
+        ("/results/", "Evaluation results"),
+        ("/data-and-models/", "Data and models"),
+    ]
