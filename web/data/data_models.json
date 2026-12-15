@@ -699,7 +699,7 @@
         ]
       },
       "role": "figure",
-      "scope": "none",
+      "scope": "deployed",
       "sha256": "21a117aecf7596a5ec1ebf40c832b04db761ce4949a07faa5bb0fd76ff114b57",
       "source": "deploy/trigger_full.yaml",
       "text": "gemini-3.5-flash-lite"

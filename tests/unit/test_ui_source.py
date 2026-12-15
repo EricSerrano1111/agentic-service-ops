@@ -461,20 +461,22 @@ REPO_URL = "https://github.com/EricSerrano1111/agentic-service-ops"
 
 
 def rule_12_strings() -> tuple[list[str], list[str]]:
-    """(the fixed strings, the scope tags), each as rule 12 quotes them."""
+    """(the fixed strings, the scope tags), each as rule 12 quotes them; the fifth tag is the one
+    the dated note of 2026-12-15 (D17) adds, for the language model's deployed setting."""
     text = rule(12)
+    (fifth,) = re.findall(r'it carries a fifth fixed string, the tag: "(.+?)"', text)
     fixed = text.split("**The page states these fixed strings verbatim**", 1)[1]
     fixed, rest = fixed.split("**The scope tags, fixed strings**", 1)
     tags = rest.split("**Links:**", 1)[0]
     return (
         re.findall(r'^- [^"\n]*?: "(.+)"$', fixed, re.M),
-        re.findall(r'^- [^"\n]*?: "(.+)"$', tags, re.M),
+        [*re.findall(r'^- [^"\n]*?: "(.+)"$', tags, re.M), fifth],
     )
 
 
 def test_rule_12_fixed_strings_and_tags_are_on_the_page_exactly():
     strings, tags = rule_12_strings()
-    assert (len(strings), len(tags)) == (13, 4)
+    assert (len(strings), len(tags)) == (13, 5)
     page = DATA_PAGE.read_text(encoding="utf-8")
     for string in [*strings, *tags]:
         assert page.count(f'"{string}"') == 1, string

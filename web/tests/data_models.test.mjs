@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const data = JSON.parse(readFileSync(new URL("../data/data_models.json", import.meta.url), "utf8"));
-const SCOPES = ["data", "access", "classifier", "forecast", "none"];
+const SCOPES = ["data", "access", "classifier", "forecast", "deployed"];
 const ROLES = ["figure", "designed", "recovered", "pass_mark"];
 
 test("every figure carries its source, hash, locator and scope", () => {

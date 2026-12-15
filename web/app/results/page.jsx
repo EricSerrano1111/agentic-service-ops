@@ -119,21 +119,22 @@ export default function Results() {
         </div>
         <div className="card card-pad bars">
           <h3>Ambiguous questions recognised, higher is better</h3>
-          <Bar label="route_v6" text={F.fr03_route_v6.text} {...fraction("fr03_route_v6")} source={F.fr03_route_v6.source} tag={tagOf("fr03_route_v6")} />
-          <Bar label="route_v3" text={F.fr03_route_v3.text} {...fraction("fr03_route_v3")} source={F.fr03_route_v3.source} tag={tagOf("fr03_route_v3")} base />
+          <Bar label="Final router" text={F.fr03_route_v6.text} {...fraction("fr03_route_v6")} source={F.fr03_route_v6.source} tag={tagOf("fr03_route_v6")} />
+          <Bar label="Original router" text={F.fr03_route_v3.text} {...fraction("fr03_route_v3")} source={F.fr03_route_v3.source} tag={tagOf("fr03_route_v3")} base />
         </div>
       </section>
 
       <section>
-        <h2>FR-03: ambiguous questions</h2>
+        <h2>Handling ambiguous questions</h2>
         <p>
-          FR-03 asks the router to ask for a rephrase when a question is ambiguous. It is not met.{" "}
-          <code>route_v6</code> recognised {F.fr03_route_v6.text} ambiguous questions against{" "}
-          {F.fr03_route_v3.text} for <code>route_v3</code>; that is below the floor the gate set,
-          and the third attempt to improve it ended in a {F.fr03_third_attempt.text}.
+          Handling ambiguous questions asks the router to ask for a rephrase when a question is
+          ambiguous. It is not met. The final router recognised {F.fr03_route_v6.text} ambiguous
+          questions against {F.fr03_route_v3.text} for the original router; that is below the floor
+          the gate set, and the third attempt to improve it ended in a{" "}
+          {F.fr03_third_attempt.text}.
         </p>
         <p>
-          It is partly addressed because <code>route_v6</code> is now the default router, but about
+          It is partly addressed because the final router is now the default router, but about
           one ambiguous question in three is still best-fit routed.
         </p>
         <p className="small muted">

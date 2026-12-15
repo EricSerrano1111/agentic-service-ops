@@ -295,11 +295,11 @@ def test_the_designed_values_are_labelled_apart_from_the_pass_marks():
 
 def test_every_figure_of_a_group_has_one_scope_and_the_page_has_a_tag_for_it():
     scopes = {s["scope"] for s in FIGURES.values()} | {DOCUMENT["access"]["scope"]}
-    assert scopes == {"data", "access", "classifier", "forecast", "none"}
-    only_untagged = {k for k, v in FIGURES.items() if v["scope"] == "none"}
-    assert only_untagged == {"lm_name"}  # the deploy configuration has no tag in rule 12
+    assert scopes == {"data", "access", "classifier", "forecast", "deployed"}
+    # the language model's name is the one deployed setting: rule 12's fifth tag (D17 note)
+    assert {k for k, v in FIGURES.items() if v["scope"] == "deployed"} == {"lm_name"}
     page = PAGE.read_text(encoding="utf-8")
-    for scope in scopes - {"none"}:
+    for scope in scopes:
         assert re.search(rf"^\s*{scope}: \"", page, re.M), scope
 
 

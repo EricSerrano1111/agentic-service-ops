@@ -35,12 +35,13 @@ const CLAIMS = {
   qa_answer_key: "The QA agent can't read the answer key.",
 };
 
-// Rule 12's scope tags, by the scope a figure carries. A figure with no scope carries no tag.
+// Rule 12's scope tags, by the scope a figure carries.
 const TAGS = {
   data: "Data as loaded, checked by the validation run of 2026-10-08",
   access: "Read from the access matrix in the code when the page was built",
   classifier: "Held-out test comments, 2026-10-01",
   forecast: "Last 26 weeks held out, 2026-10-02",
+  deployed: "Deployed configuration, read from the repository when the page was built",
 };
 
 const TABLE_ROWS = [
@@ -224,6 +225,7 @@ export default function DataAndModels() {
         </p>
         <p>{S.languageModel}</p>
         <code className="src">{F.lm_name.source}</code>
+        <Tag scope={F.lm_name.scope} />
 
         <h3>Sentiment classifier</h3>
         <p>

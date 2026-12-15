@@ -595,7 +595,7 @@ def build_figures() -> tuple[dict[str, dict], list[dict], list[str]]:
         TRIGGER,
         MODEL_QUOTES,
         names,
-        "none",
+        "deployed",
     )
 
     # -- 3. the models: the sentiment classifier

@@ -186,6 +186,40 @@ def test_the_real_export_if_hashed_lists_every_inline_script_of_the_new_page():
     assert own["script_hashes"] and set(own["script_hashes"]) <= set(listed)
 
 
+# ------------------------------------------------------- no internal IDs (owner rule, 2026-12-06)
+
+#: An ADR, limitation, risk, finding or requirement number, or a prompt or router version name.
+INTERNAL_ID = re.compile(r"\b(?:ADR|L|R|F|FR|NFR)-\d|route_v|parse_v|qa_interp")
+
+
+def test_the_shown_text_helper_keeps_text_and_drops_scripts_and_attributes():
+    html = '<p title="ADR-1">shown <b>FR-03</b></p><script>route_v6</script><!-- R-07 -->'
+    assert _visible_text(html) == "shown FR-03"
+    assert INTERNAL_ID.search(_visible_text(html)) and not INTERNAL_ID.search("Macro F1, volume_v2")
+
+
+def test_no_internal_id_appears_in_the_shown_text_of_any_public_page_of_the_export():
+    """Every page the export holds (the ask page, the three prose pages, the two data pages and
+    the 404): scripts, styles, comments and attributes are not shown text, so they are not read."""
+    export = require_real_export()
+    pages = sorted(export.rglob("*.html"))
+    assert {p.relative_to(export).as_posix() for p in pages} >= {
+        "index.html",
+        "how-it-works/index.html",
+        "faq/index.html",
+        "results/index.html",
+        "data-and-models/index.html",
+        "404.html",
+    }
+    hits = {}
+    for page in pages:
+        shown = _visible_text(page.read_text(encoding="utf-8"))
+        found = [shown[max(0, m.start() - 30) : m.end() + 30] for m in INTERNAL_ID.finditer(shown)]
+        if found:
+            hits[page.relative_to(export).as_posix()] = found
+    assert hits == {}, hits
+
+
 # ---------------------------------------------------------------- robots.txt (D15a, F6)
 
 ROBOTS = "User-agent: *\nDisallow: /\n"
