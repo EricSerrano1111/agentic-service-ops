@@ -1,0 +1,3674 @@
+{
+ "adr": "ADR-130",
+ "phase": "confirm",
+ "evidence": "observed",
+ "not_blind": "no set is blind; see ADR-130's gate",
+ "prompt": "qa_interp_v2",
+ "prompt_sha": "5199ef6684d5",
+ "reading_variant": "dates",
+ "model": "gemini-3.5-flash-lite",
+ "thinking_level": "minimal",
+ "key": "paid",
+ "as_of": "2026-08-30",
+ "k": 3,
+ "pairs_files": [
+  "evals/qa_interp/pairs_confirm_v2.jsonl",
+  "evals/qa_interp/pairs_v1.jsonl"
+ ],
+ "pairs_sha256": {
+  "evals/qa_interp/pairs_confirm_v2.jsonl": "13d4b21257e0ae3057521c536439afdab4fff867853b360af1182b1a136ff41e",
+  "evals/qa_interp/pairs_v1.jsonl": "871f52d9b94e92e07968c23178897a21575b584a70f37a927e8b8ce1a62e8321"
+ },
+ "runs": [
+  [
+   {
+    "id": "s-p01-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p01-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p01-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown",
+     "dates",
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric",
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "technician"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "technician"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f02-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f02-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f03-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f03-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f04-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f04-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f05-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f05-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f06-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f06-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f07-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f07-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f08-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f08-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f09-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f09-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f10-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f10-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric",
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f11-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region",
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f11-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f12-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates",
+     "horizon",
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f12-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f13-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f13-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f14-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f14-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   }
+  ],
+  [
+   {
+    "id": "s-p01-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p01-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p01-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric",
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "technician"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "technician"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates",
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f02-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f02-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f03-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f03-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f04-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f04-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f05-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f05-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f06-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f06-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f07-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f07-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f08-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f08-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f09-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f09-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f10-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f10-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f11-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "unsupported",
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f11-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f12-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f12-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates",
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f13-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f13-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f14-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f14-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   }
+  ],
+  [
+   {
+    "id": "s-p01-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p01-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p01-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p02-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p03-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p04-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p05-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p06-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p07-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p08-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p09-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p10-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric",
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p11-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p12-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region",
+     "breakdown"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-p14-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-10-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-01-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-05-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "technician"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-period",
+    "domain": "sentiment",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-FIL-08-other",
+    "domain": "sentiment",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-14-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-03-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-02-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "technician"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-20-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "metric"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-09-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-15-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-period",
+    "domain": "reporting",
+    "role": "period",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "r-FIL-07-other",
+    "domain": "reporting",
+    "role": "other",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "account",
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f02-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f02-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f03-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f03-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f04-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f04-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f05-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f05-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f06-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f06-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f07-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f07-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f08-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f08-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f09-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f09-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f10-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f10-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f11-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "region",
+     "unsupported"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f11-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f12-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f12-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f13-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f13-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "horizon"
+    ],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f14-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f14-bad",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "mismatch",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "slice"
+    ],
+    "error_class": null,
+    "lost": []
+   }
+  ]
+ ]
+}

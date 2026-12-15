@@ -1905,3 +1905,13 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 
 
 *2026-12-14 (session D14b). In the L-74 update above, "the ADR-130 gate is amended and pre-registered, not run", the sentence on what a pass would mean ("so a pass will say the new reading is not worse than production on those, not that the check is good", and the point after it on the weaknesses a pass leaves): assistant-drafted; owner-confirmed 2026-12-15.*
+
+### L-74 update — the ADR-130 gate ran: B fails, the fallback C passes (2026-12-14)
+*2026-12-14 (session D14b; assistant-drafted.)* The confirmation gate ran as pre-registered and amended: `qa_interp_v2` and the candidates on the same pairs, k = 3, scored by the committed `gate.py`. Records: `evals/results/adr130/gate/summary.md`.
+- **B = `qa_interp_v4` fails (a):** 2 false rejects among the 19 answer correct pairs in every run (limit 1). It met (c) (55 correct-reason catches against `v2`'s 53) and the forecast check, at the floor on catches (27 against 29).
+- **C = `qa_interp_v4c` passes:** (a) 0, 0 and 0; (c) 52 against 53 (floor 51); forecast 35 catches against 29 and 6 false rejects against 5. The default moves to `qa_interp_v4c`. Nothing is deployed.
+- **The claim rule:** no record may say the check catches wrong period kinds. B caught 16, 17 and 17 of 24 (the rule needs 21 in every run), and B didn't ship.
+- **What C gives up:** it has no period in its reading and is told not to judge one. On the same pairs `v2` caught 49 of 72 wrong periods for the right reason; C was not run on them. Dates are still checked in code (`period_matches_definition`); a wrong kind of period is now judged by nothing.
+- **Still weak:** wrong sentiment fields, 22 of 42 caught by C (`v2` 23). Sentiment trend, example and bucket fields have no rules.
+- **Two texts now overstate the check, neither edited here; both need the owner's call before a deploy:** data dictionary §6 rule 8's ADR-130 note ("a wrong *kind* is judged by the advisory interpretation check"), and the legend's "comparing your question with the "Interpreted as" line", which shows dates C doesn't look at.
+- **Disclosures:** not blind. Paired, but C ran after B and wasn't interleaved with `v2`. The criteria were amended after the development results. The run used the paid key. Three network drops stopped the harness; each call was re-made at least 10 minutes later, with partial results visible by then and everything frozen.

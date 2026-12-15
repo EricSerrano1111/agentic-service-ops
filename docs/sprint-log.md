@@ -1538,6 +1538,13 @@ disclosed difference from the evaluated system).
 
 ---
 
+*2026-12-14 (session D14b; owner rulings dated 2026-12-15; assistant-drafted.)* **ADR-130's gate ran: B failed (a), the fallback `qa_interp_v4c` passed. Nothing is deployed.**
+- **Owner-decided, before any confirmation call:** D14a's readings confirmed; the run on the paid key; ceiling 1,050 (was 960); no per-day stop; `run.py` changed and re-frozen; after the gate, results first (B1), then the default and its tests (B2).
+- **Result:** B 2 of 19 false rejects in each run (limit 1). C passes all three checks. 837 requests, 828 scored calls, $0.5531 at list price.
+- **Not covered by the plan:** three network `ReadError`s that the client classes as rejected requests, handled as A1's transport losses. The classification in `packages/llm` is worth fixing outside a frozen run.
+- **Next, before a deploy:** the owner's call on the legend's "Interpreted as" wording and §6 rule 8's note, which assume the check still judges the period.
+- **Records:** `evals/results/adr130/gate/summary.md`, L-74, ADR-130's Status cell.
+
 ## Cumulative Summary
 *(fill in progressively — one line per sprint, for a fast look-back when writing the evaluation report and final presentation)*
 

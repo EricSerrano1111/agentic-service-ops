@@ -141,7 +141,7 @@
 | 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
 | 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — in effect (deployed 2026-12-14) |
 | 129 | The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part) | Accepted |
-| 130 | The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment) | Accepted — not yet in effect (build and gate pending) |
+| 130 | The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment) | Accepted — built and gate passed (2026-12-14, C); not yet deployed |
 
 ---
 

@@ -1,5 +1,6 @@
 {
  "adr": "ADR-130",
+ "freeze_ended": "2026-12-14: the gate is decided (B fails, C passes) and the freeze ends with commit B1, the commit that adds this note. The hashes below are the files as the confirmation runs used them.",
  "model": "gemini-3.5-flash-lite",
  "thinking_level": "minimal",
  "files": {
