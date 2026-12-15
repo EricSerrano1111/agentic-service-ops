@@ -89,6 +89,14 @@ The summary table (`docs/sprint-log.md`, "Cumulative Summary") ends at Sprint 6;
 
 *2026-12-15 (session D15a; assistant-drafted.)* **Done in PR #117 (closes on deploy):** L-108, L-109 and L-110, and the `robots.txt` item above (`web/public/robots.txt`, with `X-Robots-Tag: noindex` on HTML). **Still to do:** F-22, F-26, F-32, F-33, F-34, F-35, F-42, and the optional F-36. The line numbers cited for L-108 to L-110 above had moved by then (`app.py:809-810`, `interpret.py:42`); they are not edited.
 
+*2026-12-15 (session D15; assistant-drafted.)* **Deployed:** L-108, L-109 and L-110, and the `robots.txt` item, are live in build `669a7545-0abd-45ab-9384-726d2d08b5a5` (`docs/deploy-window-log.md`, 2026-12-15); the limitations are closed by dated notes in the evaluation report (L-109's wording gap stays open).
+
+**Add to this list (owner-decided 2026-12-15; found at the D15 deploy):** the legend's "not run" example in the UI (data dictionary §6 rule 10: "no check was needed, for example because the question was declined or needed clarifying") is inaccurate. A decline for an unsupported measure runs the check (M10: `faithful: true`, three calls); the check is skipped for period declines, out-of-scope questions and questions too ambiguous to route. Change the legend's example (and its exact-text test, `web/tests/journey.test.mjs`) with the next UI batch. *Assistant's addition, for the owner to accept or not:* a clarification that reaches a specialist also ran the check in the owner's demo (a request with route `reporting` and three model calls had a QA verdict and an interpretation result, inferred from the log counts), so "or needed clarifying" is wrong for that case too. Not changed in the UI here.
+
+*2026-12-15 (D15; assistant-drafted; owner-confirmed 2026-12-15.)* **The clarification addition stands.** The assistant's addition above (a clarification that reaches a specialist also runs the interpretation check) is owner-confirmed, so the legend's "or needed clarifying" is wrong for that case as well as for a decline for an unsupported measure. Add "or needed clarifying" to the legend change above. Evidence: the 2026-10-28 deploy-window entry (`docs/deploy-window-log.md`, Q8): a clarification on which QA ran, with a third model call, QA's task kind `decline`, and the advisory interpretation check run (`faithful=False`, `differs_in=dates` under the earlier prompt; the verdict stayed `pass`). The D15 demo's counts are consistent with it and are not the evidence. The UI is unchanged.
+
+**Standing rule for the next batch (owner-decided 2026-12-15, after the D15 session's mistaken `gh api` write):** GitHub API reads use `gh api --method GET`; no tool outside the session's listed reads.
+
 ## Close-out
 
 *2026-12-08 (owner-decided 2026-12-06; assistant-drafted).*
