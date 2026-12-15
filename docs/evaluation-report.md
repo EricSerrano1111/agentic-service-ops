@@ -859,6 +859,8 @@ build are appended here as they are found (CLAUDE.md).
 
 *2026-12-09 (session D11b; assistant-drafted.)* **Resolved in code by ADR-128; closes on deploy.** "In August" with no year is now a `named` month resolved by code (most recent occurrence starting on or before the as-of date); the gate passed on 2026-12-09 (`evals/results/adr128/gate/summary.md`). The deployed system is unchanged until the deploy session, so this entry stays open until then (see L-113).
 
+*2026-12-15 (session D15; owner-decided 2026-12-15; assistant-drafted.)* **Closed 2026-12-15: deployed 2026-12-14 (D12, build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`).** Live: "How was sentiment in August?" read as the named month 2026-08-01 to 2026-08-30 on 2026-12-14 (D12's L10) and again on 2026-12-15 (D15's M5); `docs/deploy-window-log.md`. The earlier text of this entry is unchanged.
+
 **Closing note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted).** **Closed 2026-12-14: fixed (ADR-128) and deployed (build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`); live check L10 met.** "How was sentiment in August?" was answered for 2026-08-01 to 2026-08-30, "trimmed: the data covers 2023-09-04 to 2026-08-30" (decision 6: a month named without a year is its most recent occurrence that starts on or before the as-of date), with the trim sentence, 173 comments equal to the figures computed before the question was asked, and `qa_status` verified. The gate's scores are in the L-113 closing note. Records: `docs/deploy-window-log.md`, 2026-12-14; `evals/results/deploy/2026-12-14/`.
 
 ### L-39 — The sentiment parse set is small and shares an author with the prompt (2026-10-01)
@@ -1548,6 +1550,8 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Update 2026-12-09 (assistant-drafted):** the fix is decided in ADR-128 (owner-decided 2026-12-09): a backwards range is declined and the decline shows both dates. Not built; the entry stays open.
 
 *2026-12-09 (session D11b; assistant-drafted.)* **Resolved in code by ADR-128; closes on deploy.** A backwards range is now declined with `range_backwards` and a message that shows both dates, not reordered; the gate passed on 2026-12-09 (`evals/results/adr128/gate/summary.md`). The deployed system is unchanged until the deploy session, so this entry stays open until then (see L-113).
+
+*2026-12-15 (session D15; owner-decided 2026-12-15; assistant-drafted.)* **Closed 2026-12-15: deployed 2026-12-14 (D12, build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`).** Live: "What was SLA compliance from August 2026 to January 2026?" was declined with `range_backwards`, the text showing both dates, on 2026-12-14 (D12's L5) and again on 2026-12-15 (D15's M6); `docs/deploy-window-log.md`. The earlier text of this entry is unchanged.
 
 **Closing note 2026-12-14 (D12 deploy; owner-decided 2026-12-14; assistant-drafted).** **Closed 2026-12-14: fixed (ADR-128) and deployed (build `4c2d5f3f-65c8-4ae1-931b-bf2c0b4486d4`, commit `41a511b1403eec2d3fc9f6b861a1b9892f7dd0a4`); live check L5 met.** "What was SLA compliance from August 2026 to January 2026?" is declined (`not_available`, no figures), the text shows both dates ("the question asks for 2026-08-01 to 2026-01-31") and the Period reads "2026-08-01 to 2026-01-31 (end before start)". The range is no longer reordered. The gate's scores are in the L-113 closing note. Records: `docs/deploy-window-log.md`, 2026-12-14.
 
