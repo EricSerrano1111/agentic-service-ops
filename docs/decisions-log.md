@@ -142,6 +142,9 @@
 | 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — in effect (deployed 2026-12-14) |
 | 129 | The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part) | Accepted |
 | 130 | The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment) | Accepted — in effect (deployed 2026-12-15) |
+| 131 | The sentiment span cap follows the data window (closes L-114) | Accepted — not yet in effect |
+| 132 | Remove Editor from the default compute service account (or record why not) | Accepted — not yet in effect |
+| 133 | A "Data and models" page | Accepted — not yet in effect (fixed strings await owner review) |
 
 ---
 
@@ -4688,3 +4691,162 @@ After a start, one question through the gateway confirms the data path before th
 *2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b after the gate). **Rulings on the result.** The three `ReadError` reruns are accepted under A1: transport errors are explicitly covered, and none had returned a result. The test stub change (4 lines rather than 1) is accepted. Because C shipped, the legend's "Interpretation check" lines (data dictionary §6 rule 10) and rule 8's ADR-130 note are amended by dated notes: the check doesn't judge the period, and a wrong kind is caught by no check. Roadmap: L-74.*
 
 *2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b). The legend's "Interpretation check" line is amended again (data dictionary §6 rule 10): the period is not judged for questions about past figures or customer feedback; for a forecast it is.*
+
+### ADR-131 — The sentiment span cap follows the data window (closes L-114)
+**Date:** 2026-12-15. **Status:** Accepted — not yet in effect (build and deploy pending). *Owner-decided 2026-12-15 (the D16 spec); assistant-drafted. Facts read in session D16. Two of them change the spec's context and one fills its decision; each is marked "Fill".*
+
+**Context:**
+- **Where the cap lives.** `MAX_SPAN_DAYS = 731` is defined at `packages/schemas/src/schemas/sentiment.py:25` and exported at `packages/schemas/src/schemas/__init__.py:104, 209`. It is enforced once, in `parse_scope` (`services/mcp_feedback/src/mcp_feedback/server.py:109-114`, error kind `span_too_long`), which both tools reach through `scope_of` (`:249-250`).
+- **No copy in code.** No other service imports it. The sentiment agent maps any tool rejection to `invalid_range` (`services/agent_sentiment/src/agent_sentiment/executor.py:262-270`) and has no span rule. QA's `resolved_range`, `expected_bucket` and `recompute` have none (`services/agent_qa/src/agent_qa/sentiment.py:74-146`); QA reads the database directly. The gateway's message is generic (`services/api_gateway/src/api_gateway/app.py:49-52`). **The two-year rule is copied in documents only:** `docs/security-model.md:168`, data dictionary §6 build choice (e) (`:481`) and L-114.
+- **Why it exists (Fill; changes the spec's context).** **No ADR or note records a reason.** It arrived in commit `eaf8329` (2026-10-01), the ADR-067 build, which gives no reason for it. ADR-067's latency control is a different cap: **250 comments scored per request** (its Decision, second bullet; its Consequences). The span cap was first listed as an input-validation control in the security model (2026-10-04). The spec's line "set for on-demand scoring latency" is not supported by any record and is not repeated here.
+- **On-demand (local) mode is already bounded by the scoring cap.** `ensure_scored` scores at most `score_cap` (250) comments per request, newest first, and the answer carries the coverage line when it is partial (`server.py:208-214`; `services/agent_sentiment/src/agent_sentiment/render.py:59-63, 103-104`). A longer range there costs no more scoring than a short one with the same number of unscored comments.
+- **Deployed mode never scores.** `stored_only` (ADR-100) reads stored predictions and fails closed on a gap (`predictions_incomplete`). Measured with predictions stored, 2026-10-01, local Docker (no Cloud Run measurement): **0.05 to 1.0 s**, 0.05 s for the largest timed range, 736 comments (`evals/results/sentiment/2026-10-01_mcp_feedback_live/summary.md:23-30`; `docs/sprint-log.md:353`). **The full window (7,521 comments) was never timed as one request;** the build's live check records it. The statement timeout of 10 s on every server's database connection also bounds a slow query (`docs/security-model.md:169`).
+- **The window is 1,092 days, not about 1,090 or 1,091 (Fill).** 2023-09-04 to 2026-08-30 inclusive (`packages/schemas/src/schemas/reporting.py:54-55`); L-114 says "about 1,090 days" and `tests/integration/test_mcp_feedback_stored_only.py:36` says 1,091. Both are off; the ADR uses 1,092. The window also has an override with its own startup check (`services/mcp_feedback/src/mcp_feedback/config.py:106`), so a constant that copies its length would go stale.
+- **What a full-window answer holds.**
+  - **36 monthly buckets** (2023-09 to 2026-08), 12 if quarterly. They sit in the data part (`summary.buckets`); the renderer prints none of them. It prints one counts line, one flagged line and one trend line that names the latest bucket and the span of the earlier ones (`render.py:71-97, 100-142`). The text is as long as any other sentiment answer.
+  - **No length limit is near.** A 36-bucket summary serialises to 4,641 bytes (measured with the schema, no model); QA's payload limit is 200,000 bytes (`services/agent_qa/src/agent_qa/executor.py:52`) and the answer text limit is 20,000 characters (`packages/schemas/src/schemas/verification.py:34`). `MAX_CHECKS = 40` counts QA's named check results, not buckets.
+  - **QA compares every bucket** with its own recompute (`_check_figures`, `services/agent_qa/src/agent_qa/sentiment.py:278-288`) and recomputes the trend from them. 36 buckets are a longer list, not a different check.
+- **L-114's entry** (`docs/evaluation-report.md:1883-1890`): "A sentiment question longer than two years is refused, including the full history (2026-12-09)". Its fix line: "raise the cap, or decline with the data's range. Either changes answers and needs its own decision and gate." Status: open.
+- **Why now.** "Full history" resolves to the whole effective window (ADR-128, §6 rule 2) and is refused with the gateway's generic message. The question is the natural one for FR-07's trend.
+
+**Decision:**
+1. **`parse_scope` no longer refuses a range for its length.** The window check (`outside_window`, `server.py:115-121`) stays, and it already bounds every accepted range at the window's length. `MAX_SPAN_DAYS` and its export are deleted; nothing else uses them.
+   - **Fill (the spec allowed "at least the window's length, or removed for `stored_only`, whichever the facts support").** The facts support removal in **both** modes, because:
+     - a cap of at least 1,092 days is redundant with the window check;
+     - `parse_scope` is a pure function that takes no mode, so a `stored_only`-only rule needs a new parameter threaded through it;
+     - the cap bounds no latency in on-demand mode (the scoring cap does);
+     - keeping 731 locally would make the same question answer differently on the local stack and the deployed one.
+   - If the owner prefers the narrower reading, `stored_only` only, the cost is one parameter on `parse_scope`, local still refusing the full history, and the unit tests that pin 731 staying as they are.
+2. **On-demand mode keeps its scoring cap of 250 per request,** newest first, with the coverage line on a partial answer. No change.
+3. **QA's checks are unchanged.** The facts show no mirrored copy of the rule.
+4. **No change** to the sentiment agent, the renderer, the gateway message or any prompt. The parse prompts and `period_matches_definition` are not touched, so no gate is needed.
+
+**Check (no model involved):**
+1. **Unit tests** (`services/mcp_feedback/tests/test_mcp_feedback.py`): a range longer than two years is accepted (the case at `:227` becomes an acceptance case; `test_span_of_exactly_731_days_is_allowed` at `:239` becomes "the whole window is allowed"). The log test at `:505-517`, which uses the full window as its `span_too_long` example, takes a different rejected input (an outside-window range) and asserts the other kinds as before.
+2. **Integration, runs in CI** (CI's database is loaded with the generated data but holds no real predictions): a throwaway model version scored over the whole window by `HashClassifier` with a cap of at least 7,521 (the pattern in `tests/integration/test_mcp_feedback_stored_only.py`: a `throwaway` fixture that deletes its rows), then `stored_only` returns the full-window summary. Its counts, shares, flagged count and 36 buckets equal an independent SQL count. A range of more than two years is accepted in `stored_only`.
+3. **Integration, local only** (needs the real stored predictions, so it skips in CI): the existing `lazy` against `stored_only` equivalence test (`QUESTIONS` at `:39-49`) uses the full window in place of its two halves (`:36-38`); a `monthly-full-window-trend` case beside `monthly-two-years-trend` in `tests/integration/test_qa_sentiment_agrees.py:233` shows QA's recompute equal to the server's result. **State this plainly in the build: QA's verification of the full window is a local and live-check test, not a CI one.**
+4. **Live check in the deploy session:** "What was customer sentiment over the full history?" is answered, `qa_status` is `verified`, the counts equal an independent count read as the owner, and the request's server time is recorded (the first full-window stored read).
+
+**Alternatives considered:**
+- *Raise the cap to 1,092.* Rejected: a copy of the window's length that the window override can outdate, and redundant with the window check.
+- *Decline with the data's range* (L-114's second option). Rejected: the question is answerable, and ADR-128 already trims requested ranges to the data and says so.
+- *Split into two calls and merge.* Rejected: the merge would sit outside the tool, and QA recomputes one range.
+- *Keep 731 for on-demand mode.* Not chosen (Decision 1); it is the owner's call.
+
+**Required against portfolio value.** Required for correctness: an advertised question (trend over all history) fails with a generic refusal. Small.
+
+**Consequences:**
+- **L-114 closes on deploy** (a dated note then). Until then the cap stands and the refusal is unchanged.
+- **The build changes:** `server.py:103, 109-114` (the docstring and the check) and its `MAX_SPAN_DAYS` import (`:34`); `schemas/sentiment.py:25` and `schemas/__init__.py:104, 209`; the tests above. Dated notes at build: `docs/security-model.md:168` (the "Date span at most 731 days" row becomes "range inside the dataset window"; **a change to a listed validation control, so it is a security-model note, not a silent edit**) and data dictionary §6 build choice (e).
+- Not edited here: L-114's entry (a dated note points to this ADR), §6 build choice (e), the security model.
+
+### ADR-132 — Remove Editor from the default compute service account (or record why not)
+**Date:** 2026-12-15. **Status:** Accepted — not yet in effect (the owner runs the removal in the deploy session). *Owner-decided 2026-12-15 (the D16 spec); assistant-drafted. Facts read on 2026-12-15 with read verbs only (`describe`, `list`, `get-iam-policy`, `logging read`).*
+
+**Context:**
+- **The open item.** "Review the default compute service account's project-level Editor role" was committed as 6.5 housekeeping (ADR-113; `docs/sprint-log.md:1080, 1243, 1443`) and is still open: the 6.5 row says "Not recorded as done" (`docs/sprint-log.md:1575`). `docs/production-grade-audit.md` carries it under item 9's hardening items (`:215`) and again as unchanged (`:301`). `docs/deploy-window-log.md:16` (2026-10-08): "holds `roles/editor`. Nothing here runs as it." The security model's `verify.py` checks that the two first services don't run as it (`docs/security-model.md:211`).
+- **Every project-level binding** (`gcloud projects get-iam-policy a2a-agentic-service-ops-gcp`, 2026-12-15; project number `587647038690`; the owner's address is shown as "owner account"):
+
+  | Role | Members |
+  |---|---|
+  | `roles/editor` | `587647038690-compute@developer.gserviceaccount.com` |
+  | `roles/owner` | owner account |
+  | `roles/run.developer` | `build-deploy@…` |
+  | `roles/logging.logWriter` | `build-deploy@…` |
+  | `roles/cloudsql.viewer` | `build-deploy@…` |
+  | `roles/cloudsql.client` | `run-forecast@…`, `run-qa@…`, `run-reporting@…`, `run-sentiment@…` |
+  | `roles/cloudbuild.builds.builder` | `587647038690@cloudbuild.gserviceaccount.com` (the legacy Cloud Build account) |
+  | `roles/secretmanager.admin` | `service-587647038690@gcp-sa-cloudbuild.iam.gserviceaccount.com`, **conditional**: `request.time < 2026-10-08T18:43:58Z` (title `cloudbuild-connection-setup`), so expired |
+  | `roles/artifactregistry.serviceAgent`, `roles/cloudbuild.serviceAgent`, `roles/containerregistry.ServiceAgent`, `roles/pubsub.serviceAgent`, `roles/run.serviceAgent` | the matching Google-managed service agents |
+
+  No `auditConfigs` are set, so Data Access audit logs are off.
+- **Bindings on the default compute account:** exactly one, `roles/editor`. **`roles/editor` or `roles/owner` is held by two principals:** the compute account (Editor) and the owner account (Owner). Nothing else holds either.
+- **Resource-level bindings naming the compute account: none.** Checked on the account's own policy (empty), the 12 secrets, the six Cloud Run services and the Artifact Registry repository `agentic-service-ops` (its only binding is `roles/artifactregistry.writer` for `build-deploy`).
+- **What runs as it: nothing found.**
+  - **Cloud Run services:** each of the six has its own account: `ops-forecast` as `run-forecast`, `ops-gateway` as `run-gateway`, `ops-orchestrator` as `run-orchestrator`, `ops-qa` as `run-qa`, `ops-reporting` as `run-reporting`, `ops-sentiment` as `run-sentiment`. There are no Cloud Run jobs.
+  - **Builds:** the last 50 in `us-central1` are 15 builds, all as `build-deploy`; the global region has none. The trigger `deploy-reporting-slice` is `disabled: true` and names `build-deploy`.
+  - **Other products:** Cloud Functions, Cloud Scheduler and Compute Engine are **not enabled** on the project (reported, not enabled; the CLI's offer to enable them was declined, and a later read confirmed none is enabled). App Engine: no application. Vertex AI (enabled): 0 endpoints and 0 custom jobs in `us-central1`.
+  - **Audit log:** `logging read` of Admin Activity entries whose principal is the compute account, `--freshness=400d`, returns **none**. The same query for `build-deploy` returns entries today (so the filter works), and the project's oldest entry is `CreateProject` on 2026-09-24, so 400 days covers the whole project. Limit: Data Access logs are off, so this shows no administrative use, not no data-plane use. The inventory above is the primary evidence.
+- **The 6.5 audit's wording** is quoted in Context's first bullet: an open hardening item, "IAM only, no service redeploy, the cheapest security fix left" (`docs/decisions-log.md:3818`).
+- Observations, **not decided here:** the expired conditional `secretmanager.admin` binding is still in the policy; the legacy Cloud Build account holds `roles/cloudbuild.builds.builder` and no build ran as it; `probe-noauth` has no bindings by design; the account `ais-gemini-key-…@587647038690.iam.gserviceaccount.com` (the AI Studio key's) holds no project role.
+
+**Decision (the stop condition did not fire: nothing runs as the account):**
+1. **Remove `roles/editor` from the default compute service account** at the project. **Keep the account itself:** deleting it can break other Google services.
+2. **The owner runs it in the deploy session, at `!` (Git Bash), before the build,** under ADR-127's rule (literal project id, no shell variables, a read-back, not the return code):
+   ```
+   gcloud projects remove-iam-policy-binding a2a-agentic-service-ops-gcp --member="serviceAccount:587647038690-compute@developer.gserviceaccount.com" --role="roles/editor" --quiet
+   ```
+   Read-back (expects no `roles/editor` row):
+   ```
+   gcloud projects get-iam-policy a2a-agentic-service-ops-gcp --flatten="bindings[].members" --filter="bindings.members:587647038690-compute@developer.gserviceaccount.com" --format="table(bindings.role)"
+   ```
+3. **Rollback, one command:**
+   ```
+   gcloud projects add-iam-policy-binding a2a-agentic-service-ops-gcp --member="serviceAccount:587647038690-compute@developer.gserviceaccount.com" --role="roles/editor" --quiet
+   ```
+4. **Proof that nothing depended on it:** because the removal comes **before** the build, the session's build `SUCCESS` and `verify.py` passing (35 PASS, 0 FAIL) are the evidence. If either fails with a permission error, run the rollback and record what asked for it.
+5. **A read in the deploy session, not done here:** `gcloud builds get-default-service-account`, because a manual `gcloud builds submit` with no `--service-account` would run as the project's default build account. If that is the compute account, it also loses Editor, which is intended; the pipeline always names `build-deploy`.
+
+**Alternatives considered:**
+- *Replace Editor with narrower roles.* Not needed: nothing runs as it, so it needs none.
+- *Delete the account.* Rejected: it can break other Google services, and removing the binding gives the same security result.
+- *Leave it and record why.* Rejected: the facts give no reason.
+
+**Required against portfolio value.** Required: least privilege is a claim the project makes (the security model), and this was the open audit item. IAM only; no service redeploy; no code change.
+
+**Consequences:**
+- When run, a dated note under the audit item and the sprint log records the read-back and the build id. Until then it stays open, and the audit and sprint log notes written with this ADR say so.
+- The two observations above stay open and unowned until the owner rules on them.
+
+### ADR-133 — A "Data and models" page
+**Date:** 2026-12-15. **Status:** Accepted — not yet in effect (build and deploy pending; **the fixed strings in data dictionary §6 rule 12 are awaiting owner review**). *Owner-decided 2026-12-15 (the D16 spec); assistant-drafted.*
+
+**Context:**
+- The results page (ADR-117 item 4; §6 rule 11) shows the evaluation's figures. Nothing on the site says what the data is, who can read what, or what each model does, in one place with its sources. The FAQ and How it works pages say part of it in prose.
+- The results page's pattern is reusable: `scripts/build_results_data.py` writes `web/data/results.json` from committed files, each figure carrying its source path, SHA-256, locator and scope (`--check` fails on a stale file); `tests/unit/test_results_data.py` re-reads every source without the script's own readers; `web/app/results/page.jsx` renders and computes nothing but bar widths; the nav is `web/app/components/SiteHeader.jsx:6-11`; the gateway serves any export page at `/<page>/` (`trailingSlash`, `app.py:350-351`), and the CSP hashes are taken over every `*.html` at image build (`csp.py` `scan`), so a new page needs no gateway change.
+- **A new page does not contradict a locked decision:** ADR-117's page list is a scope, not a limit, and ADR-127 lifted the freeze. Changed paths are under `web/**`, so the build session's merge will start no deploy while the trigger is disabled.
+- **Owner rule (2026-12-06): no internal IDs in any text the page shows.** The existing results page does show one ("ADR-116" in a fixed tag) and names such as `route_v6`; that predates the rule's use for this page and is **not changed here**. The new page's tests enforce the rule.
+
+**Decision:**
+A static page `/data-and-models/`, built as the results page is.
+1. **Data.** `web/data/data_models.json`, written by `scripts/build_data_models_data.py` from committed files (`--check` as before), committed. **Every figure** carries its source path, its SHA-256, a locator and a scope tag. **The UI computes nothing.** A figure with no committed source is not used.
+2. **Locators:** a JSON pointer; an exact quoted line (for a Markdown, Python or YAML file); a stated count; and, new, **a derived locator** for the access section, which imports `db_models.access_matrix` and records the file's hash. The checks that look up a check result by its `id` record the pointer they found, and the tests find it again.
+3. **Hashing.** A file's SHA-256 with line endings normalised, **except** three files that change for other reasons, hashed over the quoted line instead (rule 11's treatment of the living documents): `docs/data-dictionary.md` (new to this treatment; the only source for the reference-table counts), `packages/schemas/src/schemas/reporting.py` and `deploy/trigger_full.yaml`.
+4. **Nav:** a "Data and models" link beside "Evaluation results".
+5. **No internal IDs in any shown text,** enforced by a test over every string the page renders (the JSON's text and label fields and the page's fixed strings): none matches `ADR`, `L-<n>`, `R-<n>`, `F<n>`, `FR-<n>`. Check ids such as `C-trend` appear only in locators, which are not shown as text. Source paths are shown in small type and must not carry such a number.
+6. **Sections and their sources.** (Figures: source path, then locator. The page shows the value in plain words.)
+
+   **1. The data.** First line: the synthetic notice (a fixed string).
+   - *Window and size:* 2023-09-04 to 2026-08-30, 1,092 days, 156 weeks. `packages/schemas/src/schemas/reporting.py`, the two quoted lines `DATASET_WINDOW_START = …` and `DATASET_WINDOW_END = …` (`:54-55`); the days and weeks are computed by the script.
+   - *Row counts, seven tables:* accounts 50, locations 197, service requests 20,230, completed-request archive 18,063, incidents 2,067, feedback comments 7,521, plus the answer key's tables. `data/generator/validation/2026-10-08/report.json`, `/meta/rows/<table>`.
+   - *Four reference tables the report lacks:* contacts 198, technicians 32, technician skills 63, internal users 15. **Only source: the "Realised" line of `docs/data-dictionary.md` (§6, "Dataset scale targets"),** an exact quoted line, line-hashed. **The same counts also appear in `docs/deploy-window-log.md:32` for the deployed load,** so the page may say the deployed database was loaded from the same generator output.
+   - *How it was made:* seed 20260923 (`data/generator/corpus/provenance.json`, `/master_seed`); the comments written by `gemini-3.5-flash-lite` and checked by `gemma-4-31b-it` (`/models/generator`, `/models/judge`); 13,184 accepted and 6,315 rejected (`/accepted`, `/rejected`).
+   - *Designed against recovered,* `data/generator/validation/2026-10-08/report.json`, the check with that `id`, `/value` and the designed value in its `/tolerance`: growth `C-trend` (8.5% against 8%); seasonality `C-season` (peak-to-trough 0.39 against 0.42); noise `C-noise` (11.7% weekly residual, designed 8% to 13%); the three planted anomalies `D-regional` (z 3.53, designed at least 3), `D-account` (93% drop at account level, designed at least 80%) and `D-billing` (150 surcharged invoices inside the window and 0 outside).
+   - *Sentiment mix:* `B-sent-positive`, `-neutral`, `-negative`, `-mixed` (50.2%, 22.4%, 19.6%, 7.8%, each designed 50, 22, 20, 8 within 1.5 points).
+
+   **2. Who can read what.** Computed by the script from `packages/db_models/src/db_models/access_matrix.py` (the executable matrix that `tests/unit/test_access_matrix.py` ties to §7), not written by hand.
+   - Four **runtime** agents (reporting, sentiment, forecast, QA), each with the tables it reads in full, the tables it reads by column (the columns named), and its one write (sentiment's own predictions). The offline roles are not shown, and a fixed string says so.
+   - **Claims, each a template whose truth the script asserts at build (the build fails if the matrix no longer says it):** (a) no agent can read the table of customer contacts; (b) the sentiment agent can't read star ratings, the true labels or the generator's settings; (c) QA can't read the true labels or the generator's settings. *Wording of (a): "customer contact details" means the contacts table (names, phone numbers, email addresses). Site street addresses are in the locations table, which the reporting and QA agents read. The claim is not worded wider than the table.*
+
+   **3. The models.**
+   - **Language model:** `gemini-3.5-flash-lite` for the orchestrator, specialist and QA roles (`deploy/trigger_full.yaml`, the three `_GEMINI_MODEL_*` lines, `:51-53`, line-hashed). Role (fixed string): routes the question and reads it into a structured request, and does the interpretation check's second reading. **It never writes a figure or a date.**
+   - **Sentiment classifier:** `google-bert/bert-base-uncased` fine-tuned (`ml/sentiment/artifacts/bert_v1.manifest.json`, `/model_id`). Macro-F1 on the 1,128 held-out test comments, 0.9713, against 0.9431 for a TF-IDF and logistic-regression baseline (`evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json`, `/macro_f1`, `/n`; `evals/results/sentiment/2026-10-01_baselines/tfidf_logreg.test.metrics.json`, `/macro_f1`). Calibration: temperature scaling, calibration error 0.0106 before and 0.0094 after (`/calibration/ece_raw`, `/ece_calibrated`). Review threshold 0.8408 (manifest `/calibration/threshold`): comments below it are flagged for human review. **Flagged share: 1.4% of the test comments, 16 of 1,128** (`/calibration/flag_rate`, `/n_flagged`), with 98.7% accuracy on the unflagged and 50% on the flagged (`/accuracy_unflagged`, `/accuracy_flagged`). Caveat: scored on synthetic labels.
+   - **Volume forecast** (`ml/forecast/artifacts/volume_v2.manifest.json`, `/model/form`, put in plain words by a fixed string): a regression on the logarithm of weekly request counts with a trend, a yearly seasonal curve and a year-end effect, refit so unusual weeks pull it less. Holdout error over the last 26 weeks, 8.8% against 14.8% for a seasonal-naive forecast (`evals/results/forecast/2026-10-02_holdout/holdout.json`, `/models/loglinear_robust_v2/total/model/overall/mape`, `/baseline/overall/mape`, `/n`). **Served: 5 of 18** type-and-horizon combinations: the total at 1 to 4, 5 to 13 and 14 to 26 weeks, and installs and repairs at 5 to 13 (`/serving/slices`, `served`; the error shown for each is its `shown_error`).
+   - **QA** (fixed string): recalculates every figure with its own queries; the interpretation check is advisory.
+
+   **4. Caveats,** fixed strings (data dictionary §6 rule 12): synthetic data; synthetic training labels; the evaluation sets were generated; a link to the results page and the repository.
+7. **Tests, no model:** `tests/unit/test_data_models_data.py` (the results tests' shape: the byte-for-byte rebuild; every hash; every locator finds its value; the derived claims hold; no internal ID; every fixed string equals rule 12's), `web/tests/data_models.test.mjs` (the JSON's shape), and additions to `tests/unit/test_ui_source.py` (the nav link, the page uses the JSON and computes nothing, the strings equal rule 12's).
+
+**Dropped candidates (no committed source, not used):** a flagged share of the deployed system's stored predictions (54 of 7,521, `evals/results/sentiment/2026-10-01_mcp_feedback_live/summary.md:67`, is a committed line, but it covers comments the classifier was trained on; the held-out test share is the one shown, labelled as such); the generator's designed noise of "about 10.6% effective" (it is only in the data dictionary's prose; the tolerance band is shown instead); the sample human review of the comments (the committed spot-check file has no stated outcome); any figure about the deployed system's runtime behaviour.
+
+**Alternatives considered:**
+- *Write the page by hand.* Rejected: the owner's rule for the results page applies (every figure traces to a file under a test), and a hand-typed access section can drift from the matrix.
+- *Fold it into the FAQ or How it works.* Rejected: those pages are prose without sources.
+- *Include the offline roles.* Not chosen: they hold the answer key and read-only access for scripts on the owner's machine, and listing them invites a misreading of the runtime boundary.
+
+**Required against portfolio value.** **Portfolio value, not required.** Nothing in the system or the course needs it; it makes the data, the access boundary and the models checkable by a reader.
+
+**Consequences:**
+- The build is a separate session: the script, its tests, the JSON, the page, the nav link and §6 rule 12's tests. It touches `web/**`, so it ships with the next deploy.
+- §6 rule 12 is written with this ADR; **its fixed strings are drafts for the owner's review** and the build does not start before the owner confirms them.
+- A new source for any figure needs a decision of its own. The page says "synthetic" in its first line, and no figure on it describes real customers.
