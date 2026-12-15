@@ -50,9 +50,15 @@ def percent(share: str | None) -> str:
     return f"{value}%"
 
 
+def _comments(n: int) -> str:
+    """ "1 comment", "0 comments", "2 comments" (data dictionary section 6, "Answer text", note of
+    2026-12-15)."""
+    return f"{n:,} comment" + ("" if n == 1 else "s")
+
+
 def coverage_line(n_scored: int, n_comments: int) -> str:
     return (
-        f"Based on {n_scored:,} of {n_comments:,} comments in this range; the rest are still "
+        f"Based on {n_scored:,} of {_comments(n_comments)} in this range; the rest are still "
         "being scored, so the oldest period may be under-represented."
     )
 
@@ -111,10 +117,12 @@ def render_answer(answer: SentimentAnswer) -> str:
         parts = ", ".join(
             f"{label} {counts[label]:,} ({percent(shares[label])})" for label in SENTIMENT_LABELS
         )
-        lines.append(f"{s.n_scored:,} comments: {parts}.")
+        lines.append(f"{_comments(s.n_scored)}: {parts}.")
+        verb = "is" if s.flagged_count == 1 else "are"
         lines.append(
-            f"{s.flagged_count:,} comments ({percent(rate_string(s.flagged_count, s.n_scored))}) "
-            "are low-confidence and flagged for review."
+            f"{_comments(s.flagged_count)} "
+            f"({percent(rate_string(s.flagged_count, s.n_scored))}) "
+            f"{verb} low-confidence and flagged for review."
         )
     if answer.trend is not None:
         lines.extend(_trend_lines(answer.trend, s.bucket))

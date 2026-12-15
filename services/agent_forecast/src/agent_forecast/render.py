@@ -55,6 +55,12 @@ def _n(x: float) -> str:
     return f"{round(x):,}"
 
 
+def _requests(x: float) -> str:
+    """ "1 request", "2 requests", by the rounded count (data dictionary section 6, "Answer text",
+    note of 2026-12-15)."""
+    return f"{_n(x)} request" + ("" if round(x) == 1 else "s")
+
+
 def _pct(x: float) -> str:
     return f"{x:.1f}%"
 
@@ -79,12 +85,12 @@ def render_answer(a: ForecastAnswer) -> str:
     served = [w for w in a.weeks if w.served]
     for w in served:
         lines.append(
-            f"- Week of {w.week_start.isoformat()}: about {_n(w.point)} requests "
+            f"- Week of {w.week_start.isoformat()}: about {_requests(w.point)} "
             f"(80% range {_n(w.lo80)}-{_n(w.hi80)})"
         )
     if a.period_total is not None:
         lines.append(
-            f"Total over these {len(a.weeks)} weeks: about {_n(a.period_total)} requests, the sum "
+            f"Total over these {len(a.weeks)} weeks: about {_requests(a.period_total)}, the sum "
             "of the weekly forecasts; no range is given for a total."
         )
     elif len(a.weeks) > 1 and served and len(served) < len(a.weeks):
@@ -107,9 +113,10 @@ def render_answer(a: ForecastAnswer) -> str:
         lines.append(YEAR_END)
     if a.beyond_horizon_weeks and a.weeks:
         k = a.beyond_horizon_weeks
+        one = k == 1
         lines.append(
-            f"The remaining {k} week{'s' if k != 1 else ''} fall beyond the "
-            f"{MAX_HORIZON_WEEKS}-week forecast horizon and aren't forecast."
+            f"The remaining {k} week{'' if one else 's'} {'falls' if one else 'fall'} beyond the "
+            f"{MAX_HORIZON_WEEKS}-week forecast horizon and {'isn' if one else 'aren'}'t forecast."
         )
     if a.history:
         recent = ", ".join(f"{h.week_start.isoformat()}: {h.count:,}" for h in a.history)
