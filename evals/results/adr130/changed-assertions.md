@@ -44,3 +44,7 @@ Accepted and recorded as a changed assertion (owner-decided 2026-12-15).
 - After: that block with the two lines of its dated amendment in place of the ones they replace;
   an added assertion requires the amendment to replace exactly those two.
 - Why: records are append-only, so the dictionary keeps the old lines and adds the new ones.
+
+The same day, the legend was amended a second time. The test now takes the latest amendment's
+lines (before: the only amendment's). It still requires that the amendment replace exactly the
+"Interpretation check" bullet and the "not faithful" line.

@@ -1924,3 +1924,5 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - The thinking level is untested.
 - Any `v6` needs fresh confirmation material and its own gate.
 - Assistant's addition, not in the owner's list: B also accepted `all_time` for a question naming no period, on two decline pairs (`s-p10`, `s-p12`), in all three runs.
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted.)* The assistant's addition in the roadmap note above (B accepting `all_time` on `s-p10` and `s-p12`) is accepted as written.

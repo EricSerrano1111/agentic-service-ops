@@ -158,7 +158,7 @@ export const LEGEND = [
   },
   {
     term: `Interpretation check`,
-    text: `a second reading by a language model, comparing your question with the "Interpreted as" line, except for the period. It is advisory: it never blocks or changes an answer, and it can be wrong. No check confirms that the period matches your words (its dates are calculated from fixed rules), so compare the Period shown with what you meant.`,
+    text: `a second reading by a language model, comparing your question with the "Interpreted as" line. It is advisory: it never blocks or changes an answer, and it can be wrong. For questions about past figures or customer feedback, it doesn't judge the period, and no check confirms that the period matches your words (its dates are calculated from fixed rules), so compare the Period shown with what you meant.`,
     words: [
       `"faithful": the second reading agreed.`,
       `"not faithful": it read part of your question differently. Compare the "Interpreted as" line with what you meant.`,

@@ -704,6 +704,11 @@ Clicking an example fills the input and does not submit it. Each example is chec
 > - **Interpretation check:** a second reading by a language model, comparing your question with the "Interpreted as" line, except for the period. It is advisory: it never blocks or changes an answer, and it can be wrong. No check confirms that the period matches your words (its dates are calculated from fixed rules), so compare the Period shown with what you meant.
 >   - "not faithful": it read part of your question differently. Compare the "Interpreted as" line with what you meant.
 
+*2026-12-14 (ADR-130; owner-decided 2026-12-15, owner-approved wording; assistant-drafted.)* **Legend, amended again.** Supersedes the "Legend, amended" note above. A forecast's reading does carry its period and horizon, so the check judges them, and the earlier wording said it didn't. The two lines below replace only the "Interpretation check" bullet and its "not faithful" line in the legend block; the "not faithful" line is as the earlier note has it, and the rest of the legend is unchanged.
+
+> - **Interpretation check:** a second reading by a language model, comparing your question with the "Interpreted as" line. It is advisory: it never blocks or changes an answer, and it can be wrong. For questions about past figures or customer feedback, it doesn't judge the period, and no check confirms that the period matches your words (its dates are calculated from fixed rules), so compare the Period shown with what you meant.
+>   - "not faithful": it read part of your question differently. Compare the "Interpreted as" line with what you meant.
+
 **11. Evaluation results page (2026-10-29; ADR-117 item 4; owner-decided 2026-10-22; assistant-drafted).** The page `/results/` shows the evaluation's headline figures. **Every figure comes from `web/data/results.json`,** which `scripts/build_results_data.py` generates from committed result files and which is committed. Each entry carries:
 - the figure;
 - its source file's path;

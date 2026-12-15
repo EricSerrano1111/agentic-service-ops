@@ -354,8 +354,10 @@ def test_a_figure_not_from_the_evaluated_system_is_tagged_where_it_is_shown():
 
 def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
     """(title, [(term, text)], the interpretation words), from rule 10's quoted block, with the
-    lines of its dated amendment (ADR-130, `qa_interp_v4c`) in place of the ones they replace."""
-    original, amendment = rule(10).split("**Legend.**", 1)[1].split("**Legend, amended.**", 1)
+    lines of its latest dated amendment (ADR-130, `qa_interp_v4c`) in place of the ones they
+    replace. Each amendment restates every line that differs from the block."""
+    original, *amendments = rule(10).split("**Legend.**", 1)[1].split("**Legend, amended")
+    amendment = amendments[-1]
 
     def quoted(text: str) -> list[str]:
         return [line for line in text.splitlines() if line[:1] == ">"]
