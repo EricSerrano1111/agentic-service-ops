@@ -1,0 +1,59 @@
+{
+ "adr": "ADR-130",
+ "phase": "smoke",
+ "evidence": "observed",
+ "not_blind": "no set is blind; see ADR-130's gate",
+ "prompt": "qa_interp_v4c",
+ "prompt_sha": "41c00d8b2de4",
+ "reading_variant": "no_period",
+ "model": "gemini-3.5-flash-lite",
+ "thinking_level": "minimal",
+ "key": "free",
+ "as_of": "2026-08-30",
+ "k": 1,
+ "pairs_files": [
+  "evals/qa_interp/pairs_dev_v2.jsonl"
+ ],
+ "pairs_sha256": {
+  "evals/qa_interp/pairs_dev_v2.jsonl": "e5fce5281a33a136a42c853276434011ae3b9bcd09511d9689dac942eee71353"
+ },
+ "runs": [
+  [
+   {
+    "id": "r-dr24-ok",
+    "domain": "reporting",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "s-ds06-ok",
+    "domain": "sentiment",
+    "role": "correct",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": true,
+    "differs_in": [],
+    "error_class": null,
+    "lost": []
+   },
+   {
+    "id": "f-f01-ok",
+    "domain": "forecast",
+    "role": "forecast",
+    "label": "matches",
+    "outcome": "judged",
+    "faithful": false,
+    "differs_in": [
+     "dates"
+    ],
+    "error_class": null,
+    "lost": []
+   }
+  ]
+ ]
+}

@@ -1521,7 +1521,31 @@ disclosed difference from the evaluated system).
 - **Next:** the build prompt (`qa_interp_v4`, readings, harness and tests, development runs); then the gate, then the deploy.
 
 
+*2026-12-14 (session D14a; owner-decided 2026-12-14; assistant-drafted.)* **ADR-130 is built and partly developed. The prompts are not frozen and the gate is not pre-registered or run.** Nothing is deployed, the trigger stays disabled, no GCP state changed; 380 free-key requests.
+- **Built:** a reading per prompt, chosen by `QA_INTERP_PROMPT` (default still `qa_interp_v2`); `qa_interp_v4`, `v5` and the fallback `v4c`; the pair builder (`pairs_dev_v2`, `pairs_confirm_v2`); the harness and ADR-130 scoring; the chip relabel and legend (§6 rule 10 note).
+- **Owner rulings:** A1 to A3 (lost calls; `v4c` written now; the default stays `v2`); FIL-20 is a non-period decline item (answer correct pairs 19, decline 5); p10 to p12 each get one other-field pair (24, so (c) needs 20). Dated notes under ADR-130.
+- **Development, pass 1 (`v4`):** (a) 0 of 63 false rejects, met; (b) 43 of 63, (c) 48 of 66 (reporting 43 of 49, sentiment 5 of 17) and forecast catches 9 of 14, all not met.
+- **Pass 2 (`v5`, the one revision):** 110 of 223 pairs judged before the 380-request day limit. On the same pairs `v5` gives 81 right verdicts against `v4`'s 86: no improvement so far.
+- **Next:** the owner rules on which prompt B is and whether the gate is still worth running; pass 2 finishes in a later session; then the freeze and pre-registration. Records: `evals/results/adr130/dev/notes.md`.
+
+*2026-12-14 (session D14a; assistant-drafted.)* On the attribution of the entry above: only its "Owner rulings" line is owner-decided. The build, the results, `v5` and what comes next are the assistant's.
+
+*2026-12-14 (session D14a, continued; assistant-drafted.)* **ADR-130's gate is amended, frozen and pre-registered; no confirmation call has been made.** No model call since the development passes; nothing deployed.
+- **Owner-decided:** B is `qa_interp_v4`; `v5` rejected, its pass unfinished; the fallback stays `v4c`; the criteria amended after the development results (paired with `v2`, correct-reason catches, no-regression for (c) and forecast, (b) reported only); the sentiment category mapping; interleaved order; C's scope; D14b's ceiling 960 requests.
+- **Built for it:** paired scoring and the interleaved run in `evals/qa_interp/`; `v2`'s reading in the harness, byte-equal to the pinned pre-ADR-130 readings.
+- **Roadmap (not built, portfolio value):** sentiment rules for the interpretation check; testing a higher thinking level for it.
+- **Next:** D14b runs the gate from `evals/results/adr130/gate/plan.md`.
+
 ---
+
+*2026-12-14 (session D14b; owner rulings dated 2026-12-15; assistant-drafted.)* **ADR-130's gate ran: B failed (a), the fallback `qa_interp_v4c` passed. Nothing is deployed.**
+- **Owner-decided, before any confirmation call:** D14a's readings confirmed; the run on the paid key; ceiling 1,050 (was 960); no per-day stop; `run.py` changed and re-frozen; after the gate, results first (B1), then the default and its tests (B2).
+- **Result:** B 2 of 19 false rejects in each run (limit 1). C passes all three checks. 837 requests, 828 scored calls, $0.5531 at list price.
+- **Not covered by the plan:** three network `ReadError`s that the client classes as rejected requests, handled as A1's transport losses. The classification in `packages/llm` is worth fixing outside a frozen run.
+- **Next, before a deploy:** the owner's call on the legend's "Interpreted as" wording and §6 rule 8's note, which assume the check still judges the period.
+- **Records:** `evals/results/adr130/gate/summary.md`, L-74, ADR-130's Status cell.
+
+*2026-12-14 (session D14b; owner-decided 2026-12-15; assistant-drafted.)* After the result: the three reruns and the stub change are accepted; §6 rule 10's legend and rule 8 now say the check doesn't judge the period, and the UI string matches; roadmap under L-74. This replaces the "Next, before a deploy" line above. PR #116 stays a draft until the owner's review.
 
 ## Cumulative Summary
 *(fill in progressively — one line per sprint, for a fast look-back when writing the evaluation report and final presentation)*

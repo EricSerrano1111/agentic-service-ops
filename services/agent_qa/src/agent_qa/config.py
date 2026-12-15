@@ -19,6 +19,8 @@ from pathlib import Path
 from common import database_host
 from schemas import DATASET_WINDOW_END, DATASET_WINDOW_START, check_as_of
 
+from .interpretation import PROMPT_NAME, READING_VARIANTS
+
 DEFAULT_MANIFEST = Path("/app/artifacts/volume_v2.manifest.json")
 DEFAULT_SENTIMENT_MANIFEST = Path("/app/artifacts/bert_v1.manifest.json")
 #: The `volume_v2` parameter files for the forecast recompute (ADR-095). Committed and baked
@@ -35,6 +37,16 @@ def _interp_mode(raw: str | None) -> str:
     if mode not in INTERP_MODES:
         raise ValueError(f"QA_INTERP_MODE must be one of {', '.join(INTERP_MODES)}, got {raw!r}")
     return mode
+
+
+def _interp_prompt(raw: str | None) -> str:
+    """Which interpretation prompt, and so which reading (ADR-130); unset means the default."""
+    name = (raw or PROMPT_NAME).strip()
+    if name not in READING_VARIANTS:
+        raise ValueError(
+            f"QA_INTERP_PROMPT must be one of {', '.join(READING_VARIANTS)}, got {raw!r}"
+        )
+    return name
 
 
 def _on_off(raw: str | None) -> bool:
@@ -78,6 +90,7 @@ class Settings:
     #: The interpretation call, retries and 429 waits included.
     interp_timeout_s: float = 30.0
     interp_mode: str = "advisory"
+    interp_prompt: str = PROMPT_NAME
     public_url: str = "http://agent_qa:8004/"
     host: str = "0.0.0.0"
     port: int = 8004
@@ -112,6 +125,7 @@ class Settings:
             statement_timeout_ms=int(env("QA_DB_STATEMENT_TIMEOUT_MS", "10000")),
             interp_timeout_s=float(env("QA_INTERP_TIMEOUT_S", "30")),
             interp_mode=_interp_mode(env("QA_INTERP_MODE")),
+            interp_prompt=_interp_prompt(env("QA_INTERP_PROMPT")),
             public_url=env("AGENT_QA_PUBLIC_URL", "http://agent_qa:8004/"),
             port=int(env("AGENT_QA_PORT", "8004")),
         )

@@ -24,6 +24,8 @@ FROZEN = json.loads((ROOT / "evals" / "freeze_s5.json").read_text("utf-8"))
 #: Routers that may be the live default although the freeze recorded another: router -> (the ADR
 #: that authorises it, its prompt sha by `llm.prompts`).
 POST_FREEZE_DEFAULT_ROUTERS = {"route_v6": ("ADR-116", "a160b528247b")}
+#: The same for the QA interpretation default, and only for it: prompt -> (ADR, sha).
+POST_FREEZE_INTERPRETATION_PROMPTS = {"qa_interp_v4c": ("ADR-130", "41c00d8b2de4")}
 HOW = (
     "The frozen evaluation state changed (ADR-103, evals/freeze_s5.json). Only changes that alter "
     "no answer and no qa_status may follow the freeze; anything else invalidates Prompt X's runs "
@@ -65,7 +67,12 @@ def test_the_default_router_and_interpretation_prompt_are_the_frozen_ones():
     from orchestrator import routing
 
     check_default_router(routing)
-    assert FROZEN["shipped_interpretation_prompt"] == interpretation.PROMPT_NAME, HOW
+    assert FROZEN["shipped_interpretation_prompt"] == "qa_interp_v2", HOW
+    name = interpretation.PROMPT_NAME
+    assert name == "qa_interp_v2" or name in POST_FREEZE_INTERPRETATION_PROMPTS, HOW
+    if name in POST_FREEZE_INTERPRETATION_PROMPTS:
+        adr, pinned = POST_FREEZE_INTERPRETATION_PROMPTS[name]
+        assert interpretation.load_interp_prompt(name).sha == pinned, f"{HOW} ({name}, {adr})"
 
 
 def test_the_mode_flags_are_the_frozen_ones():

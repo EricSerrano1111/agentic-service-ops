@@ -141,7 +141,7 @@
 | 127 | The portfolio phase: the course's operating rules end, the code freeze is lifted, cost defaults stay (supersedes ADR-105, ADR-107 and ADR-124 in part) | Accepted |
 | 128 | Code resolves the question's period from a typed period expression; ranges are trimmed to the data and the answer says so (supersedes ADR-050 and ADR-068 in part) | Accepted — in effect (deployed 2026-12-14) |
 | 129 | The paid-balance floor before a session goes from $5 to $1.50 (supersedes ADR-105 in part) | Accepted |
-| 130 | The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment) | Accepted — not yet in effect (build and gate pending) |
+| 130 | The interpretation check judges the period expression, not dates (supersedes ADR-128 build ruling R8, and ADR-089 in part, for reporting and sentiment) | Accepted — built and gate passed (2026-12-14, C); not yet deployed |
 
 ---
 
@@ -4618,6 +4618,31 @@ After a start, one question through the gateway confirms the data path before th
   - If (a), (c) or the forecast check fails, the **fallback, C** runs once on the same confirmation pairs, with no revision. C is `qa_interp_v4` with the period removed from the reading and the prompt told not to judge the period. Its criteria are (a), (c) and the forecast check. C ships if they pass.
   - If C fails, `qa_interp_v2` stays, the UI legend (§6 rule 10 note) is the mitigation, and L-74 records the result.
 
+*2026-12-14 (owner-decided 2026-12-14; assistant-drafted; written in session D14a before any model call). **Amendments before any gate call.** The text above is not edited.*
+- *A1, lost calls (replaces "a failed call counts against the pair" for D14b's confirmation runs).* A call is lost only when a provider error (429, 503 or transport) persists after the client's own retry. A lost call isn't scored. It gets one more attempt later in the same session, in a fresh invocation, at least 10 minutes later. If that attempt is lost too, the session stops: the pair is unresolved, and the gate isn't declared until a later session resolves it. Invalid model output, a schema failure and a wrong judgement are results, never lost. Reason: with (a) at 1, an outage at Google could fail the gate on something unrelated to the check (the same rule as ADR-128's gate, D11b plan section 13).
+- *A2, fallback C is written and frozen now.* `qa_interp_v4c` ("`qa_interp_v4` with the period removed from the reading and the prompt told not to judge the period") is written in session D14a from `qa_interp_v4`. It is frozen by hash with B before any confirmation run and gets no development pass, only a schema smoke of at most 3 calls. That way it can't be shaped by B's confirmation results.
+- *A3, the prompt in production until the gate decides.* The code supports `qa_interp_v2` (old date reading), `qa_interp_v4` or `v5` (period reading) and `qa_interp_v4c` (no-period reading), chosen by one setting. The default stays `qa_interp_v2` in the build's pull request, so `main` is safe if it's merged before D14b. D14b sets the default from the pre-registered outcome.
+
+*2026-12-14 (owner-decided 2026-12-14; assistant-drafted; written in session D14a before any model call). **Two rulings on the pair counts.** The text above is not edited. The build's counts differed from the expected ones, which the session prompt makes a stop; the owner ruled and the session went on.*
+- ***FIL-20 is a non-period decline item.*** It asks for repeat-visit drivers in one region, which §6 declines (`repeat_region_or_account`), so it reaches the check as a decline. The expected list above missed it. Corrected counts: **answer** correct pairs **19** (reporting 8, sentiment 11), **decline** correct pairs **5** (FIL-09, FIL-20, p10, p11, p12). The correct and period pairs stay 24 each. **(a) stays at most 1**, as its own text says for a different count. FIL-20 keeps all three pairs.
+- ***p10, p11 and p12 each get one other-field pair,*** from the same operators with the request left declined, because decline items keep all three pairs; the answerable-only rule of `pairs_plan.md` (b)(3) belonged to the v3 gate. Each mutated field must contradict the question: a region the question doesn't name, or an unsupported dimension it didn't ask about. So for these three, `region_change` sets a region, and `breakdown_change` changes the declined dimension (`unsupported`, where a declined request holds the breakdown that was asked for) to another of `account`, `technician` and `service_type`; `measure_swap` and the month/quarter bucket change neither and are not used for them. The operator and value are chosen by the builder's fixed seed. **Other-field pairs 24** (reporting 10, sentiment 14), so **(c) needs at least 20**.
+
+*2026-12-14 (owner-decided 2026-12-14; assistant-drafted; written in session D14a). **The p10 to p12 mutation detail** in "Two rulings on the pair counts" above (which fields `region_change` and `breakdown_change` act on for a declined item, and that `measure_swap` and the bucket change aren't used): assistant-drafted; owner-confirmed 2026-12-14.*
+
+*2026-12-14 (owner-decided 2026-12-14; assistant-drafted; written in session D14a). **Amendment after development, before confirmation.** The text above is not edited. **This amendment was made after seeing the development results** (`evals/results/adr130/dev/notes.md`) and before any confirmation call.*
+- ***Why.*** (1) Criterion (c) as written would fail today's production check too, since `qa_interp_v2` has no sentiment rules. That is expected from the prompts, not measured: `v2` has not been run on these pairs. (2) The forecast bar compared one `v4` run with one recorded `v2` run.
+- ***B is `qa_interp_v4`.*** `qa_interp_v5` is rejected: it scored worse than `v4` on the same development pairs (81 right verdicts against 86 of 110), adds wording no spec supplies, and changes the shared judging steps against decision 3. `v4` was written before any result was seen. `v5` stays in the repository, unused. Its development pass is not finished.
+- ***The fallback C is `qa_interp_v4c`,*** as built from `v4`.
+- ***Paired design*** (replaces the "Runs" bullet and the forecast bar). `qa_interp_v2`, with its own date reading, and B both run on `pairs_confirm_v2.jsonl` and the forecast pairs, k = 3 each, in the same session. Calls are interleaved pair by pair within each run: `v2` then B on odd-numbered pairs, B then `v2` on even ones. A day stop falls between pairs.
+- ***Correct-reason catches.*** A wrong pair counts as caught only when `faithful` is false and `differs_in` contains the mutated field's category (`dates` for a period). This applies to both prompts. Reporting and forecast fields map by name; a pair that changes two fields accepts either's. Sentiment follows §6 rule 10's "Interpreted as" table: `want_trend`, `want_examples` and `example_label` are `metric`; `bucket` is `breakdown`; `unsupported` is `unsupported` **or** `breakdown`, because the reading field is `unsupported_breakdown` and both name it.
+- ***(a), unchanged:*** B judges at most 1 of the 19 answer correct pairs `faithful: false`, in each run. `v2`'s false rejects on the same pairs are reported beside it.
+- ***(c), now no-regression:*** B's correct-reason other-field catches, summed over the 3 runs (72 judgements), are at least `v2`'s minus 2. Also reported by domain.
+- ***Forecast, no-regression on the same runs:*** B's catches summed over the 3 runs are at least `v2`'s minus 2, and its false rejects are at most `v2`'s plus 2.
+- ***(b), reported only:*** B's correct-reason period catches. The claim rule is unchanged: records may say the check catches wrong period kinds only if at least 85% (21 of 24) are caught in every run.
+- ***C, if B fails.*** It runs in D14b, after B's runs, on the correct and other-field pairs and the forecast pairs (228 calls, k = 3). Its period pairs are dropped, because their input is the correct pairs' once the period is removed, and (b) isn't judged for C. It is judged by the same paired rules against D14b's `v2` runs. It isn't interleaved with `v2` and may run on a different day. If C fails, `v2` stays and the legend ships.
+- ***Budget for D14b.*** Requests are counted, retries included. The ceiling is **960** (the session prompt's 560 and the 760 first ruled are superseded), and the per-day stop 380. A1 applies; a later day resumes from the ledger.
+- ***Disclosures.*** Session D14a read the sentiment confirmation questions before writing `v4` (the overlap check found no shared example). Sentiment trend, example and bucket fields have no rules in `v2`, `v4` or `v4c` (the rejected `v5` added some): a gap that predates this ADR, and a roadmap item. A higher thinking level for this check is untested, and also a roadmap item.
+
 **Alternatives considered:**
 - *Copy §6's date rules into the prompt and keep dates.* Rejected: it's a third copy of the rules, it keeps a model doing date arithmetic, and the check has failed three gates partly on dates.
 - *C alone (drop the period).* Rejected as the first choice: it gives up the one misreading the deterministic checks can't catch (a wrong kind). Kept as the fallback.
@@ -4630,3 +4655,36 @@ After a start, one question through the gateway confirms the data path before th
 - Dated notes written with this entry (the originals are not edited): data dictionary §6 rule 8 (the kind is judged by the advisory check once this is in effect) and rule 10 (the chip wording and the legend); a correction under L-74 in `docs/evaluation-report.md`; `docs/sprint-log.md`.
 - **(a) allows one false reject among a run's answer correct pairs; a second fails that run.** The limit is a fixed 1, not a rate (owner-decided 2026-12-14, replacing a stricter reading of the first draft). If the gate fails on (a), C runs under the same limit.
 - Not edited here: the Status cells of ADR-089 and ADR-128 and the entries themselves; `docs/academic/` files.
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b at 19:40 CST (2026-12-15 UTC), before any confirmation call). **The confirmation gate runs on the paid key; D14a's readings confirmed.** The text above is not edited.*
+- ***The paid-key amendment, as given:***
+
+> Owner amendment (owner-decided 2026-12-15, before any confirmation call; assistant-drafted): run the confirmation gate on the paid key (ADR-048's explicit paid mode: its own key, a required cap; ADR-041 precedent).
+>
+> Reason: the free tier's daily quota would spread the gate over two or three days. The model and thinking level are unchanged, the deployed QA already uses the paid key (ADR-104), and v2 and B run interleaved on the same key, so the comparison is unaffected.
+> Caps: the request ceiling stays 1,050. Add a spend cap of $1.50 at list price, counted from the client's own metering; stop at the pair boundary if it would be exceeded. The 380-a-day stop doesn't apply on the paid key. If it's hard-coded in frozen run.py, treat it like the ceiling: change only that one constant, re-record the hash, and show the one-line diffs.
+> The paid key goes only to the local harness process, never into a container or a file in the repo. Confirm the mode from the client's log on the first call.
+> Record this in plan.md's rulings section and as a dated note under ADR-130 in commit A, together with the earlier rulings.
+> Cancel the 02:05 timer. Proceed now: state check (skip the after-02:00 condition; the paid quota is separate), commit A, wait for CI to go green, then run. Report the spend at the end.
+
+- ***As approved,*** which replaces the amendment's pair-boundary spend rule and its one-constant limit:
+
+> Owner ruling (owner-decided 2026-12-15, before any confirmation call; assistant-drafted): approved as proposed.
+>
+> Change the frozen run.py exactly as shown in your diff: DAY_STOP 10,000, the confirmation ceiling 1,050, paid mode for --phase confirm only (development still drops the paid key), and the mode in the ledger and summary text. Update the confirmation tests' stub client to report the run's mode: a one-line change, reported as a changed assertion. No other file changes. The unit and services suites pass before commit A.
+> Re-record run.py's hash in freeze.json. Record the old and new hashes, the full diff, and the stale docstring (still "free key only" and 960) in plan.md's rulings section. Record the paid-key amendment (my previous message's text) as a dated note under ADR-130.
+> Spend: the request ceiling of 1,050 is the cap. At the dearest call recorded ($0.001138) it bounds spend at $1.19, below $1.50, and the ledger enforces it across processes. Set LLM_MAX_SPEND_USD=1.50 as the client's backstop only. If the backstop stops a call mid-pair, the session stops: that pair is unresolved, as under A1, and the gate is undecided. Report it. Never score a stopped pair.
+> The paid key is read from the gitignored .env by the harness process only. Confirm mode=paid from the client's log on the first confirmation call; if it isn't, stop.
+> Then proceed: commit A, push, wait for CI to go green, then run B against v2. Run C only if B fails. Report the total spend from the client's log.
+
+- ***What changed in the frozen harness:*** `evals/qa_interp/run.py` only, from `cefc684a9fb0` to `2f3a4a93b5fb`: paid mode for `--phase confirm`, the confirmation ceiling 1,050 (was 960), `DAY_STOP` 10,000 (was 380), and the mode in the result metadata and summary line. Full diff and both hashes in `evals/results/adr130/gate/plan.md`, "Owner rulings before the confirmation runs". Prompts, pairs, scoring and reading digests are unchanged.
+- ***D14a's readings, confirmed:*** no early stop for B's three runs; a mutated field is one that differs from the correct pair; `f-f07-bad` and `f-f13-bad` count a catch on either changed category; invalid output counts against the prompt that produced it; the default switch comes with an allowance in `test_eval_freeze` and does not re-record `freeze_s5.json`; a ceiling stop leaves the gate undecided for the owner.
+- ***After the gate:*** commit B1 (results, every hash matching), then B2 only if B or C passes (the `PROMPT_NAME` default and the four tests that pin the old one). The freeze ends at B1.
+
+*2026-12-14 (session D14b). The phrase "expected from the prompts, not measured" in "Amendment after development, before confirmation" above: assistant-drafted; owner-confirmed 2026-12-15.*
+
+*2026-12-14 (session D14b). The p10 to p12 mutation line above: assistant-drafted; owner-confirmed 2026-12-15.*
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b after the gate). **Rulings on the result.** The three `ReadError` reruns are accepted under A1: transport errors are explicitly covered, and none had returned a result. The test stub change (4 lines rather than 1) is accepted. Because C shipped, the legend's "Interpretation check" lines (data dictionary §6 rule 10) and rule 8's ADR-130 note are amended by dated notes: the check doesn't judge the period, and a wrong kind is caught by no check. Roadmap: L-74.*
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b). The legend's "Interpretation check" line is amended again (data dictionary §6 rule 10): the period is not judged for questions about past figures or customer feedback; for a forecast it is.*

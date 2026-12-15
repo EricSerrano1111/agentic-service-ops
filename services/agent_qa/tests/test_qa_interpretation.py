@@ -26,14 +26,16 @@ from schemas import MAX_GUIDANCE_CHARS, ForecastRequest, PeriodNone, ReportingRe
 JULY = (dt.date(2026, 7, 1), dt.date(2026, 7, 31))
 
 
-def test_the_shipped_prompt_is_qa_interp_v2_and_renders_with_its_three_placeholders():
+def test_the_shipped_prompt_is_qa_interp_v4c_and_renders_with_its_three_placeholders():
     prompt = load_interp_prompt()
-    assert prompt.version == PROMPT_NAME == "qa_interp_v2" and len(prompt.sha) == 12
+    assert prompt.version == PROMPT_NAME == "qa_interp_v4c" and len(prompt.sha) == 12
     text = prompt.render(domain="reporting", question="Q?", reading="{}")
     assert "Domain: reporting" in text and "Q?" in text and "{{" not in text
 
 
-@pytest.mark.parametrize("name", ["qa_interp_v1", "qa_interp_v2"])
+@pytest.mark.parametrize(
+    "name", ["qa_interp_v1", "qa_interp_v2", "qa_interp_v4", "qa_interp_v5", "qa_interp_v4c"]
+)
 def test_a_prompt_keeps_its_json_template_in_the_schemas_key_order(name):
     """L-51: the model writes keys in the order the prompt shows them."""
     text = load_interp_prompt(name).text
@@ -42,7 +44,7 @@ def test_a_prompt_keeps_its_json_template_in_the_schemas_key_order(name):
     assert "faithful" in shown and "differs_in" in shown and "note" in shown
     positions = [template.index(f'"{k}"') for k in shown]
     assert positions == sorted(positions)
-    assert ("meaning" in shown) == (name == "qa_interp_v2")
+    assert ("meaning" in shown) == (name != "qa_interp_v1")
 
 
 def test_the_revision_names_no_gate_question():

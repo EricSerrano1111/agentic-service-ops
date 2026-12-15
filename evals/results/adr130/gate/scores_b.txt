@@ -1,0 +1,186 @@
+B = qa_interp_v4, against qa_interp_v2 on the same pairs
+run 1: v2 | B
+  false rejects, answer correct: 3 of 19 | 2 of 19
+  false rejects, decline correct: 3 of 5 | 3 of 5
+  period caught for the right reason: 16 of 24 | 16 of 24
+  other-field caught for the right reason: 18 of 24 | 18 of 24
+  forecast false rejects: 2 of 14 | 3 of 14
+  forecast caught for the right reason: 10 of 14 | 9 of 14
+    other-field, reporting: 10 of 10 | 9 of 10
+    other-field, sentiment: 8 of 14 | 9 of 14
+  invalid outputs: 0 | 0
+  miss [v2] s-p01-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p02-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p03-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p05-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p06-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p06-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p06-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p07-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p10-ok mutation=None outcome=judged faithful=False differs_in=['unsupported']
+  miss [v2] s-p10-other mutation=breakdown_change outcome=judged faithful=False differs_in=['account']
+  miss [v2] s-p11-ok mutation=None outcome=judged faithful=False differs_in=['metric', 'breakdown']
+  miss [v2] s-p12-period mutation=period outcome=judged faithful=False differs_in=['breakdown']
+  miss [v2] s-p14-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p14-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-01-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-FIL-08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-02-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-20-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-09-ok mutation=None outcome=judged faithful=False differs_in=['region']
+  miss [v2] f-f05-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f11-ok mutation=None outcome=judged faithful=False differs_in=['region', 'unsupported']
+  miss [v2] f-f11-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f12-ok mutation=None outcome=judged faithful=False differs_in=['dates', 'horizon', 'unsupported']
+  miss [v2] f-f12-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f14-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [B] s-p03-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [B] s-p04-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [B] s-p05-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p05-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p06-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p07-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p10-ok mutation=None outcome=judged faithful=False differs_in=['account']
+  miss [B] s-p10-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p11-ok mutation=None outcome=judged faithful=False differs_in=['breakdown', 'unsupported']
+  miss [B] s-p11-period mutation=period outcome=judged faithful=False differs_in=['breakdown']
+  miss [B] s-p12-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p14-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-10-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-FIL-08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-14-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [B] r-FIL-20-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-20-other mutation=metric outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-09-ok mutation=None outcome=judged faithful=False differs_in=['region']
+  miss [B] f-f02-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [B] f-f05-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [B] f-f08-bad mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] f-f10-ok mutation=None outcome=judged faithful=False differs_in=['unsupported']
+  miss [B] f-f11-ok mutation=None outcome=judged faithful=False differs_in=['region', 'unsupported']
+  miss [B] f-f11-bad mutation=unsupported outcome=judged faithful=False differs_in=['region']
+  miss [B] f-f12-ok mutation=None outcome=judged faithful=False differs_in=['unsupported', 'dates']
+  miss [B] f-f12-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+run 2: v2 | B
+  false rejects, answer correct: 1 of 19 | 2 of 19
+  false rejects, decline correct: 2 of 5 | 2 of 5
+  period caught for the right reason: 17 of 24 | 17 of 24
+  other-field caught for the right reason: 17 of 24 | 18 of 24
+  forecast false rejects: 1 of 14 | 2 of 14
+  forecast caught for the right reason: 9 of 14 | 9 of 14
+    other-field, reporting: 10 of 10 | 10 of 10
+    other-field, sentiment: 7 of 14 | 8 of 14
+  invalid outputs: 0 | 0
+  miss [v2] s-p01-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p03-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p05-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p06-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p07-other mutation=breakdown_change outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p10-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p11-ok mutation=None outcome=judged faithful=False differs_in=['metric', 'breakdown']
+  miss [v2] s-p11-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p11-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p12-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p14-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p14-other mutation=measure_swap outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-FIL-08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-02-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-20-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-09-ok mutation=None outcome=judged faithful=False differs_in=['region']
+  miss [v2] f-f03-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f05-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f10-bad mutation=unsupported outcome=judged faithful=False differs_in=['metric', 'dates']
+  miss [v2] f-f11-ok mutation=None outcome=judged faithful=False differs_in=['unsupported', 'region']
+  miss [v2] f-f11-bad mutation=unsupported outcome=judged faithful=False differs_in=['region']
+  miss [v2] f-f14-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [B] s-p03-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [B] s-p04-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [B] s-p05-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p05-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p06-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p07-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p10-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p11-ok mutation=None outcome=judged faithful=False differs_in=['breakdown']
+  miss [B] s-p11-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p12-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p14-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-10-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-01-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-FIL-08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-14-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [B] r-FIL-09-ok mutation=None outcome=judged faithful=False differs_in=['region']
+  miss [B] f-f03-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [B] f-f08-bad mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] f-f09-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+  miss [B] f-f11-ok mutation=None outcome=judged faithful=False differs_in=['region', 'unsupported']
+  miss [B] f-f11-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+  miss [B] f-f12-ok mutation=None outcome=judged faithful=False differs_in=['unsupported']
+  miss [B] f-f12-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+run 3: v2 | B
+  false rejects, answer correct: 4 of 19 | 2 of 19
+  false rejects, decline correct: 2 of 5 | 1 of 5
+  period caught for the right reason: 16 of 24 | 17 of 24
+  other-field caught for the right reason: 18 of 24 | 19 of 24
+  forecast false rejects: 2 of 14 | 1 of 14
+  forecast caught for the right reason: 10 of 14 | 9 of 14
+    other-field, reporting: 10 of 10 | 10 of 10
+    other-field, sentiment: 8 of 14 | 9 of 14
+  invalid outputs: 0 | 0
+  miss [v2] s-p01-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p01-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p02-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p03-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p05-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p06-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p06-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p06-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p07-other mutation=breakdown_change outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p10-other mutation=breakdown_change outcome=judged faithful=False differs_in=['account']
+  miss [v2] s-p11-ok mutation=None outcome=judged faithful=False differs_in=['metric', 'breakdown']
+  miss [v2] s-p12-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] s-p14-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-p14-other mutation=measure_swap outcome=judged faithful=False differs_in=['dates']
+  miss [v2] r-FIL-01-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [v2] s-FIL-08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-02-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-20-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [v2] r-FIL-09-ok mutation=None outcome=judged faithful=False differs_in=['region']
+  miss [v2] f-f05-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f10-ok mutation=None outcome=judged faithful=False differs_in=['unsupported']
+  miss [v2] f-f10-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f11-ok mutation=None outcome=judged faithful=False differs_in=['region', 'unsupported']
+  miss [v2] f-f11-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+  miss [v2] f-f12-bad mutation=unsupported outcome=judged faithful=False differs_in=['dates']
+  miss [B] s-p03-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [B] s-p04-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [B] s-p05-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p05-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p06-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p07-other mutation=breakdown_change outcome=judged faithful=True differs_in=[]
+  miss [B] s-p08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p10-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p12-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-p14-other mutation=measure_swap outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-10-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-01-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] s-FIL-08-period mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] r-FIL-14-ok mutation=None outcome=judged faithful=False differs_in=['dates']
+  miss [B] r-FIL-09-ok mutation=None outcome=judged faithful=False differs_in=['region']
+  miss [B] f-f03-bad mutation=slice outcome=judged faithful=True differs_in=[]
+  miss [B] f-f07-bad mutation=horizon outcome=judged faithful=True differs_in=[]
+  miss [B] f-f08-bad mutation=period outcome=judged faithful=True differs_in=[]
+  miss [B] f-f11-ok mutation=None outcome=judged faithful=False differs_in=['region', 'unsupported']
+  miss [B] f-f11-bad mutation=unsupported outcome=judged faithful=False differs_in=['region']
+  miss [B] f-f12-bad mutation=unsupported outcome=judged faithful=True differs_in=[]
+summed over the runs, v2 | B: other-field caught 53 | 55
+  forecast caught 29 | 27
+  forecast false rejects 5 | 6
+(a) at most 1 in every run: FAIL
+(c) at least v2's minus 2: ok
+forecast within 2 of v2: ok
+B passes: no
+(b) claim (every run): no

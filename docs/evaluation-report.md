@@ -1888,3 +1888,41 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **They predate ADR-128.** On 2026-12-01 the same check judged 4 of the 5 correct full-history answers unfaithful: "The advisory interpretation check judged all 7 July answers unfaithful on dates, and also 4 of the 5 correct full-history answers" (`evals/results/local-tests/2026-12-01/summary.md:97`).
 - **The comparison in the earlier note's second bullet is not evidence of a change.** The two 2026-12-01 "past six months" answers that started on 2026-03-01 and were not flagged are two runs; the same check flagged 2 of the 4 that started on 2026-03-02. That cannot show that the check behaves differently after ADR-128.
 - **The fix is ADR-130** (the check judges the period expression, not dates; gate pre-registered there; not yet built). The earlier note is unchanged.
+
+### L-74 update — ADR-130 built; development results fall short of its gate (2026-12-14)
+*2026-12-14 (session D14a; assistant-drafted.)* ADR-130's readings, prompts, harness and legend are built. The default prompt is still `qa_interp_v2` and nothing is deployed. The confirmation gate is **not pre-registered and not run**.
+- **`qa_interp_v4` on the development pairs** (one run, not a gate; `gemini-3.5-flash-lite`, thinking `minimal`): (a) 0 of 63 false rejects among answer correct pairs; (b) 43 of 63 wrong periods caught; (c) 48 of 66 other wrong fields caught, reporting 43 of 49 and **sentiment 5 of 17**; forecast 3 of 14 false rejects and 9 of 14 caught, against `v2`'s recorded 12 of 14.
+- **The pattern:** the model accepts readings that clearly contradict the question, for example the current unit where the question says "last", or a month number off by one.
+- **Sentiment flags were never specified.** `qa_interp_v2` has no sentiment section, so nothing tells the check what `wants_trend`, `wants_example_comments` or `bucket` should be. The advisory check in production runs `v2`.
+- **The one revision, `qa_interp_v5`, shows no improvement** on the 110 development pairs judged so far (81 right verdicts against `v4`'s 86); pass 2 is incomplete.
+- **Records:** `evals/results/adr130/dev/notes.md`; ADR-130's dated notes of 2026-12-14.
+
+### L-74 update — the ADR-130 gate is amended and pre-registered, not run (2026-12-14)
+*2026-12-14 (session D14a; owner-decided 2026-12-14; assistant-drafted.)*
+- **The criteria changed after the development results were seen** (ADR-130, "Amendment after development, before confirmation"). (c) and the forecast check are now no-regression against `qa_interp_v2` run on the same pairs, so a pass will say the new reading is not worse than production on those, not that the check is good.
+- **A pass therefore leaves the weaknesses in place:** on development pairs `v4` caught 4 of 17 wrong sentiment fields, and the check has no sentiment trend, example or bucket rules in `v2`, `v4` or `v4c`. Roadmap: those rules, and testing a higher thinking level.
+- **Frozen:** B = `qa_interp_v4`, fallback `qa_interp_v4c`; `evals/results/adr130/gate/plan.md` and `freeze.json`. The default is still `v2`.
+
+
+*2026-12-14 (session D14b). In the L-74 update above, "the ADR-130 gate is amended and pre-registered, not run", the sentence on what a pass would mean ("so a pass will say the new reading is not worse than production on those, not that the check is good", and the point after it on the weaknesses a pass leaves): assistant-drafted; owner-confirmed 2026-12-15.*
+
+### L-74 update — the ADR-130 gate ran: B fails, the fallback C passes (2026-12-14)
+*2026-12-14 (session D14b; assistant-drafted.)* The confirmation gate ran as pre-registered and amended: `qa_interp_v2` and the candidates on the same pairs, k = 3, scored by the committed `gate.py`. Records: `evals/results/adr130/gate/summary.md`.
+- **B = `qa_interp_v4` fails (a):** 2 false rejects among the 19 answer correct pairs in every run (limit 1). It met (c) (55 correct-reason catches against `v2`'s 53) and the forecast check, at the floor on catches (27 against 29).
+- **C = `qa_interp_v4c` passes:** (a) 0, 0 and 0; (c) 52 against 53 (floor 51); forecast 35 catches against 29 and 6 false rejects against 5. The default moves to `qa_interp_v4c`. Nothing is deployed.
+- **The claim rule:** no record may say the check catches wrong period kinds. B caught 16, 17 and 17 of 24 (the rule needs 21 in every run), and B didn't ship.
+- **What C gives up:** it has no period in its reading and is told not to judge one. On the same pairs `v2` caught 49 of 72 wrong periods for the right reason; C was not run on them. Dates are still checked in code (`period_matches_definition`); a wrong kind of period is now judged by nothing.
+- **Still weak:** wrong sentiment fields, 22 of 42 caught by C (`v2` 23). Sentiment trend, example and bucket fields have no rules.
+- **Two texts now overstate the check, neither edited here; both need the owner's call before a deploy:** data dictionary §6 rule 8's ADR-130 note ("a wrong *kind* is judged by the advisory interpretation check"), and the legend's "comparing your question with the "Interpreted as" line", which shows dates C doesn't look at.
+- **Disclosures:** not blind. Paired, but C ran after B and wasn't interleaved with `v2`. The criteria were amended after the development results. The run used the paid key. Three network drops stopped the harness; each call was re-made at least 10 minutes later, with partial results visible by then and everything frozen.
+
+### L-74 update — roadmap after ADR-130's gate (2026-12-14)
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted.)* What a later version of the check would have to address. Nothing here is built.
+- B's consistent failures on answer correct pairs: "2026 YTD" (the current year) and one range reading (`r-FIL-14`, `s-p04`), each rejected on `dates` in all three runs.
+- Its misses where `previous` was read as `current`.
+- No prompt has rules for sentiment's bucket, trend or example flags.
+- The thinking level is untested.
+- Any `v6` needs fresh confirmation material and its own gate.
+- Assistant's addition, not in the owner's list: B also accepted `all_time` for a question naming no period, on two decline pairs (`s-p10`, `s-p12`), in all three runs.
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted.)* The assistant's addition in the roadmap note above (B accepting `all_time` on `s-p10` and `s-p12`) is accepted as written.

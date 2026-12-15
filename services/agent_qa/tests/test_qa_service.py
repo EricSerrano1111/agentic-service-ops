@@ -14,6 +14,7 @@ import datetime as dt
 import io
 import json
 import logging
+import re
 import time
 import uuid
 
@@ -190,8 +191,11 @@ async def test_the_model_sees_the_question_and_the_reading_and_no_figures():
     app, _ = app_for(llm)
     await send(app)
     prompt = llm.prompts[0]
-    assert QUESTION in prompt and '"metric": "incident_count"' in prompt
-    assert '"start": "2026-07-01"' in prompt and "172" not in prompt
+    reading = prompt.split("The system's reading:\n", 1)[1].split("\nHow to judge", 1)[0]
+    assert QUESTION in prompt and '"metric": "incident_count"' in reading
+    assert "172" not in prompt
+    assert not any(str(figure) in reading for figure in (172, *COUNTS.values()))
+    assert not re.search(r"\d{4}-\d{2}-\d{2}", reading)  # ADR-130, decision 1
 
 
 @pytest.mark.anyio

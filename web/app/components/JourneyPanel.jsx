@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import ArchitectureDiagram from "./ArchitectureDiagram";
 import {
+  LEGEND,
+  LEGEND_TITLE,
   barLayout,
   boxOrder,
   browserTimeLabel,
@@ -107,6 +109,24 @@ export default function JourneyPanel({ journey, browserMs, question }) {
             </li>
           ))}
         </ul>
+
+        <div className="legend">
+          <h3>{LEGEND_TITLE}</h3>
+          <ul>
+            {LEGEND.map((entry) => (
+              <li key={entry.term}>
+                <b>{entry.term}:</b> {entry.text}
+                {entry.words && (
+                  <ul>
+                    {entry.words.map((word) => (
+                      <li key={word}>{word}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

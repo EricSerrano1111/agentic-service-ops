@@ -239,6 +239,7 @@ services:
       QA_DB_STATEMENT_TIMEOUT_MS: ${QA_DB_STATEMENT_TIMEOUT_MS:-10000}
       QA_INTERP_TIMEOUT_S: ${QA_INTERP_TIMEOUT_S:-30}
       QA_INTERP_MODE: ${QA_INTERP_MODE:-advisory}
+      QA_INTERP_PROMPT: ${QA_INTERP_PROMPT:-}
       # The forecast recompute (ADR-095) reads the volume_v2 parameter files, hash-checked
       # against the manifest; they are baked into the image (ADR-098), so QA has no volumes.
       QA_FORECAST_RECOMPUTE: ${QA_FORECAST_RECOMPUTE:-on}

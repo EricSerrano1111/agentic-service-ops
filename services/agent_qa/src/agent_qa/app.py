@@ -22,7 +22,7 @@ from .config import Settings
 from .db import PostgresSource, Source, make_engine
 from .executor import QAExecutor
 from .forecast import Manifest
-from .interpretation import InterpretationLLM, Interpreter
+from .interpretation import InterpretationLLM, Interpreter, load_interp_prompt
 from .sentiment import SentimentManifest
 from .verify import Verifier
 
@@ -50,7 +50,10 @@ def create_app(
         sentiment_manifest
         if sentiment_manifest is not None
         else SentimentManifest.load(settings.sentiment_manifest_path),
-        Interpreter(llm if llm is not None else LLMClient.from_env("qa")),
+        Interpreter(
+            llm if llm is not None else LLMClient.from_env("qa"),
+            load_interp_prompt(settings.interp_prompt),
+        ),
     )
     handler = DefaultRequestHandler(
         agent_executor=QAExecutor(settings, verifier),

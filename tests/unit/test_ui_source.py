@@ -347,3 +347,69 @@ def test_a_figure_not_from_the_evaluated_system_is_tagged_where_it_is_shown():
     assert "tagOf(headline)" in page and "tagOf(id)" in page
     assert page.count("tag={tagOf(") == 2  # the two FR-03 bars
     assert "tag" in source("components", "Bar.jsx")
+
+
+# ---------------------------------------------------------------- rule 10: chip and legend
+
+
+def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
+    """(title, [(term, text)], the interpretation words), from rule 10's quoted block, with the
+    lines of its latest dated amendment (ADR-130, `qa_interp_v4c`) in place of the ones they
+    replace. Each amendment restates every line that differs from the block."""
+    original, *amendments = rule(10).split("**Legend.**", 1)[1].split("**Legend, amended")
+    amendment = amendments[-1]
+
+    def quoted(text: str) -> list[str]:
+        return [line for line in text.splitlines() if line[:1] == ">"]
+
+    def parse(lines: list[str]) -> tuple[dict[str, str], dict[str, str]]:
+        """{term: text} and {interpretation word: its whole line}."""
+        entries, words = {}, {}
+        for line in lines:
+            if entry := re.fullmatch(r"> - \*\*(.+?):\*\* (.+)", line):
+                entries[entry.group(1)] = entry.group(2)
+            else:
+                word = re.fullmatch(r">   - (.+)", line).group(1)
+                words[word.split(":")[0]] = word
+        return entries, words
+
+    title = re.fullmatch(r"> \*\*(.+)\*\*", quoted(original)[0]).group(1)
+    entries, words = parse(quoted(original)[1:])
+    new_entries, new_words = parse(quoted(amendment))
+    assert list(new_entries) == ["Interpretation check"] and list(new_words) == ['"not faithful"']
+    entries |= new_entries
+    words |= new_words
+    return title, list(entries.items()), list(words.values())
+
+
+def test_rule_10s_legend_is_in_the_source_exactly_as_the_dictionary_writes_it():
+    title, entries, words = legend_in_the_dictionary()
+    lib = source("lib", "journey.mjs")
+    assert (len(entries), len(words)) == (4, 4)
+    assert f"LEGEND_TITLE = `{title}`" in lib
+    block = lib.split("export const LEGEND = [", 1)[1].split("\n];", 1)[0]
+    literals = re.findall(r"`([^`]*)`", block)
+    expected = [part for entry in entries for part in entry] + words
+    assert literals == expected
+
+
+def test_rule_10s_legend_is_always_shown_under_the_chips():
+    panel = source("components", "JourneyPanel.jsx")
+    assert panel.index('className="chips"') < panel.index('className="legend"')
+    legend = panel.split('className="legend"', 1)[1].split("</section>", 1)[0]
+    for token in (
+        "{LEGEND_TITLE}",
+        "LEGEND.map",
+        "{entry.term}:",
+        "{entry.text}",
+        "entry.words.map",
+    ):
+        assert token in legend
+    assert "title=" not in panel and "<details" not in panel  # no tooltip, nothing to open
+
+
+def test_rule_10s_chip_reads_as_the_dictionary_says():
+    assert '"Interpretation check (advisory): <word>"' in rule(10)
+    lib = source("lib", "journey.mjs")
+    assert '"Interpretation check:" : "Interpretation check (advisory):"' in lib
+    assert "Interpretation check: ${mode" not in lib
