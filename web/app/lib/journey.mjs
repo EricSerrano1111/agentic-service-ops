@@ -162,7 +162,7 @@ export const LEGEND = [
     words: [
       `"faithful": the second reading agreed.`,
       `"not faithful": it read part of your question differently. Compare the "Interpreted as" line with what you meant.`,
-      `"not run": no check was needed, for example because the question was declined or needed clarifying.`,
+      `"not run": no check was needed, for example because the question was outside the system's scope, too vague to route, or asked about a period the data can't answer.`,
       `"unavailable": the check couldn't run this time.`,
     ],
   },

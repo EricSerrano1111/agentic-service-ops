@@ -266,10 +266,45 @@ def test_the_stylesheet_has_the_dark_scheme_and_respects_reduced_motion(token):
 RESULTS_PAGE = ROOT / "web" / "app" / "results" / "page.jsx"
 
 
+def rule_11_after_the_2026_12_15_note() -> tuple[list[str], list[str]]:
+    """(caveats, fixed strings) of rule 11: the lists as written, with the two strings that the
+    dated note of 2026-12-15 replaces (no internal IDs on a public page). The note quotes them
+    with curly quotes on purpose, so the lists above it stay as the earlier text and this reads
+    the replacements from the note, with its curly apostrophes straightened."""
+    text = rule(11)
+    note = text.split("Two strings of this rule lose their internal IDs", 1)[1]
+    old_tag, new_tag, new_caveat = re.search(
+        r"The tag \u2018(.+?)\u2019 becomes \u2018(.+?)\u2019\."
+        r".*? becomes \u2018(.+?)\u2019 Until the build",
+        note,
+        re.S,
+    ).groups()
+    new_caveat = new_caveat.replace("\u2019", "'")
+    caveats = re.findall(
+        r'^- "(.+)"$',
+        text.split("**The page states these caveats", 1)[1].split("**The page also states", 1)[0],
+        re.M,
+    )
+    fixed = re.findall(
+        r'^- .*?"([^"]+)"[;.]?$',
+        text.split("**The page also states these fixed strings:**", 1)[1].split(
+            "The page links to", 1
+        )[0],
+        re.M,
+    )
+    assert [c for c in caveats if c.startswith("`route_v6`")] != [] and old_tag in fixed
+    caveats = [new_caveat if c.startswith("`route_v6`") else c for c in caveats]
+    fixed = [new_tag if f == old_tag else f for f in fixed]
+    return caveats, fixed
+
+
 def test_rule_11_caveats_are_on_the_page_exactly():
-    listed = rule(11).split("**The page states these caveats", 1)[1]
-    caveats = re.findall(r'^- "(.+)"$', listed, re.M)
+    caveats, _ = rule_11_after_the_2026_12_15_note()
     assert len(caveats) == 5
+    assert (
+        caveats[3]
+        == "The router's final comparison was made after the results, on sets already used."
+    )
     page = RESULTS_PAGE.read_text(encoding="utf-8")
     for caveat in caveats:
         assert f'  "{caveat}",\n' in page, caveat
@@ -319,12 +354,10 @@ def test_the_results_page_links_the_report_and_draws_bars_without_inline_styles(
 
 def test_rule_11_tag_strings_are_in_the_page_once_each_and_in_the_dictionary():
     page = RESULTS_PAGE.read_text(encoding="utf-8")
-    text = rule(11)
-    fixed = text.split("**The page also states these fixed strings:**", 1)[1]
-    strings = re.findall(r'"([^"]+)"', fixed)
+    _, strings = rule_11_after_the_2026_12_15_note()
     assert strings == [
         "Current build, 2026-10-28",
-        "After the evaluation, post hoc (ADR-116)",
+        "After the evaluation, post hoc",
         "Whole project, 2026-10-01 to 10-28",
         "Item 5 (retries, timeouts, breakers) is met offline only.",
     ]
@@ -355,7 +388,8 @@ def test_a_figure_not_from_the_evaluated_system_is_tagged_where_it_is_shown():
 def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
     """(title, [(term, text)], the interpretation words), from rule 10's quoted block, with the
     lines of its latest dated amendment (ADR-130, `qa_interp_v4c`) in place of the ones they
-    replace. Each amendment restates every line that differs from the block."""
+    replace, and the "not run" line from the inline note that corrects it (D16, ADR-130's known
+    wording error). Each amendment restates every line that differs from the block."""
     original, *amendments = rule(10).split("**Legend.**", 1)[1].split("**Legend, amended")
     amendment = amendments[-1]
 
@@ -379,6 +413,11 @@ def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
     assert list(new_entries) == ["Interpretation check"] and list(new_words) == ['"not faithful"']
     entries |= new_entries
     words |= new_words
+    # The correction is an inline note, not a block quote, so the legend test does not read it as
+    # the legend itself: its replacement line is the one in bold after "by this line:".
+    (corrected,) = re.findall(r"by this line: \*\*(.+?)\*\*", rule(10))
+    assert corrected.startswith('"not run": ')
+    words['"not run"'] = corrected
     return title, list(entries.items()), list(words.values())
 
 
