@@ -2,7 +2,8 @@
 
 The security model is ADR-097; the display rules are data dictionary §6, "Answer display (UI)".
 
-- Public: the static files, `POST /auth/exchange`, `POST /auth/logout`, `GET /healthz`.
+- Public: the static files, `POST /auth/exchange`, `POST /auth/logout`, `GET /healthz` and
+  `GET /health` (the public reachability probe: Cloud Run reserves `/healthz` on the service URL).
 - Everything under `/api/` is on a router whose dependency requires a valid session, so a
   route added there later is protected by construction (and a test enumerates the routes).
 - Logs carry the invite id and label, never a token, cookie value or hash.

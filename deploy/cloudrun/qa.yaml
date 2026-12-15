@@ -46,7 +46,7 @@ template:
         - name: QA_FORECAST_RECOMPUTE
           value: "on"
         - name: QA_INTERP_MODE
-          value: advisory # neither interpretation prompt passed its gate (ADR-089, L-74)
+          value: advisory # the check never blocks or changes an answer (ADR-089); the default prompt, qa_interp_v4c, passed ADR-130's gate (L-74)
         - name: LLM_MODE
           value: paid # ADR-104; the free key stays mounted beside the paid one (revert is one env change)
         - name: GEMINI_MODEL_QA
