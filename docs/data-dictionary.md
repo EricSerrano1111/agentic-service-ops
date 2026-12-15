@@ -429,6 +429,8 @@ The reporting and sentiment agents turn the question's period into dates with co
 
 *2026-12-14 (ADR-130; owner-decided 2026-12-14; assistant-drafted.)* When ADR-130 is in effect, a wrong *kind* is judged by the advisory interpretation check, which compares the period expression with the question's wording. It is still not caught by `period_matches_definition`, and it still never fails an answer. ADR-130 is accepted but not yet built, gated or deployed; until it is in effect, the sentence above stands as written.
 
+*2026-12-14 (ADR-130; owner-decided 2026-12-15; assistant-drafted.)* **Supersedes the ADR-130 note above.** ADR-130's gate shipped fallback C (`qa_interp_v4c`), which doesn't judge the period. A wrong kind is caught by no check (as rule 8 originally said) and is visible only on the "Interpreted as" line.
+
 **9. Worked examples** (A = 2026-08-30, a Sunday; W = 2023-09-04 to 2026-08-30). Both resolvers are tested against every row.
 
 | Wording | Expression | Resolved | Flag |
@@ -696,6 +698,11 @@ Clicking an example fills the input and does not submit it. Each example is chec
 >   - "not faithful": it read your question differently. Compare the "Interpreted as" line with what you meant.
 >   - "not run": no check was needed, for example because the question was declined or needed clarifying.
 >   - "unavailable": the check couldn't run this time.
+
+*2026-12-14 (ADR-130; owner-decided 2026-12-15, owner-approved wording; assistant-drafted.)* **Legend, amended.** The gate shipped `qa_interp_v4c`, which doesn't judge the period. The two lines below replace only the "Interpretation check" bullet and its "not faithful" line in the legend above. The rest of the legend is unchanged.
+
+> - **Interpretation check:** a second reading by a language model, comparing your question with the "Interpreted as" line, except for the period. It is advisory: it never blocks or changes an answer, and it can be wrong. No check confirms that the period matches your words (its dates are calculated from fixed rules), so compare the Period shown with what you meant.
+>   - "not faithful": it read part of your question differently. Compare the "Interpreted as" line with what you meant.
 
 **11. Evaluation results page (2026-10-29; ADR-117 item 4; owner-decided 2026-10-22; assistant-drafted).** The page `/results/` shows the evaluation's headline figures. **Every figure comes from `web/data/results.json`,** which `scripts/build_results_data.py` generates from committed result files and which is committed. Each entry carries:
 - the figure;

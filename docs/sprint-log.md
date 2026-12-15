@@ -1545,6 +1545,8 @@ disclosed difference from the evaluated system).
 - **Next, before a deploy:** the owner's call on the legend's "Interpreted as" wording and §6 rule 8's note, which assume the check still judges the period.
 - **Records:** `evals/results/adr130/gate/summary.md`, L-74, ADR-130's Status cell.
 
+*2026-12-14 (session D14b; owner-decided 2026-12-15; assistant-drafted.)* After the result: the three reruns and the stub change are accepted; §6 rule 10's legend and rule 8 now say the check doesn't judge the period, and the UI string matches; roadmap under L-74. This replaces the "Next, before a deploy" line above. PR #116 stays a draft until the owner's review.
+
 ## Cumulative Summary
 *(fill in progressively — one line per sprint, for a fast look-back when writing the evaluation report and final presentation)*
 

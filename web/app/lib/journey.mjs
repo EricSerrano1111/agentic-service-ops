@@ -140,7 +140,8 @@ const INTERPRETATION_WORDS = {
   unavailable: "unavailable",
 };
 
-// The legend under the chips (rule 10, 2026-12-14), exactly as the data dictionary writes it.
+// The legend under the chips (rule 10, 2026-12-14, as amended), exactly as the data dictionary
+// writes it.
 export const LEGEND_TITLE = `What these mean`;
 export const LEGEND = [
   {
@@ -157,10 +158,10 @@ export const LEGEND = [
   },
   {
     term: `Interpretation check`,
-    text: `a second reading by a language model, comparing your question with the "Interpreted as" line. It is advisory: it never blocks or changes an answer, and it can be wrong.`,
+    text: `a second reading by a language model, comparing your question with the "Interpreted as" line, except for the period. It is advisory: it never blocks or changes an answer, and it can be wrong. No check confirms that the period matches your words (its dates are calculated from fixed rules), so compare the Period shown with what you meant.`,
     words: [
       `"faithful": the second reading agreed.`,
-      `"not faithful": it read your question differently. Compare the "Interpreted as" line with what you meant.`,
+      `"not faithful": it read part of your question differently. Compare the "Interpreted as" line with what you meant.`,
       `"not run": no check was needed, for example because the question was declined or needed clarifying.`,
       `"unavailable": the check couldn't run this time.`,
     ],

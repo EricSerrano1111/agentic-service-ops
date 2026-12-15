@@ -138,3 +138,7 @@ A network `ReadError` (no HTTP status, no tokens) is classed by the client as a 
 - `s-p08-ok`, run 1, `qa_interp_v4c`, at 03:27:37 UTC.
 
 Handled as A1 handles a transport error: the same command again in a fresh invocation at least 10 minutes later. All three were then judged. A second drop of the same call would have stopped the session. The result files don't show these as lost; the ledger does.
+
+## Owner ruling after the run
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted.)* The three `ReadError` reruns are accepted under A1: transport errors are explicitly covered, and none had returned a result.

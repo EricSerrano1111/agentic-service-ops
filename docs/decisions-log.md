@@ -4684,3 +4684,5 @@ After a start, one question through the gateway confirms the data path before th
 *2026-12-14 (session D14b). The phrase "expected from the prompts, not measured" in "Amendment after development, before confirmation" above: assistant-drafted; owner-confirmed 2026-12-15.*
 
 *2026-12-14 (session D14b). The p10 to p12 mutation line above: assistant-drafted; owner-confirmed 2026-12-15.*
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b after the gate). **Rulings on the result.** The three `ReadError` reruns are accepted under A1: transport errors are explicitly covered, and none had returned a result. The test stub change (4 lines rather than 1) is accepted. Because C shipped, the legend's "Interpretation check" lines (data dictionary §6 rule 10) and rule 8's ADR-130 note are amended by dated notes: the check doesn't judge the period, and a wrong kind is caught by no check. Roadmap: L-74.*

@@ -353,16 +353,31 @@ def test_a_figure_not_from_the_evaluated_system_is_tagged_where_it_is_shown():
 
 
 def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
-    """(title, [(term, text)], the interpretation words), from rule 10's quoted block."""
-    quoted = [line for line in rule(10).split("**Legend.**", 1)[1].splitlines() if line[:1] == ">"]
-    title = re.fullmatch(r"> \*\*(.+)\*\*", quoted[0]).group(1)
-    entries, words = [], []
-    for line in quoted[1:]:
-        if entry := re.fullmatch(r"> - \*\*(.+?):\*\* (.+)", line):
-            entries.append((entry.group(1), entry.group(2)))
-        else:
-            words.append(re.fullmatch(r">   - (.+)", line).group(1))
-    return title, entries, words
+    """(title, [(term, text)], the interpretation words), from rule 10's quoted block, with the
+    lines of its dated amendment (ADR-130, `qa_interp_v4c`) in place of the ones they replace."""
+    original, amendment = rule(10).split("**Legend.**", 1)[1].split("**Legend, amended.**", 1)
+
+    def quoted(text: str) -> list[str]:
+        return [line for line in text.splitlines() if line[:1] == ">"]
+
+    def parse(lines: list[str]) -> tuple[dict[str, str], dict[str, str]]:
+        """{term: text} and {interpretation word: its whole line}."""
+        entries, words = {}, {}
+        for line in lines:
+            if entry := re.fullmatch(r"> - \*\*(.+?):\*\* (.+)", line):
+                entries[entry.group(1)] = entry.group(2)
+            else:
+                word = re.fullmatch(r">   - (.+)", line).group(1)
+                words[word.split(":")[0]] = word
+        return entries, words
+
+    title = re.fullmatch(r"> \*\*(.+)\*\*", quoted(original)[0]).group(1)
+    entries, words = parse(quoted(original)[1:])
+    new_entries, new_words = parse(quoted(amendment))
+    assert list(new_entries) == ["Interpretation check"] and list(new_words) == ['"not faithful"']
+    entries |= new_entries
+    words |= new_words
+    return title, list(entries.items()), list(words.values())
 
 
 def test_rule_10s_legend_is_in_the_source_exactly_as_the_dictionary_writes_it():

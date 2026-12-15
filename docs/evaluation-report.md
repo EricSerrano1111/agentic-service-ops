@@ -1915,3 +1915,12 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Still weak:** wrong sentiment fields, 22 of 42 caught by C (`v2` 23). Sentiment trend, example and bucket fields have no rules.
 - **Two texts now overstate the check, neither edited here; both need the owner's call before a deploy:** data dictionary §6 rule 8's ADR-130 note ("a wrong *kind* is judged by the advisory interpretation check"), and the legend's "comparing your question with the "Interpreted as" line", which shows dates C doesn't look at.
 - **Disclosures:** not blind. Paired, but C ran after B and wasn't interleaved with `v2`. The criteria were amended after the development results. The run used the paid key. Three network drops stopped the harness; each call was re-made at least 10 minutes later, with partial results visible by then and everything frozen.
+
+### L-74 update — roadmap after ADR-130's gate (2026-12-14)
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted.)* What a later version of the check would have to address. Nothing here is built.
+- B's consistent failures on answer correct pairs: "2026 YTD" (the current year) and one range reading (`r-FIL-14`, `s-p04`), each rejected on `dates` in all three runs.
+- Its misses where `previous` was read as `current`.
+- No prompt has rules for sentiment's bucket, trend or example flags.
+- The thinking level is untested.
+- Any `v6` needs fresh confirmation material and its own gate.
+- Assistant's addition, not in the owner's list: B also accepted `all_time` for a question naming no period, on two decline pairs (`s-p10`, `s-p12`), in all three runs.
