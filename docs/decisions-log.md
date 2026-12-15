@@ -4772,9 +4772,9 @@ After a start, one question through the gateway confirms the data path before th
 
 **Decision (the stop condition did not fire: nothing runs as the account):**
 1. **Remove `roles/editor` from the default compute service account** at the project. **Keep the account itself:** deleting it can break other Google services.
-2. **The owner runs it in the deploy session, at `!` (Git Bash), before the build,** under ADR-127's rule (literal project id, no shell variables, a read-back, not the return code):
+2. **The owner runs it in the deploy session, at `!` (Git Bash), before the build,** under ADR-127's rule (literal project id, no shell variables, a read-back, not the return code). **Both commands carry `--condition=None`:** the project's policy holds a conditional binding (the expired `secretmanager.admin` one), and for such a policy `gcloud` asks which binding is meant, which stalls or fails under `--quiet`. `--condition=None` selects the binding without a condition, which is Editor's (from `gcloud projects remove-iam-policy-binding --help`, read 2026-12-15: "when the condition is explicitly specified as None (--condition=None), a binding without a condition is removed"; the add command's help says the same).
    ```
-   gcloud projects remove-iam-policy-binding a2a-agentic-service-ops-gcp --member="serviceAccount:587647038690-compute@developer.gserviceaccount.com" --role="roles/editor" --quiet
+   gcloud projects remove-iam-policy-binding a2a-agentic-service-ops-gcp --member="serviceAccount:587647038690-compute@developer.gserviceaccount.com" --role="roles/editor" --condition=None --quiet
    ```
    Read-back (expects no `roles/editor` row):
    ```
@@ -4782,7 +4782,7 @@ After a start, one question through the gateway confirms the data path before th
    ```
 3. **Rollback, one command:**
    ```
-   gcloud projects add-iam-policy-binding a2a-agentic-service-ops-gcp --member="serviceAccount:587647038690-compute@developer.gserviceaccount.com" --role="roles/editor" --quiet
+   gcloud projects add-iam-policy-binding a2a-agentic-service-ops-gcp --member="serviceAccount:587647038690-compute@developer.gserviceaccount.com" --role="roles/editor" --condition=None --quiet
    ```
 4. **Proof that nothing depended on it:** because the removal comes **before** the build, the session's build `SUCCESS` and `verify.py` passing (35 PASS, 0 FAIL) are the evidence. If either fails with a permission error, run the rollback and record what asked for it.
 5. **A read in the deploy session, not done here:** `gcloud builds get-default-service-account`, because a manual `gcloud builds submit` with no `--service-account` would run as the project's default build account. If that is the compute account, it also loses Editor, which is intended; the pipeline always names `build-deploy`.
@@ -4810,7 +4810,7 @@ After a start, one question through the gateway confirms the data path before th
 **Decision:**
 A static page `/data-and-models/`, built as the results page is.
 1. **Data.** `web/data/data_models.json`, written by `scripts/build_data_models_data.py` from committed files (`--check` as before), committed. **Every figure** carries its source path, its SHA-256, a locator and a scope tag. **The UI computes nothing.** A figure with no committed source is not used.
-2. **Locators:** a JSON pointer; an exact quoted line (for a Markdown, Python or YAML file); a stated count; and, new, **a derived locator** for the access section, which imports `db_models.access_matrix` and records the file's hash. The checks that look up a check result by its `id` record the pointer they found, and the tests find it again.
+2. **Locators:** a JSON pointer; an exact quoted line (for a Markdown, Python or YAML file); a stated count; and two new kinds: **a derived locator** for the access section, which imports `db_models.access_matrix` and records the file's hash, and **a Python literal** (a named field of `data/generator/parameters.py`, read with `ast`, for the designed values below). The checks that look up a check result by its `id` record the pointer they found, and the tests find it again.
 3. **Hashing.** A file's SHA-256 with line endings normalised, **except** three files that change for other reasons, hashed over the quoted line instead (rule 11's treatment of the living documents): `docs/data-dictionary.md` (new to this treatment; the only source for the reference-table counts), `packages/schemas/src/schemas/reporting.py` and `deploy/trigger_full.yaml`.
 4. **Nav:** a "Data and models" link beside "Evaluation results".
 5. **No internal IDs in any shown text,** enforced by a test over every string the page renders (the JSON's text and label fields and the page's fixed strings): none matches `ADR`, `L-<n>`, `R-<n>`, `F<n>`, `FR-<n>`. Check ids such as `C-trend` appear only in locators, which are not shown as text. Source paths are shown in small type and must not carry such a number.
@@ -4818,10 +4818,13 @@ A static page `/data-and-models/`, built as the results page is.
 
    **1. The data.** First line: the synthetic notice (a fixed string).
    - *Window and size:* 2023-09-04 to 2026-08-30, 1,092 days, 156 weeks. `packages/schemas/src/schemas/reporting.py`, the two quoted lines `DATASET_WINDOW_START = …` and `DATASET_WINDOW_END = …` (`:54-55`); the days and weeks are computed by the script.
-   - *Row counts, seven tables:* accounts 50, locations 197, service requests 20,230, completed-request archive 18,063, incidents 2,067, feedback comments 7,521, plus the answer key's tables. `data/generator/validation/2026-10-08/report.json`, `/meta/rows/<table>`.
+   - *Row counts, the report's eight entries:* accounts 50, locations 197, service requests 20,230, completed-request archive 18,063, incidents 2,067, feedback comments 7,521, and the answer key's two tables (true labels 7,521; generator settings 140). `data/generator/validation/2026-10-08/report.json`, `/meta/rows/<table>`.
    - *Four reference tables the report lacks:* contacts 198, technicians 32, technician skills 63, internal users 15. **Only source: the "Realised" line of `docs/data-dictionary.md` (§6, "Dataset scale targets"),** an exact quoted line, line-hashed. **The same counts also appear in `docs/deploy-window-log.md:32` for the deployed load,** so the page may say the deployed database was loaded from the same generator output.
    - *How it was made:* seed 20260923 (`data/generator/corpus/provenance.json`, `/master_seed`); the comments written by `gemini-3.5-flash-lite` and checked by `gemma-4-31b-it` (`/models/generator`, `/models/judge`); 13,184 accepted and 6,315 rejected (`/accepted`, `/rejected`).
-   - *Designed against recovered,* `data/generator/validation/2026-10-08/report.json`, the check with that `id`, `/value` and the designed value in its `/tolerance`: growth `C-trend` (8.5% against 8%); seasonality `C-season` (peak-to-trough 0.39 against 0.42); noise `C-noise` (11.7% weekly residual, designed 8% to 13%); the three planted anomalies `D-regional` (z 3.53, designed at least 3), `D-account` (93% drop at account level, designed at least 80%) and `D-billing` (150 surcharged invoices inside the window and 0 outside).
+   - *Designed against recovered.* The recovered value is always `data/generator/validation/2026-10-08/report.json`, the check with that `id`, `/value`. **The designed value comes from two places, and the page labels which:**
+     - *designed, in the check's own `/tolerance` field:* growth `C-trend` (8.5% recovered, 8% designed); seasonality `C-season` (peak-to-trough 0.39, 0.42 designed in the same basis); the sentiment mix below;
+     - *designed, in `data/generator/parameters.py` (Python-literal locator):* the account drop `D-account` (93% recovered at account level, 90% designed: `Anomalies.volume_drop`), the regional drop `D-regional` (z 3.53 recovered, an 85% drop designed: `Anomalies.regional_drop`) and the billing surcharge `D-billing` (150 invoices at 0.10 inside the window and 0 outside; 0.10 designed: `Anomalies.billing_surcharge`);
+     - ***validation pass mark, not a design:*** noise `C-noise` (11.7% weekly residual, pass range 8% to 13%), and the pass marks for the account (at least 80%) and regional (z at least 3) checks, labelled as pass marks. **Fill:** the generator's 6% weekly noise is not comparable with a residual that includes counting noise (about 10.6% effective, only in prose), so no designed noise is shown. The spec's "designed signal against recovered" holds for growth, seasonality, the anomalies and the mix; for noise the page shows the recovered value against its pass range.
    - *Sentiment mix:* `B-sent-positive`, `-neutral`, `-negative`, `-mixed` (50.2%, 22.4%, 19.6%, 7.8%, each designed 50, 22, 20, 8 within 1.5 points).
 
    **2. Who can read what.** Computed by the script from `packages/db_models/src/db_models/access_matrix.py` (the executable matrix that `tests/unit/test_access_matrix.py` ties to §7), not written by hand.
@@ -4850,3 +4853,4 @@ A static page `/data-and-models/`, built as the results page is.
 - The build is a separate session: the script, its tests, the JSON, the page, the nav link and §6 rule 12's tests. It touches `web/**`, so it ships with the next deploy.
 - §6 rule 12 is written with this ADR; **its fixed strings are drafts for the owner's review** and the build does not start before the owner confirms them.
 - A new source for any figure needs a decision of its own. The page says "synthetic" in its first line, and no figure on it describes real customers.
+- **Flag for the owner (a rule 12 string).** "It never writes a figure or a date" is the spec's wording and is broader than the facts: for a `range` period with day points the parse model does write the dates the user named (§6 build choice (d): a day point needs a full date), and code validates and trims them (ADR-128). The owner-approved legend says only "No model writes a figure." A narrower option: "It never calculates a date or a figure." The strings stay as the spec has them until the owner rules.

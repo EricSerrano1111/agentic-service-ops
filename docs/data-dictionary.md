@@ -769,13 +769,13 @@ The page links to the full evaluation report in the public repository.
 - the figure;
 - its source file's path;
 - that file's SHA-256, with line endings normalised to LF; for `docs/data-dictionary.md`, `packages/schemas/src/schemas/reporting.py` and `deploy/trigger_full.yaml` it is the SHA-256 of the quoted line instead;
-- a locator: a JSON pointer for a JSON file (a check result is found by its `id` and the pointer recorded), an exact quoted line for a text file, or a stated count; for the access section, the access-matrix module and its hash;
+- a locator: a JSON pointer for a JSON file (a check result is found by its `id` and the pointer recorded), an exact quoted line for a text file, or a stated count; for a designed value, a named field of `data/generator/parameters.py`; for the access section, the access-matrix module and its hash;
 - its scope tag, one of the fixed tag strings below.
 
 **The UI computes nothing.** Every figure shows its source path in small type. **No internal IDs appear in any text the page shows** (no ADR, L-, R-, F- or FR- number, owner rule 2026-12-06); a test checks every shown string and every source path. A figure with no committed source is not used.
 
 **Sections, in order:**
-1. **The data.** The synthetic notice first. The window, the row counts per table, how it was made (a seeded generator; the comments written by one named model and checked by another named model), the designed signal against what the validation run recovered (growth, seasonality, noise, the three planted anomalies), and the sentiment mix.
+1. **The data.** The synthetic notice first. The window, the row counts per table, how it was made (a seeded generator; the comments written by one named model and checked by another named model), the designed signal against what the validation run recovered (growth, seasonality, the three planted anomalies and the sentiment mix, each labelled "designed"; noise against the validation pass range, labelled as a pass mark).
 2. **Who can read what.** The four runtime agents (reporting, sentiment, forecast, QA), each with the tables it reads in full, the tables it reads by column (columns named) and its one write, **computed from `packages/db_models/src/db_models/access_matrix.py`, never typed in**. Each claim below is a template whose truth the build asserts against the matrix; the build fails if the matrix stops saying it.
 3. **The models.** The language model (name; its role; that it never writes a figure or a date). The sentiment classifier (its test score against the simple baseline, its calibration, its review threshold and its flagged share on the held-out test comments). The volume forecast (its form in plain words, its holdout error against seasonal naive, and the combinations served). QA.
 4. **Caveats and links.**
