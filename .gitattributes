@@ -38,3 +38,6 @@ services/*/prompts/*.md text eol=lf
 # The results page's data is generated from the report's sources and compared byte for byte:
 # LF in every checkout (docs/final-pass-checklist.md, item 3; audit F-11).
 web/data/results.json text eol=lf
+
+# robots.txt is compared byte for byte by the gateway tests: LF in every checkout.
+web/public/robots.txt text eol=lf
