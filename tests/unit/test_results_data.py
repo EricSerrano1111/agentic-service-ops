@@ -63,7 +63,8 @@ def test_the_file_is_sorted_and_the_build_is_deterministic():
     assert _load_script().build() == _load_script().build()
 
 
-def test_the_ten_figure_groups_of_the_page_are_all_present():
+def test_the_nine_figure_groups_of_the_page_are_all_present():
+    """The set has nine groups (the name said ten); each is shown on the results page."""
     assert {f["group"] for f in FIGURES.values()} == {
         "routing_heldout",
         "golden",
@@ -76,6 +77,10 @@ def test_the_ten_figure_groups_of_the_page_are_all_present():
         "cost",
     }
     assert DOCUMENT["report"] == "docs/evaluation-report.md"
+    page = (ROOT / "web" / "app" / "results" / "page.jsx").read_text(encoding="utf-8")
+    for group in {f["group"] for f in FIGURES.values()}:
+        shown = [fid for fid, f in FIGURES.items() if f["group"] == group and fid in page]
+        assert shown, f"no figure of the {group} group is on the results page"
 
 
 @pytest.mark.parametrize("fid", IDS)

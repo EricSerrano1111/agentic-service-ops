@@ -15,7 +15,6 @@ import random
 from pathlib import Path
 
 import numpy as np
-import pytest
 from agent_qa.forecast_model import ForecastModel
 from forecast_runtime import HORIZON_CAP, N_WEEKS, forecast_record
 
@@ -77,7 +76,6 @@ def test_qa_recompute_equals_the_runtime_on_synthetic_records(tmp_path):
     assert all(v <= TOL for v in worst.values()), worst
 
 
-@pytest.mark.skipif(not REAL_DIR.is_dir(), reason="the volume_v2 files are not in git")
 def test_qa_recompute_equals_the_runtime_on_the_real_volume_v2_files():
     doc = json.loads(MANIFEST.read_text(encoding="utf-8"))
     model = ForecastModel.load(REAL_DIR, doc)

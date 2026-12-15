@@ -20,11 +20,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.12.19"
           enable-cache: true
@@ -42,11 +42,11 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.12.19"
           enable-cache: true
@@ -104,11 +104,11 @@ jobs:
       # Missing, unreachable or unmigrated database = failure here, never a skip.
       REQUIRE_INTEGRATION_DB: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.12.19"
           enable-cache: true
@@ -133,12 +133,37 @@ jobs:
         run: python -m pytest tests/integration -q -rs
 
   # Builds the UI the way the gateway image does (ADR-117): `npm ci`, the helper tests, the
-  # Next.js export, `npm audit`. Until this job nothing built web/ before deploy time (found in
-  # PR #82). Same Docker context as the gateway image; the target stops after the `ui` stage.
+  # Next.js export, `npm audit`, then the image's CSP hashing step (the `build` stage, which
+  # contains the `ui` stage). Until this job nothing built web/ before deploy time (found in
+  # PR #82). The export is copied out so the gateway's real-export tests run here rather than
+  # skip; `REQUIRE_UI_EXPORT=1` makes a missing export a failure. On pull requests and on pushes
+  # to `main`.
   ui-build:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Build the UI stage of the gateway image
-        run: docker build --target ui -f services/api_gateway/Dockerfile .
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build the gateway image through its CSP step
+        run: docker build --target build -t gateway-build -f services/api_gateway/Dockerfile .
+      - name: Copy the export out of the image
+        run: |
+          mkdir -p web/out
+          id=$(docker create gateway-build)
+          docker cp "$id:/app/static/." web/out
+          docker rm "$id"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: "0.12.19"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (from uv.lock)
+        run: |
+          uv sync --locked --all-packages --all-extras --python 3.12
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Gateway tests against the real export (skips fail)
+        env:
+          REQUIRE_UI_EXPORT: "1"
+        run: python -m pytest services/api_gateway/tests -q -rs

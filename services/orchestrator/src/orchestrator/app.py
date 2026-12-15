@@ -45,12 +45,9 @@ from fastapi.responses import JSONResponse
 from llm import (
     LLMBreakerOpen,
     LLMClient,
-    LLMDailyQuotaExhausted,
     LLMError,
     LLMOutputInvalid,
-    LLMRateLimited,
     LLMRequestError,
-    LLMUnavailable,
 )
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from schemas import (
@@ -123,13 +120,13 @@ _CLARIFY = (
 
 
 class AskRequest(BaseModel):
-    """PROVISIONAL request shape. The gateway contract is decided in Sprint 5."""
+    """The request of `POST /ask`: the question, which the gateway forwards (ADR-097)."""
 
     question: str = Field(min_length=1, max_length=2000)
 
 
 class AskResponse(BaseModel):
-    """PROVISIONAL response shape. The gateway contract is decided in Sprint 5.
+    """The response of `POST /ask`, which the gateway reads (ADR-097).
 
     `route` is the routing decision (with its reason, for the trace) and
     `prompt_version` the routing prompt that made it. For an answered reporting question,
@@ -236,8 +233,10 @@ def _error(
     )
 
 
-def _llm_error(exc: LLMError, trace_id: str) -> JSONResponse:
-    """Map a routing-call failure. Messages are ours; the exception text never leaks."""
+def _llm_error(exc: LLMOutputInvalid | LLMRequestError, trace_id: str) -> JSONResponse:
+    """Map the two routing-call failures that are not an outage. Messages are ours; the
+    exception text never leaks. Every other routing failure (rate limit, quota, outage, a
+    refused request) is a degraded result and never reaches here (FR-13)."""
     if isinstance(exc, LLMOutputInvalid):
         return _error(
             422,
@@ -245,39 +244,13 @@ def _llm_error(exc: LLMError, trace_id: str) -> JSONResponse:
             "I couldn't interpret the question. Please rephrase it.",
             trace_id,
         )
-    if isinstance(exc, LLMRateLimited):
-        return _error(
-            429,
-            "rate_limited",
-            f"The language model is rate-limited right now. Please retry in about "
-            f"{RATE_LIMIT_RETRY_AFTER_S} seconds.",
-            trace_id,
-            headers={"Retry-After": str(RATE_LIMIT_RETRY_AFTER_S)},
-        )
-    if isinstance(exc, LLMDailyQuotaExhausted):
-        return _error(
-            503,
-            "daily_quota_exhausted",
-            "The language model's daily quota is used up. It resets at midnight Pacific time.",
-            trace_id,
-        )
-    if isinstance(exc, LLMUnavailable):
-        return _error(
-            503,
-            "model_unavailable",
-            "The language model is temporarily unavailable. Please try again shortly.",
-            trace_id,
-        )
-    if isinstance(exc, LLMRequestError):
-        # Google rejected our request as malformed: a bug on our side, not an outage.
-        return _error(
-            500,
-            "internal_error",
-            "Something went wrong on our side while reading the question.",
-            trace_id,
-        )
-    # Auth, budget, request cap, config: an operator problem, not the caller's.
-    return _error(503, "model_unavailable", "The service can't answer right now.", trace_id)
+    # LLMRequestError: Google rejected our request as malformed, a bug on our side, not an outage.
+    return _error(
+        500,
+        "internal_error",
+        "Something went wrong on our side while reading the question.",
+        trace_id,
+    )
 
 
 # Agent failure codes (agent_reporting.executor) -> (status, error). The agent's text is
@@ -565,7 +538,7 @@ def create_app(
 
     @app.post("/ask", response_model=AskResponse)
     async def ask(body: AskRequest) -> Any:
-        """PROVISIONAL: the request/response contract is decided with the gateway in Sprint 5."""
+        """Answer one question: route it, run the specialist and QA, and return the result."""
         trace_id = current_trace_id() or new_trace_id()
         with bind_trace_id(trace_id), track_request_cost() as spend:
             began = time.perf_counter()
@@ -652,8 +625,8 @@ def create_app(
                 "needs_clarification",
                 reason="intent_ambiguous",
             )
-        # "reporting" is also the fallback for a route the table does not name.
-        return await ask_specialist(specialists["reporting"], body.question, state, base, respond)
+        # Every route is handled above; a route added without a branch must fail loudly.
+        raise AssertionError(f"unhandled route {decision.route!r}")
 
     @dataclass
     class Attempt:

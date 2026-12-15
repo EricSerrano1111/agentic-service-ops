@@ -8,6 +8,9 @@ response model. The earlier live test used one generic model and prompt, so it n
 exercised the orchestrator's configuration. That is how gemini-3.7-flash rejecting
 thinking level "minimal" reached the checkpoint e2e (2026-09-26). Free mode is forced,
 so this cannot spend money: two requests of the free daily quota.
+
+The QA role's call (the interpretation check's second reading) is not smoke-tested here; the
+evaluation harness `evals/qa_interp/run.py` makes it for real, as the ADR-130 gate did.
 """
 
 from __future__ import annotations
@@ -72,11 +75,6 @@ async def test_specialist_parsing_call():
         f"\nspecialist: {model}, thinking {client.thinking_level_for(model)!r} -> "
         f"{resolved.start} to {resolved.end}"
     )
-
-
-@pytest.mark.skip(reason="no QA call exists until the Sprint 4 QA agent; add its smoke test then")
-async def test_qa_call():
-    """Placeholder so the gap is visible: the QA role has a model but no call yet."""
 
 
 async def test_specialist_parses_a_metric_and_breakdown():
