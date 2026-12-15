@@ -87,6 +87,8 @@ The summary table (`docs/sprint-log.md`, "Cumulative Summary") ends at Sprint 6;
 
 - *2026-11-23 (owner-decided 2026-11-23; assistant-drafted.)* **A `robots.txt` that disallows crawlers, on the gateway's public host.** During the rehearsal's idle wait nine requests arrived at 19:12:09 to 19:12:11 Central with a self-declared crawler user agent (`meta-webindexer/1.1`, unverified); no invite was involved. It is a gateway change, so a service change under the code freeze: **after the demonstration,** with a gateway redeploy under its own decision and the deploy runbooks. Not scheduled.
 
+*2026-12-15 (session D15a; assistant-drafted.)* **Done in PR #117 (closes on deploy):** L-108, L-109 and L-110, and the `robots.txt` item above (`web/public/robots.txt`, with `X-Robots-Tag: noindex` on HTML). **Still to do:** F-22, F-26, F-32, F-33, F-34, F-35, F-42, and the optional F-36. The line numbers cited for L-108 to L-110 above had moved by then (`app.py:809-810`, `interpret.py:42`); they are not edited.
+
 ## Close-out
 
 *2026-12-08 (owner-decided 2026-12-06; assistant-drafted).*

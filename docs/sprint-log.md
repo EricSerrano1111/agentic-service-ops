@@ -1547,6 +1547,12 @@ disclosed difference from the evaluated system).
 
 *2026-12-14 (session D14b; owner-decided 2026-12-15; assistant-drafted.)* After the result: the three reruns and the stub change are accepted; §6 rule 10's legend and rule 8 now say the check doesn't judge the period, and the UI string matches; roadmap under L-74. This replaces the "Next, before a deploy" line above. PR #116 stays a draft until the owner's review.
 
+*2026-12-15 (session D15a; assistant-drafted.)* **Small-fix batch, PR #117: seven fixes, not merged, nothing deployed.** No model call, no GCP state change; the trigger is disabled and `ops-db` reads `STOPPED NEVER`.
+- **L-108, L-109, L-110** fixed in code (closing on deploy). **Singular for a count of one** in the three renderers, with the agreement the owner chose (spec note in §6 "Answer text"). **"Interpreted as"** on the two degraded period-decline paths (spec note in §6 rule 2). **`robots.txt`** and `X-Robots-Tag: noindex` (note in `docs/security-model.md`). **Next.js 16.4.5**, exact pin.
+- **Owner rulings in the session:** F4 goes as far as agreement (verbs and pronouns), not nouns only.
+- **Changed assertion:** one, in `test_period_decline.py` (F5). Local checks: unit and services 3,541 passed (1 skipped, the Docker image build), integration 1,127, lint and format clean, `alembic check` clean, `test_eval_freeze` 8 passed.
+- **Next:** the D15 deploy session (ADR-130 and this batch together); the owner's review of PR #117.
+
 ## Cumulative Summary
 *(fill in progressively — one line per sprint, for a fast look-back when writing the evaluation report and final presentation)*
 
