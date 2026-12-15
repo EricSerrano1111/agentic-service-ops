@@ -221,7 +221,6 @@ def test_refuses_to_start_on_a_missing_file_or_no_serving_table(tmp_path):
 # --------------------------------------------------------------------------- the real artifact
 
 
-@pytest.mark.skipif(not REAL_DIR.exists(), reason="volume_v2 artifact not present (gitignored)")
 async def test_real_artifact_serves_numbers_only_where_the_manifest_says():
     real = load_verified(REAL_DIR, REAL_MANIFEST)
     manifest = json.loads(REAL_MANIFEST.read_text(encoding="utf-8"))
@@ -239,7 +238,6 @@ async def test_real_artifact_serves_numbers_only_where_the_manifest_says():
     assert real.model_version == hashlib.sha256(REAL_MANIFEST.read_bytes()).hexdigest()
 
 
-@pytest.mark.skipif(not REAL_DIR.exists(), reason="volume_v2 artifact not present (gitignored)")
 def test_real_artifact_matches_the_committed_production_forecast():
     """The ml/forecast export wrote production_forecast.json from the same records."""
     real = load_verified(REAL_DIR, REAL_MANIFEST)

@@ -89,9 +89,6 @@ def test_sentiment_g05_weekend_shares_by_hand(conn, loaded_database):
     assert got["shares"]["positive"] == "0.7143"  # 5/7 = 0.714285..., half-up to 4 places
 
 
-@pytest.mark.skipif(
-    not oracles.FORECAST_DIR.exists(), reason="volume_v2 artifact not present (gitignored)"
-)
 def test_forecast_g25_week_one_by_hand():
     """G25 week 1 (2026-08-31, t = 156): the total slice's median and 80% range written out
     from the stored coefficients, without `forecast_runtime`; and the bands' served flags

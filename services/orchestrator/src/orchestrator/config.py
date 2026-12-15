@@ -1,11 +1,16 @@
 """Settings from environment variables. No database credentials exist here.
 
-Timeout budget inside ADR-034's 120 s ceiling: routing (one LLM call) up to
-`route_timeout_s`, then the A2A call up to `a2a_timeout_s`, which covers the agent's own
-LLM parse and MCP call. 30 + 60 = 90 s worst case. The sentiment agent gets
-`sentiment_a2a_timeout_s`: its MCP calls may score up to 250 comments on demand (about
-27 s warm, ADR-067), so 30 + 85 = 115 s worst case. The forecast agent gets
-`forecast_a2a_timeout_s` = 60 s (ADR-072).
+Timeout caps, one per hop, inside ADR-034's 120 s ceiling: routing (one LLM call) up to
+`route_timeout_s` (30 s), then the specialist's A2A call up to `a2a_timeout_s` (60 s), which
+covers the agent's own LLM parse and MCP call, then QA's up to `qa_a2a_timeout_s` (50 s,
+ADR-089). The sentiment agent gets `sentiment_a2a_timeout_s` (85 s): its MCP calls may score up
+to 250 comments on demand (about 27 s warm, ADR-067). The forecast agent gets
+`forecast_a2a_timeout_s` (60 s, ADR-072).
+
+The caps add up to more than 120 s (30 + 60 + 50 = 140 s; 30 + 85 + 50 = 165 s), so they are
+not what bounds a request. Each hop uses the smaller of its own cap and the time left on the
+request's deadline minus a 5 s reserve for the degraded response (ADR-088, `common.deadline`),
+so a request ends by 120 s however the caps fall.
 """
 
 from __future__ import annotations

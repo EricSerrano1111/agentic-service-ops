@@ -224,7 +224,6 @@ WINDOW = (SETTINGS.window_start, SETTINGS.window_end)
         ("2026-01-02", "2026-01-01", None, "after end"),
         ("20260101", "2026-01-31", None, "ISO date"),
         ("2026-1-1", "2026-01-31", None, "ISO date"),
-        ("2024-01-01", "2026-01-01", None, "more than 731 days"),
         ("2023-01-01", "2023-12-31", None, "outside the dataset window"),
         ("2026-01-01", "2026-01-31", "atlantis", "region must be one of"),
         ("2026-01-01", "2026-01-31", "West", "region must be one of"),
@@ -236,9 +235,24 @@ def test_invalid_scopes_are_rejected(start, end, region, message):
         parse_scope(start, end, region, *WINDOW)
 
 
-def test_span_of_exactly_731_days_is_allowed():
-    s = parse_scope("2024-08-30", "2026-08-30", None, *WINDOW)
-    assert (s.end - s.start).days + 1 == 731
+def test_a_range_longer_than_two_years_is_accepted():
+    """ADR-131: the old 731-day cap is gone; the window check is the only bound."""
+    s = parse_scope("2024-01-01", "2026-08-30", None, *WINDOW)
+    assert (s.end - s.start).days + 1 > 731
+
+
+def test_the_whole_window_is_allowed():
+    s = parse_scope(WINDOW[0].isoformat(), WINDOW[1].isoformat(), None, *WINDOW)
+    assert (s.start, s.end) == WINDOW
+    assert (s.end - s.start).days + 1 == 1092
+
+
+def test_a_range_one_day_outside_the_window_is_still_refused():
+    day = dt.timedelta(days=1)
+    with pytest.raises(InvalidInput, match="outside the dataset window"):
+        parse_scope((WINDOW[0] - day).isoformat(), WINDOW[1].isoformat(), None, *WINDOW)
+    with pytest.raises(InvalidInput, match="outside the dataset window"):
+        parse_scope(WINDOW[0].isoformat(), (WINDOW[1] + day).isoformat(), None, *WINDOW)
 
 
 @pytest.mark.parametrize("limit", [0, 6, 100, -1, True, 2.5, "5"])
@@ -503,18 +517,18 @@ async def test_rejected_arguments_are_logged_by_name_and_kind_never_by_value():
             create_server(SETTINGS, backend(MemoryStore(comments(3)), StubClassifier()))
         ) as client:
             bad_date = await client.call_tool(SUMMARY, {"start": marker, "end": "2026-01-31"})
-            span = await client.call_tool(SUMMARY, {"start": "2023-09-04", "end": "2026-08-30"})
+            outside = await client.call_tool(SUMMARY, {"start": "2023-01-01", "end": "2023-12-31"})
             bad_region = await client.call_tool(
                 SUMMARY, {"start": "2026-01-01", "end": "2026-01-31", "region": marker}
             )
         logged = lines()
     assert bad_date.is_error and "ISO date" in bad_date.content[0].text
-    assert span.is_error and bad_region.is_error
+    assert outside.is_error and bad_region.is_error
     rejected = [line for line in logged if line["msg"] == "tool rejected input"]
     assert (SUMMARY, "start", "not_iso_date") in {
         (r["tool"], r["argument"], r["error_type"]) for r in rejected
     }
-    assert (SUMMARY, "start,end", "span_too_long") in {
+    assert (SUMMARY, "start,end", "outside_window") in {
         (r["tool"], r["argument"], r["error_type"]) for r in rejected
     }
     assert all("error" not in r for r in rejected)

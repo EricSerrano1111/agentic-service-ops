@@ -129,6 +129,10 @@ test("the legend has a line for each chip and for each interpretation word", () 
     '"faithful"', '"not faithful"', '"not run"', '"unavailable"',
   ]);
   for (const entry of LEGEND) assert.doesNotMatch(entry.text, /ADR|L-\d|R-\d/);
+  assert.equal(
+    words[2],
+    `"not run": no check was needed, for example because the question was outside the system's scope, too vague to route, or asked about a period the data can't answer.`,
+  );
 });
 
 test("the routed line is built only from the journey", () => {

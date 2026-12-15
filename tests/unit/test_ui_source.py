@@ -266,10 +266,45 @@ def test_the_stylesheet_has_the_dark_scheme_and_respects_reduced_motion(token):
 RESULTS_PAGE = ROOT / "web" / "app" / "results" / "page.jsx"
 
 
+def rule_11_after_the_2026_12_15_note() -> tuple[list[str], list[str]]:
+    """(caveats, fixed strings) of rule 11: the lists as written, with the two strings that the
+    dated note of 2026-12-15 replaces (no internal IDs on a public page). The note quotes them
+    with curly quotes on purpose, so the lists above it stay as the earlier text and this reads
+    the replacements from the note, with its curly apostrophes straightened."""
+    text = rule(11)
+    note = text.split("Two strings of this rule lose their internal IDs", 1)[1]
+    old_tag, new_tag, new_caveat = re.search(
+        r"The tag \u2018(.+?)\u2019 becomes \u2018(.+?)\u2019\."
+        r".*? becomes \u2018(.+?)\u2019 Until the build",
+        note,
+        re.S,
+    ).groups()
+    new_caveat = new_caveat.replace("\u2019", "'")
+    caveats = re.findall(
+        r'^- "(.+)"$',
+        text.split("**The page states these caveats", 1)[1].split("**The page also states", 1)[0],
+        re.M,
+    )
+    fixed = re.findall(
+        r'^- .*?"([^"]+)"[;.]?$',
+        text.split("**The page also states these fixed strings:**", 1)[1].split(
+            "The page links to", 1
+        )[0],
+        re.M,
+    )
+    assert [c for c in caveats if c.startswith("`route_v6`")] != [] and old_tag in fixed
+    caveats = [new_caveat if c.startswith("`route_v6`") else c for c in caveats]
+    fixed = [new_tag if f == old_tag else f for f in fixed]
+    return caveats, fixed
+
+
 def test_rule_11_caveats_are_on_the_page_exactly():
-    listed = rule(11).split("**The page states these caveats", 1)[1]
-    caveats = re.findall(r'^- "(.+)"$', listed, re.M)
+    caveats, _ = rule_11_after_the_2026_12_15_note()
     assert len(caveats) == 5
+    assert (
+        caveats[3]
+        == "The router's final comparison was made after the results, on sets already used."
+    )
     page = RESULTS_PAGE.read_text(encoding="utf-8")
     for caveat in caveats:
         assert f'  "{caveat}",\n' in page, caveat
@@ -319,12 +354,10 @@ def test_the_results_page_links_the_report_and_draws_bars_without_inline_styles(
 
 def test_rule_11_tag_strings_are_in_the_page_once_each_and_in_the_dictionary():
     page = RESULTS_PAGE.read_text(encoding="utf-8")
-    text = rule(11)
-    fixed = text.split("**The page also states these fixed strings:**", 1)[1]
-    strings = re.findall(r'"([^"]+)"', fixed)
+    _, strings = rule_11_after_the_2026_12_15_note()
     assert strings == [
         "Current build, 2026-10-28",
-        "After the evaluation, post hoc (ADR-116)",
+        "After the evaluation, post hoc",
         "Whole project, 2026-10-01 to 10-28",
         "Item 5 (retries, timeouts, breakers) is met offline only.",
     ]
@@ -355,7 +388,8 @@ def test_a_figure_not_from_the_evaluated_system_is_tagged_where_it_is_shown():
 def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
     """(title, [(term, text)], the interpretation words), from rule 10's quoted block, with the
     lines of its latest dated amendment (ADR-130, `qa_interp_v4c`) in place of the ones they
-    replace. Each amendment restates every line that differs from the block."""
+    replace, and the "not run" line from the inline note that corrects it (D16, ADR-130's known
+    wording error). Each amendment restates every line that differs from the block."""
     original, *amendments = rule(10).split("**Legend.**", 1)[1].split("**Legend, amended")
     amendment = amendments[-1]
 
@@ -379,6 +413,11 @@ def legend_in_the_dictionary() -> tuple[str, list[tuple[str, str]], list[str]]:
     assert list(new_entries) == ["Interpretation check"] and list(new_words) == ['"not faithful"']
     entries |= new_entries
     words |= new_words
+    # The correction is an inline note, not a block quote, so the legend test does not read it as
+    # the legend itself: its replacement line is the one in bold after "by this line:".
+    (corrected,) = re.findall(r"by this line: \*\*(.+?)\*\*", rule(10))
+    assert corrected.startswith('"not run": ')
+    words['"not run"'] = corrected
     return title, list(entries.items()), list(words.values())
 
 
@@ -413,3 +452,82 @@ def test_rule_10s_chip_reads_as_the_dictionary_says():
     lib = source("lib", "journey.mjs")
     assert '"Interpretation check:" : "Interpretation check (advisory):"' in lib
     assert "Interpretation check: ${mode" not in lib
+
+
+# ---------------------------------------------------------------- rule 12: the data and models page
+
+DATA_PAGE = ROOT / "web" / "app" / "data-and-models" / "page.jsx"
+REPO_URL = "https://github.com/EricSerrano1111/agentic-service-ops"
+
+
+def rule_12_strings() -> tuple[list[str], list[str]]:
+    """(the fixed strings, the scope tags), each as rule 12 quotes them; the fifth tag is the one
+    the dated note of 2026-12-15 (D17) adds, for the language model's deployed setting."""
+    text = rule(12)
+    (fifth,) = re.findall(r'it carries a fifth fixed string, the tag: "(.+?)"', text)
+    fixed = text.split("**The page states these fixed strings verbatim**", 1)[1]
+    fixed, rest = fixed.split("**The scope tags, fixed strings**", 1)
+    tags = rest.split("**Links:**", 1)[0]
+    return (
+        re.findall(r'^- [^"\n]*?: "(.+)"$', fixed, re.M),
+        [*re.findall(r'^- [^"\n]*?: "(.+)"$', tags, re.M), fifth],
+    )
+
+
+def test_rule_12_fixed_strings_and_tags_are_on_the_page_exactly():
+    strings, tags = rule_12_strings()
+    assert (len(strings), len(tags)) == (13, 5)
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    for string in [*strings, *tags]:
+        assert page.count(f'"{string}"') == 1, string
+    # the first string is also the first line of the page and the first caveat
+    assert "{S.synthetic}" in page and page.count("<li>{S.synthetic}</li>") == 1
+
+
+def test_rule_12_links_are_the_two_it_lists_and_the_sentence_is_exact():
+    text = rule(12).split("**Links:**", 1)[1]
+    sentence = re.search(r'sentence "(.+?)"\)', text).group(1)
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    parts = re.search(r"evaluationLink: \[(.+?)\],\n", page).group(1)
+    assert "".join(re.findall(r'"([^"]*)"', parts)) == sentence
+    assert (
+        sentence == "Every evaluation figure, with its source, is on the Evaluation results page."
+    )
+    assert re.findall(r"href=(\S+?)>", page) == ['"/results/"', "{REPO_URL}"]
+    assert f'REPO_URL = "{REPO_URL}"' in page and ">Repository</a>" in page
+    assert page.count("<a ") == 2  # the page links nothing else
+
+
+def test_the_data_page_reads_figures_only_from_its_json_and_shows_every_source_path():
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    assert 'import data from "../../data/data_models.json";' in page
+    assert re.findall(r'^import .+ from "(.+)";$', page, re.M) == ["../../data/data_models.json"]
+    assert "fetch(" not in page and "useState" not in page and "style=" not in page
+    assert '<code className="src">{f.source}</code>' in page  # every stat
+    assert "{row.sources.map" in page  # every signal row
+    assert '<code className="src">{access.source}</code>' in page  # the access section
+    for token in ("F.lm_name.source", "F.clf_name.source", "F.fc_form.source"):
+        assert f'<code className="src">{{{token}}}</code>' in page
+
+
+def test_the_data_page_has_no_numeric_literals_but_layout_constants():
+    numbers = re.findall(r"(?<![\w.$])\d+(?:\.\d+)?(?![\w.])", _code_without_text(DATA_PAGE))
+    assert set(numbers) <= {"0", "1", "10", "100"}, numbers
+
+
+def test_the_data_page_has_its_four_sections_in_order_and_the_designed_labels():
+    page = DATA_PAGE.read_text(encoding="utf-8")
+    headings = re.findall(r"<h2>(.+?)</h2>", page)
+    assert headings == ["The data", "Who can read what", "The models", "Caveats and links"]
+    assert page.index("<h1>Data and models</h1>") < page.index('className="lede"')
+    for column in ("Signal", "Designed", "Recovered", "Validation pass mark"):
+        assert f'<th scope="col">{column}</th>' in page
+
+
+def test_the_nav_has_a_data_and_models_link_beside_evaluation_results():
+    header = source("components", "SiteHeader.jsx")
+    links = re.findall(r'\{ href: "(.+?)", label: "(.+?)" \}', header)
+    assert links[-2:] == [
+        ("/results/", "Evaluation results"),
+        ("/data-and-models/", "Data and models"),
+    ]

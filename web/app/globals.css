@@ -488,6 +488,18 @@ button.example:hover { border-color: var(--accent); background: var(--accent-tin
 
 .caveats li { color: var(--ink); }
 
+/* ---- the data and models page (rule 12) ----------------------------------------------- */
+
+.table-wrap { overflow-x: auto; }
+.dm-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.dm-table th, .dm-table td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--divider); font-variant-numeric: tabular-nums; }
+.dm-table thead th { border-top: 0; color: var(--muted-strong); font-size: 0.875rem; font-weight: 600; }
+.dm-table tbody th { font-weight: 500; }
+.agent { display: flex; flex-direction: column; gap: 8px; }
+.agent h4 { margin: 0; font-size: 1rem; font-weight: 650; }
+.agent code, .column-grant code { margin-right: 6px; }
+.column-grant { display: block; margin-top: 2px; }
+
 @media (max-width: 480px) {
   .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
   .bar-label { grid-column: 1 / -1; }

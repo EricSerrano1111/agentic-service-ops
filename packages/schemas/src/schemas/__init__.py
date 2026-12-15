@@ -101,7 +101,6 @@ from .reporting import (
 from .routing import Domain, Route, RouteDecision
 from .sentiment import (
     MAX_EXAMPLES,
-    MAX_SPAN_DAYS,
     SENTIMENT_LABELS,
     Bucket,
     BucketCounts,
@@ -206,7 +205,6 @@ __all__ = [
     "VolumeHistory",
     "band_of",
     "MAX_EXAMPLES",
-    "MAX_SPAN_DAYS",
     "SENTIMENT_LABELS",
     "Bucket",
     "BucketCounts",

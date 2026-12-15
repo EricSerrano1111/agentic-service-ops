@@ -8,6 +8,9 @@ Two kinds of test:
   as CI's does (no model runs in CI), like the sentiment golden-oracle check.
 - Fail closed, on throwaway model versions: a range that is partly scored, or scored under
   another version, gives `predictions_incomplete` and writes nothing. These run in CI.
+- The span (ADR-131), on a throwaway model version scored over the whole window by
+  `HashClassifier`: a full-window request equals an independent SQL count, a range of more than
+  two years is accepted, and a range outside the window is still refused. These run in CI.
 
 Reads as `app_sentiment`; the throwaway rows are deleted as the admin role afterwards.
 """
@@ -15,9 +18,11 @@ Reads as `app_sentiment`; the throwaway rows are deleted as the admin role after
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import uuid
 from collections.abc import Iterator, Sequence
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import psycopg
@@ -33,8 +38,9 @@ pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 
 MANIFEST = Path(__file__).resolve().parents[2] / "ml/sentiment/artifacts/bert_v1.manifest.json"
 REAL_VERSION = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
-# The dataset window is 1,091 days and a request may span at most 731: two halves cover it.
-WINDOW = {"start": "2024-09-01", "end": "2026-08-30"}
+# The whole dataset window, 1,092 days (ADR-131: a request may span all of it). EARLY is the
+# first year, kept as a second range for the equivalence questions.
+WINDOW = {"start": "2023-09-04", "end": "2026-08-30"}
 EARLY = {"start": "2023-09-04", "end": "2024-08-31"}
 QUESTIONS = [
     (SUMMARY, {**WINDOW, "bucket": "month"}),
@@ -180,3 +186,108 @@ async def test_predictions_under_another_version_do_not_count(settings, throwawa
     )
     is_error, text = await _text(mismatch, SUMMARY, rng)
     assert is_error and text.endswith("predictions_incomplete")
+
+
+# --------------------------------------------------------------------------- the span (ADR-131)
+
+_WINDOW_SQL = (
+    "f.submitted_at >= timestamptz '2023-09-04 00:00:00+00'"
+    " AND f.submitted_at < timestamptz '2026-08-31 00:00:00+00'"
+)
+
+
+def _admin():
+    return psycopg.connect(
+        host=os.environ["POSTGRES_HOST"],
+        port=os.environ["POSTGRES_PORT"],
+        dbname=os.environ["POSTGRES_DB"],
+        user=os.environ["POSTGRES_ADMIN_USER"],
+        password=os.environ["POSTGRES_ADMIN_PASSWORD"],
+    )
+
+
+async def _score_the_whole_window(settings, throwaway) -> tuple[str, SqlStore]:
+    """Score every comment under a throwaway version, with a cap above the 7,521 comments."""
+    version = f"itest-span-{uuid.uuid4().hex}"
+    throwaway.append(version)
+    store = SqlStore(make_engine(settings))
+    lazy = create_server(
+        settings, Backend(store, HashClassifier(), version, 10_000, ready=store.ping)
+    )
+    is_error, text = await _text(lazy, SUMMARY, WINDOW)
+    assert not is_error and json.loads(text)["complete"] is True
+    return version, store
+
+
+def _stored_only(settings, store, version):
+    return create_server(
+        settings, Backend(store, None, version, 0, ready=store.ping, stored_only=True)
+    )
+
+
+def _share(n: int, total: int) -> str:
+    return str((Decimal(n) / Decimal(total)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
+
+
+async def test_a_full_window_request_equals_an_independent_sql_count(settings, throwaway):
+    version, store = await _score_the_whole_window(settings, throwaway)
+    only = _stored_only(settings, store, version)
+    is_error, text = await _text(only, SUMMARY, {**WINDOW, "bucket": "month"})
+    assert not is_error, text
+    got = json.loads(text)
+
+    with _admin() as conn:
+        rows = conn.execute(
+            "SELECT p.predicted_label, to_char(f.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM'),"
+            " count(*), count(*) FILTER (WHERE p.flagged)"
+            " FROM service_feedback f JOIN sentiment_predictions p"
+            "   ON p.feedback_id = f.feedback_id AND p.model_version = %s"
+            f" WHERE {_WINDOW_SQL} GROUP BY 1, 2",
+            (version,),
+        ).fetchall()
+        (n_comments,) = conn.execute(
+            f"SELECT count(*) FROM service_feedback f WHERE {_WINDOW_SQL}"
+        ).fetchone()
+
+    total = sum(n for _, _, n, _ in rows)
+    assert n_comments == total == got["n_comments"] == got["n_scored"] == 7521
+    assert got["complete"] is True and (got["start"], got["end"]) == (
+        WINDOW["start"],
+        WINDOW["end"],
+    )
+    for label in SENTIMENT_LABELS:
+        n = sum(c for lab, _, c, _ in rows if lab == label)
+        assert got["counts"][label] == n, label
+        assert got["shares"][label] == _share(n, total), label
+    assert got["flagged_count"] == sum(f for _, _, _, f in rows)
+
+    months = sorted({m for _, m, _, _ in rows})
+    assert [b["bucket"] for b in got["buckets"]] == months and len(months) == 36
+    for b in got["buckets"]:
+        mine = [r for r in rows if r[1] == b["bucket"]]
+        assert b["n_scored"] == sum(c for _, _, c, _ in mine), b["bucket"]
+        assert b["flagged_count"] == sum(f for _, _, _, f in mine), b["bucket"]
+        for label in SENTIMENT_LABELS:
+            assert b["counts"][label] == sum(c for lab, _, c, _ in mine if lab == label)
+
+
+async def test_a_range_of_more_than_two_years_is_accepted(settings, throwaway):
+    version, store = await _score_the_whole_window(settings, throwaway)
+    only = _stored_only(settings, store, version)
+    rng = {"start": "2023-09-04", "end": "2025-12-31"}  # 850 days, not the whole window
+    for tool, args in ((SUMMARY, rng), (EXAMPLES, {**rng, "limit": 5})):
+        is_error, text = await _text(only, tool, args)
+        assert not is_error, (tool, text)
+    assert json.loads((await _text(only, SUMMARY, rng))[1])["complete"] is True
+
+
+async def test_a_range_outside_the_window_is_still_refused(settings, throwaway):
+    version, store = await _score_the_whole_window(settings, throwaway)
+    only = _stored_only(settings, store, version)
+    for rng in (
+        {"start": "2023-09-03", "end": "2026-08-30"},
+        {"start": "2023-09-04", "end": "2026-08-31"},
+        {"start": "2022-01-01", "end": "2026-08-30"},
+    ):
+        is_error, text = await _text(only, SUMMARY, rng)
+        assert is_error and "outside the dataset window" in text, rng

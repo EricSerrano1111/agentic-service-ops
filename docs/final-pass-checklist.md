@@ -97,6 +97,17 @@ The summary table (`docs/sprint-log.md`, "Cumulative Summary") ends at Sprint 6;
 
 **Standing rule for the next batch (owner-decided 2026-12-15, after the D15 session's mistaken `gh api` write):** GitHub API reads use `gh api --method GET`; no tool outside the session's listed reads.
 
+*2026-12-15 (session D17; assistant-drafted.)* **Done in PR #120** (the changes under `services/**` and `deploy/**` ship at the next deploy; the comment changes alter nothing at run time):
+- **F-22:** deleted. The placeholder `test_qa_call` is gone from `tests/live/test_llm_roles_live.py`; a QA smoke test would be a model call that could not be run or checked in the session. The module docstring says the QA role's call is made for real by `evals/qa_interp/run.py` (the ADR-130 gate).
+- **F-26:** the comments the item lists are corrected: the orchestrator's timeout paragraph (`config.py`: it now says the caps add up to more than 120 s, the 50 s QA hop included, and that the request deadline is the bound), the three "PROVISIONAL" docstrings in `app.py`, the "only the reporting agent is routed to today" comment in `result.py`, the gateway's public-route list (`/health` added), and the stale `QA_INTERP_MODE` comment in `deploy/cloudrun/qa.yaml` that D15 found. Comments only; each was re-read at its lines first.
+- **F-32:** `ui-build` runs on pushes to `main` as well as on pull requests. (A change to what CI runs.)
+- **F-33:** the test is named for the nine groups it asserts, and now also asserts each group has a figure on the results page.
+- **F-34:** the four skip guards are removed; the six `volume_v2` files are tracked.
+- **F-35:** `ui-build` builds `--target build`, copies the export out, and runs `services/api_gateway/tests` with `REQUIRE_UI_EXPORT=1`, so a missing export fails instead of skipping. On the PR's `ui-build` run the gateway tests read `195 passed` with that flag set and the CSP step wrote 8 inline-script hashes. (A change to what CI runs.)
+- **F-36:** the three actions are pinned by commit SHA, the tag in a comment.
+- **F-42:** the unreachable branches of `_llm_error` are removed (nothing imports or tests them). **One behaviour change:** the route fallback, which sent an unnamed route to the reporting agent, is now an explicit `AssertionError` (a 500 if it were ever reached; the route type admits only the six handled ones, so it is not).
+- **The legend's "not run" line** (data dictionary §6 rule 10 note) is in `web/app/lib/journey.mjs` with its exact-text test; it ships with the next deploy.
+
 ## Close-out
 
 *2026-12-08 (owner-decided 2026-12-06; assistant-drafted).*

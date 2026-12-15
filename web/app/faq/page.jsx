@@ -37,7 +37,7 @@ const ENTRIES = [
   },
   {
     q: "Why are some forecasts withheld?",
-    a: "A forecast is released only if, in a back-test, its average error stayed within 30% and was no worse than a seasonal-naive baseline. For service types and horizons that fail, the system refuses the forecast and says so instead of showing a number.",
+    a: "A forecast is released only if it passed two back-tests. In the first, over an earlier 26 weeks, the model had to be no worse overall than a seasonal-naive baseline (the same week a year earlier), and its average error for that horizon had to be at most 20%. In the second, on the most recent 26 weeks, which were held out, the average error again had to be at most 20%. For service types and horizons that fail, the system refuses the forecast and says so instead of showing a number.",
   },
   {
     q: "Is there a question limit?",

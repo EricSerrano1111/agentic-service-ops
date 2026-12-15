@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/how-it-works/", label: "How it works" },
   { href: "/faq/", label: "FAQ" },
   { href: "/results/", label: "Evaluation results" },
+  { href: "/data-and-models/", label: "Data and models" },
 ];
 
 export default function SiteHeader() {

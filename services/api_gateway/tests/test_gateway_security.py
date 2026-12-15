@@ -25,7 +25,7 @@ from api_gateway.invites import (
 )
 from api_gateway.upstream import IdTokenProvider, Orchestrator
 from fastapi.testclient import TestClient
-from gateway_testkit import KEY, NOW, ORIGIN, Kit, Upstream
+from gateway_testkit import KEY, NOW, ORIGIN, Kit, Upstream, require_real_export
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -109,9 +109,7 @@ def test_an_export_with_inline_style_attributes_fails_the_build_check(tmp_path, 
 
 
 def test_the_real_export_if_built_matches_its_hashes():
-    real = REPO / "web" / "out"
-    if not (real / "index.html").exists():
-        pytest.skip("no built UI export in this checkout (built in the image / by the smoke)")
+    real = require_real_export()
     scan = csp.scan(real)
     assert scan["inline_style_attributes"] == 0
     assert scan["script_hashes"], "a Next.js export has inline scripts"

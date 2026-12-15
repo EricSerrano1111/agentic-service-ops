@@ -1,0 +1,1539 @@
+{
+  "access": {
+    "agents": [
+      {
+        "key": "reporting",
+        "name": "Reporting agent",
+        "reads_by_column": {
+          "service_feedback": [
+            "feedback_id",
+            "request_id",
+            "incident_id",
+            "submitted_by_contact_id",
+            "submitted_at",
+            "rating",
+            "response_channel",
+            "created_at"
+          ]
+        },
+        "reads_in_full": [
+          "accounts",
+          "archived_requests",
+          "incidents",
+          "locations",
+          "service_requests",
+          "technician_skills",
+          "technicians"
+        ],
+        "writes": []
+      },
+      {
+        "key": "sentiment",
+        "name": "Sentiment agent",
+        "reads_by_column": {
+          "locations": [
+            "location_id",
+            "region"
+          ],
+          "service_feedback": [
+            "feedback_id",
+            "request_id",
+            "submitted_at",
+            "feedback_text"
+          ],
+          "service_requests": [
+            "request_id",
+            "location_id"
+          ]
+        },
+        "reads_in_full": [
+          "sentiment_predictions"
+        ],
+        "writes": [
+          "sentiment_predictions"
+        ]
+      },
+      {
+        "key": "forecast",
+        "name": "Forecast agent",
+        "reads_by_column": {
+          "service_requests": [
+            "request_id",
+            "scheduled_datetime",
+            "service_type"
+          ]
+        },
+        "reads_in_full": [],
+        "writes": []
+      },
+      {
+        "key": "qa",
+        "name": "QA agent",
+        "reads_by_column": {},
+        "reads_in_full": [
+          "accounts",
+          "archived_requests",
+          "incidents",
+          "locations",
+          "sentiment_predictions",
+          "service_feedback",
+          "service_requests",
+          "technician_skills",
+          "technicians"
+        ],
+        "writes": []
+      }
+    ],
+    "claims": [
+      {
+        "checked": "the four runtime roles",
+        "holds": true,
+        "id": "contacts"
+      },
+      {
+        "checked": "the sentiment role",
+        "holds": true,
+        "id": "sentiment_answer_key"
+      },
+      {
+        "checked": "the QA role",
+        "holds": true,
+        "id": "qa_answer_key"
+      }
+    ],
+    "hashed": "file",
+    "locator": {
+      "kind": "derived",
+      "module": "db_models.access_matrix",
+      "reads": [
+        "SELECT_GRANTS",
+        "COLUMN_SELECT_GRANTS",
+        "INSERT_GRANTS",
+        "ALL_GRANTS",
+        "tables_readable_by"
+      ]
+    },
+    "scope": "access",
+    "sha256": "f1299cf860d9d8033dc1c20185530a788f916027bd742a282a9aef33a1b35c77",
+    "source": "packages/db_models/src/db_models/access_matrix.py"
+  },
+  "figures": {
+    "account_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Account drop, designed",
+      "located": [
+        0.9
+      ],
+      "locator": {
+        "class": "Anomalies",
+        "field": "volume_drop",
+        "key": "drop",
+        "kind": "python_literal"
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "a54ed86bf00a8031870d4b3276a266dea3ba34bfc9ff0dbfec4221a92c16e8c6",
+      "source": "data/generator/parameters.py",
+      "text": "90%"
+    },
+    "account_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Account drop, pass mark",
+      "located": [
+        ">= 0.80"
+      ],
+      "locator": {
+        "check_id": "D-account",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/52/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "at least 80%"
+    },
+    "account_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Account drop, recovered",
+      "located": [
+        0.9263
+      ],
+      "locator": {
+        "check_id": "D-account",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/52/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "93%"
+    },
+    "billing_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Billing surcharge, designed",
+      "located": [
+        0.1
+      ],
+      "locator": {
+        "class": "Anomalies",
+        "field": "billing_surcharge",
+        "key": "surcharge_rate",
+        "kind": "python_literal"
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "a54ed86bf00a8031870d4b3276a266dea3ba34bfc9ff0dbfec4221a92c16e8c6",
+      "source": "data/generator/parameters.py",
+      "text": "0.10"
+    },
+    "billing_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Billing surcharge, recovered",
+      "located": [
+        150,
+        0
+      ],
+      "locator": {
+        "check_id": "D-billing",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/54/detail/inside",
+          "/checks/54/detail/outside"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "150 invoices at the surcharge inside the window, 0 outside"
+    },
+    "clf_accuracy_flagged": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Accuracy on the flagged comments",
+      "located": [
+        0.5
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/calibration/accuracy_flagged"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "f621eba0bcef285284d0b4cbabfad00182988e9b7734b68c6eb4f85be5b4dcb8",
+      "source": "evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json",
+      "text": "50%"
+    },
+    "clf_accuracy_unflagged": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Accuracy on the unflagged comments",
+      "located": [
+        0.9865
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/calibration/accuracy_unflagged"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "f621eba0bcef285284d0b4cbabfad00182988e9b7734b68c6eb4f85be5b4dcb8",
+      "source": "evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json",
+      "text": "98.7%"
+    },
+    "clf_baseline_f1": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Macro F1 score, simple baseline (TF-IDF and logistic regression)",
+      "located": [
+        0.9431
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/macro_f1"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "064807238ad7f326bf93a2c7f2308911862f740777360db3e720cfa93bc26067",
+      "source": "evals/results/sentiment/2026-10-01_baselines/tfidf_logreg.test.metrics.json",
+      "text": "0.9431"
+    },
+    "clf_calibration": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Calibration error (temperature scaling)",
+      "located": [
+        0.0106,
+        0.0094
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/calibration/ece_raw",
+          "/calibration/ece_calibrated"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "f621eba0bcef285284d0b4cbabfad00182988e9b7734b68c6eb4f85be5b4dcb8",
+      "source": "evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json",
+      "text": "0.0106 before, 0.0094 after"
+    },
+    "clf_flagged": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Flagged for human review",
+      "located": [
+        0.0142,
+        16,
+        1128
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/calibration/flag_rate",
+          "/calibration/n_flagged",
+          "/n"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "f621eba0bcef285284d0b4cbabfad00182988e9b7734b68c6eb4f85be5b4dcb8",
+      "source": "evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json",
+      "text": "1.4% of the test comments (16 of 1,128)"
+    },
+    "clf_macro_f1": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Macro F1 score",
+      "located": [
+        0.9713
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/macro_f1"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "f621eba0bcef285284d0b4cbabfad00182988e9b7734b68c6eb4f85be5b4dcb8",
+      "source": "evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json",
+      "text": "0.9713"
+    },
+    "clf_name": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Model",
+      "located": [
+        "google-bert/bert-base-uncased"
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/model_id"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "0fa27f641d95260d84b4742501dd47cade23f1f8ae0ff336d8cbf927f70333ad",
+      "source": "ml/sentiment/artifacts/bert_v1.manifest.json",
+      "text": "google-bert/bert-base-uncased"
+    },
+    "clf_test_n": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Held-out test comments",
+      "located": [
+        1128
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/n"
+        ]
+      },
+      "number": 1128,
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "f621eba0bcef285284d0b4cbabfad00182988e9b7734b68c6eb4f85be5b4dcb8",
+      "source": "evals/results/sentiment/2026-10-01_bert_v1/bert_v1.test.metrics.json",
+      "text": "1,128"
+    },
+    "clf_threshold": {
+      "group": "classifier",
+      "hashed": "file",
+      "label": "Review threshold",
+      "located": [
+        0.840840745682907
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/calibration/threshold"
+        ]
+      },
+      "role": "figure",
+      "scope": "classifier",
+      "sha256": "0fa27f641d95260d84b4742501dd47cade23f1f8ae0ff336d8cbf927f70333ad",
+      "source": "ml/sentiment/artifacts/bert_v1.manifest.json",
+      "text": "0.8408"
+    },
+    "data_window": {
+      "group": "data",
+      "hashed": "line",
+      "label": "Window and size",
+      "located": [
+        "2023-09-04",
+        "2026-08-30",
+        1092,
+        156
+      ],
+      "locator": {
+        "kind": "text_lines",
+        "quotes": [
+          "DATASET_WINDOW_START = dt.date(",
+          "DATASET_WINDOW_END = dt.date("
+        ]
+      },
+      "role": "figure",
+      "scope": "data",
+      "sha256": "eae7397a287dd5122b89f2c54b38cdbd34f7420ffe7149d4f10bbfefd9b7f94a",
+      "source": "packages/schemas/src/schemas/reporting.py",
+      "text": "2023-09-04 to 2026-08-30, 1,092 days, 156 weeks"
+    },
+    "fc_baseline_error": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Holdout error (MAPE), seasonal naive",
+      "located": [
+        14.804865414256025
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/models/loglinear_robust_v2/total/baseline/overall/mape"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "81b60c32f321ba116dac4a3013cc70a1f6197321cfdf7708a5d9ac97a1ed03b3",
+      "source": "evals/results/forecast/2026-10-02_holdout/holdout.json",
+      "text": "14.8%"
+    },
+    "fc_ceiling": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Largest holdout error at which a forecast is shown",
+      "located": [
+        20.0
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/serving/ceiling_mape"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "20%"
+    },
+    "fc_error": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Holdout error (MAPE), volume forecast",
+      "located": [
+        8.808901064412172
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/models/loglinear_robust_v2/total/model/overall/mape"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "81b60c32f321ba116dac4a3013cc70a1f6197321cfdf7708a5d9ac97a1ed03b3",
+      "source": "evals/results/forecast/2026-10-02_holdout/holdout.json",
+      "text": "8.8%"
+    },
+    "fc_form": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Form",
+      "located": [
+        "OLS on log weekly count: intercept, linear trend, a calendar year-end indicator (ISO weeks containing Dec 25 or Jan 1), K sine/cosine pairs; K by AICc; robust refit (RLM, Tukey biweight, MAD scale); median point forecast"
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/model/form"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "OLS on log weekly count: intercept, linear trend, a calendar year-end indicator (ISO weeks containing Dec 25 or Jan 1), K sine/cosine pairs; K by AICc; robust refit (RLM, Tukey biweight, MAD scale); median point forecast"
+    },
+    "fc_served": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Type-and-horizon combinations served",
+      "located": [
+        5,
+        18
+      ],
+      "locator": {
+        "container": "/serving/slices",
+        "equals": true,
+        "field": "served",
+        "kind": "json_count"
+      },
+      "number": 5,
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "5 of 18"
+    },
+    "fc_served_install_5_13": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Installs, 5 to 13 weeks ahead",
+      "located": [
+        true,
+        17.957601388809973
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/serving/slices/install/5-13/served",
+          "/serving/slices/install/5-13/shown_error"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "18.0% error shown"
+    },
+    "fc_served_repair_5_13": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Repairs, 5 to 13 weeks ahead",
+      "located": [
+        true,
+        10.844175610995082
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/serving/slices/repair/5-13/served",
+          "/serving/slices/repair/5-13/shown_error"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "10.8% error shown"
+    },
+    "fc_served_total_14_26": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "All service types, 14 to 26 weeks ahead",
+      "located": [
+        true,
+        11.491661356128652
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/serving/slices/total/14-26/served",
+          "/serving/slices/total/14-26/shown_error"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "11.5% error shown"
+    },
+    "fc_served_total_1_4": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "All service types, 1 to 4 weeks ahead",
+      "located": [
+        true,
+        13.575509695123564
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/serving/slices/total/1-4/served",
+          "/serving/slices/total/1-4/shown_error"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "13.6% error shown"
+    },
+    "fc_served_total_5_13": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "All service types, 5 to 13 weeks ahead",
+      "located": [
+        true,
+        5.488484131615858
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/serving/slices/total/5-13/served",
+          "/serving/slices/total/5-13/shown_error"
+        ]
+      },
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "c5284000a2411eec0749442e4b5b56757dd1a6a0588fccc3464ba5e6a698a83c",
+      "source": "ml/forecast/artifacts/volume_v2.manifest.json",
+      "text": "5.5% error shown"
+    },
+    "fc_weeks": {
+      "group": "forecast",
+      "hashed": "file",
+      "label": "Weeks held out",
+      "located": [
+        26
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/models/loglinear_robust_v2/total/model/overall/n"
+        ]
+      },
+      "number": 26,
+      "role": "figure",
+      "scope": "forecast",
+      "sha256": "81b60c32f321ba116dac4a3013cc70a1f6197321cfdf7708a5d9ac97a1ed03b3",
+      "source": "evals/results/forecast/2026-10-02_holdout/holdout.json",
+      "text": "26"
+    },
+    "growth_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Annual growth, designed",
+      "located": [
+        "0.08 ± 3 pp"
+      ],
+      "locator": {
+        "check_id": "C-trend",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/48/tolerance"
+        ]
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "8% a year"
+    },
+    "growth_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Annual growth, recovered",
+      "located": [
+        0.0853
+      ],
+      "locator": {
+        "check_id": "C-trend",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/48/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "8.5% a year"
+    },
+    "lm_name": {
+      "group": "language_model",
+      "hashed": "line",
+      "label": "Language model",
+      "located": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite"
+      ],
+      "locator": {
+        "kind": "text_lines",
+        "quotes": [
+          "_GEMINI_MODEL_ORCHESTRATOR:",
+          "_GEMINI_MODEL_SPECIALIST:",
+          "_GEMINI_MODEL_QA:"
+        ]
+      },
+      "role": "figure",
+      "scope": "deployed",
+      "sha256": "21a117aecf7596a5ec1ebf40c832b04db761ce4949a07faa5bb0fd76ff114b57",
+      "source": "deploy/trigger_full.yaml",
+      "text": "gemini-3.5-flash-lite"
+    },
+    "made_accepted": {
+      "group": "made",
+      "hashed": "file",
+      "label": "Comments accepted",
+      "located": [
+        13184
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/accepted"
+        ]
+      },
+      "role": "figure",
+      "scope": "data",
+      "sha256": "2ddc2fed7b3ff351bd04ea9e6f73b63c51753f5c587a58c1fdaaf7d550724de6",
+      "source": "data/generator/corpus/provenance.json",
+      "text": "13,184"
+    },
+    "made_generator": {
+      "group": "made",
+      "hashed": "file",
+      "label": "Comments written by",
+      "located": [
+        "gemini-3.5-flash-lite"
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/models/generator"
+        ]
+      },
+      "role": "figure",
+      "scope": "data",
+      "sha256": "2ddc2fed7b3ff351bd04ea9e6f73b63c51753f5c587a58c1fdaaf7d550724de6",
+      "source": "data/generator/corpus/provenance.json",
+      "text": "gemini-3.5-flash-lite"
+    },
+    "made_judge": {
+      "group": "made",
+      "hashed": "file",
+      "label": "Most comments checked by",
+      "located": [
+        "gemma-4-31b-it"
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/models/judge"
+        ]
+      },
+      "role": "figure",
+      "scope": "data",
+      "sha256": "2ddc2fed7b3ff351bd04ea9e6f73b63c51753f5c587a58c1fdaaf7d550724de6",
+      "source": "data/generator/corpus/provenance.json",
+      "text": "gemma-4-31b-it"
+    },
+    "made_rejected": {
+      "group": "made",
+      "hashed": "file",
+      "label": "Comments rejected",
+      "located": [
+        6315
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/rejected"
+        ]
+      },
+      "role": "figure",
+      "scope": "data",
+      "sha256": "2ddc2fed7b3ff351bd04ea9e6f73b63c51753f5c587a58c1fdaaf7d550724de6",
+      "source": "data/generator/corpus/provenance.json",
+      "text": "6,315"
+    },
+    "made_seed": {
+      "group": "made",
+      "hashed": "file",
+      "label": "Random seed",
+      "located": [
+        20260923
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/master_seed"
+        ]
+      },
+      "role": "figure",
+      "scope": "data",
+      "sha256": "2ddc2fed7b3ff351bd04ea9e6f73b63c51753f5c587a58c1fdaaf7d550724de6",
+      "source": "data/generator/corpus/provenance.json",
+      "text": "20260923"
+    },
+    "mix_mixed_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Mixed comments, designed",
+      "located": [
+        "0.08 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-mixed",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/29/tolerance"
+        ]
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "8%"
+    },
+    "mix_mixed_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Mixed comments, pass mark",
+      "located": [
+        "0.08 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-mixed",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/29/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "within 1.5 points"
+    },
+    "mix_mixed_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Mixed comments, recovered",
+      "located": [
+        0.0778
+      ],
+      "locator": {
+        "check_id": "B-sent-mixed",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/29/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "7.8%"
+    },
+    "mix_negative_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Negative comments, designed",
+      "located": [
+        "0.20 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-negative",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/31/tolerance"
+        ]
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "20%"
+    },
+    "mix_negative_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Negative comments, pass mark",
+      "located": [
+        "0.20 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-negative",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/31/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "within 1.5 points"
+    },
+    "mix_negative_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Negative comments, recovered",
+      "located": [
+        0.196
+      ],
+      "locator": {
+        "check_id": "B-sent-negative",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/31/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "19.6%"
+    },
+    "mix_neutral_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Neutral comments, designed",
+      "located": [
+        "0.22 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-neutral",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/30/tolerance"
+        ]
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "22%"
+    },
+    "mix_neutral_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Neutral comments, pass mark",
+      "located": [
+        "0.22 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-neutral",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/30/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "within 1.5 points"
+    },
+    "mix_neutral_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Neutral comments, recovered",
+      "located": [
+        0.2239
+      ],
+      "locator": {
+        "check_id": "B-sent-neutral",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/30/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "22.4%"
+    },
+    "mix_positive_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Positive comments, designed",
+      "located": [
+        "0.50 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-positive",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/32/tolerance"
+        ]
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "50%"
+    },
+    "mix_positive_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Positive comments, pass mark",
+      "located": [
+        "0.50 ± 1.5 pp"
+      ],
+      "locator": {
+        "check_id": "B-sent-positive",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/32/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "within 1.5 points"
+    },
+    "mix_positive_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Positive comments, recovered",
+      "located": [
+        0.5023
+      ],
+      "locator": {
+        "check_id": "B-sent-positive",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/32/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "50.2%"
+    },
+    "noise_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Weekly noise, pass range",
+      "located": [
+        "0.08-0.13"
+      ],
+      "locator": {
+        "check_id": "C-noise",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/50/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "8% to 13%"
+    },
+    "noise_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Weekly noise, recovered",
+      "located": [
+        0.1166
+      ],
+      "locator": {
+        "check_id": "C-noise",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/50/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "11.7%"
+    },
+    "regional_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Regional drop, designed",
+      "located": [
+        0.85
+      ],
+      "locator": {
+        "class": "Anomalies",
+        "field": "regional_drop",
+        "key": "drop",
+        "kind": "python_literal"
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "a54ed86bf00a8031870d4b3276a266dea3ba34bfc9ff0dbfec4221a92c16e8c6",
+      "source": "data/generator/parameters.py",
+      "text": "85%"
+    },
+    "regional_pass": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Regional drop, pass mark",
+      "located": [
+        ">= 3"
+      ],
+      "locator": {
+        "check_id": "D-regional",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/51/tolerance"
+        ]
+      },
+      "role": "pass_mark",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "z of at least 3"
+    },
+    "regional_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Regional drop, recovered",
+      "located": [
+        3.53
+      ],
+      "locator": {
+        "check_id": "D-regional",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/51/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "3.53"
+    },
+    "rows_accounts": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Accounts",
+      "located": [
+        50
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/accounts"
+        ]
+      },
+      "number": 50,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "50"
+    },
+    "rows_archived_requests": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Completed-request archive",
+      "located": [
+        18063
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/archived_requests"
+        ]
+      },
+      "number": 18063,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "18,063"
+    },
+    "rows_contacts": {
+      "group": "rows",
+      "hashed": "line",
+      "label": "Contacts",
+      "located": [
+        198
+      ],
+      "locator": {
+        "count_of": "(\\d+) contacts",
+        "kind": "text_lines",
+        "quotes": [
+          "**Realised (loaded 2026-09-25, seed 20260923):**"
+        ]
+      },
+      "number": 198,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "302793fae6806a3f4528a820883a3f17c36fc3d96cfdebff62616e5ac70dd580",
+      "source": "docs/data-dictionary.md",
+      "text": "198"
+    },
+    "rows_generation_parameters": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Generator settings (answer key)",
+      "located": [
+        140
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/generation_parameters"
+        ]
+      },
+      "number": 140,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "140"
+    },
+    "rows_incidents": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Incidents",
+      "located": [
+        2067
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/incidents"
+        ]
+      },
+      "number": 2067,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "2,067"
+    },
+    "rows_internal_users": {
+      "group": "rows",
+      "hashed": "line",
+      "label": "Internal users",
+      "located": [
+        15
+      ],
+      "locator": {
+        "count_of": "(\\d+) internal users",
+        "kind": "text_lines",
+        "quotes": [
+          "**Realised (loaded 2026-09-25, seed 20260923):**"
+        ]
+      },
+      "number": 15,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "302793fae6806a3f4528a820883a3f17c36fc3d96cfdebff62616e5ac70dd580",
+      "source": "docs/data-dictionary.md",
+      "text": "15"
+    },
+    "rows_locations": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Locations",
+      "located": [
+        197
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/locations"
+        ]
+      },
+      "number": 197,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "197"
+    },
+    "rows_sentiment_labels": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "True labels (answer key)",
+      "located": [
+        7521
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/sentiment_labels"
+        ]
+      },
+      "number": 7521,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "7,521"
+    },
+    "rows_service_feedback": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Feedback comments",
+      "located": [
+        7521
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/service_feedback"
+        ]
+      },
+      "number": 7521,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "7,521"
+    },
+    "rows_service_requests": {
+      "group": "rows",
+      "hashed": "file",
+      "label": "Service requests",
+      "located": [
+        20230
+      ],
+      "locator": {
+        "kind": "json_pointer",
+        "pointers": [
+          "/meta/rows/service_requests"
+        ]
+      },
+      "number": 20230,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "20,230"
+    },
+    "rows_technician_skills": {
+      "group": "rows",
+      "hashed": "line",
+      "label": "Technician skills",
+      "located": [
+        63
+      ],
+      "locator": {
+        "count_of": "\\((\\d+) skill rows\\)",
+        "kind": "text_lines",
+        "quotes": [
+          "**Realised (loaded 2026-09-25, seed 20260923):**"
+        ]
+      },
+      "number": 63,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "302793fae6806a3f4528a820883a3f17c36fc3d96cfdebff62616e5ac70dd580",
+      "source": "docs/data-dictionary.md",
+      "text": "63"
+    },
+    "rows_technicians": {
+      "group": "rows",
+      "hashed": "line",
+      "label": "Technicians",
+      "located": [
+        32
+      ],
+      "locator": {
+        "count_of": "(\\d+) technicians",
+        "kind": "text_lines",
+        "quotes": [
+          "**Realised (loaded 2026-09-25, seed 20260923):**"
+        ]
+      },
+      "number": 32,
+      "role": "figure",
+      "scope": "data",
+      "sha256": "302793fae6806a3f4528a820883a3f17c36fc3d96cfdebff62616e5ac70dd580",
+      "source": "docs/data-dictionary.md",
+      "text": "32"
+    },
+    "season_designed": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Seasonal swing, designed",
+      "located": [
+        "0.423 (designed, same K=3 basis) ± 6 pp"
+      ],
+      "locator": {
+        "check_id": "C-season",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/49/tolerance"
+        ]
+      },
+      "role": "designed",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "0.42"
+    },
+    "season_recovered": {
+      "group": "signal",
+      "hashed": "file",
+      "label": "Seasonal swing, recovered",
+      "located": [
+        0.3927
+      ],
+      "locator": {
+        "check_id": "C-season",
+        "kind": "json_pointer",
+        "pointers": [
+          "/checks/49/value"
+        ]
+      },
+      "role": "recovered",
+      "scope": "data",
+      "sha256": "b8f55b02d11d184a1cf8ec0f8c84154a58a1bdb5a01581fa313427aceab7b3fa",
+      "source": "data/generator/validation/2026-10-08/report.json",
+      "text": "0.39"
+    }
+  },
+  "note": "Generated by scripts/build_data_models_data.py (data dictionary section 6, rule 12).",
+  "served": [
+    "fc_served_total_1_4",
+    "fc_served_total_5_13",
+    "fc_served_total_14_26",
+    "fc_served_install_5_13",
+    "fc_served_repair_5_13"
+  ],
+  "signals": [
+    {
+      "designed": "growth_designed",
+      "id": "growth",
+      "label": "Annual growth",
+      "pass_mark": null,
+      "recovered": "growth_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "season_designed",
+      "id": "season",
+      "label": "Seasonal swing, peak to trough",
+      "pass_mark": null,
+      "recovered": "season_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": null,
+      "id": "noise",
+      "label": "Weekly noise",
+      "pass_mark": "noise_pass",
+      "recovered": "noise_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "account_designed",
+      "id": "account",
+      "label": "Largest account's drop",
+      "pass_mark": "account_pass",
+      "recovered": "account_recovered",
+      "sources": [
+        "data/generator/parameters.py",
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "regional_designed",
+      "id": "regional",
+      "label": "Largest region's drop",
+      "pass_mark": "regional_pass",
+      "recovered": "regional_recovered",
+      "sources": [
+        "data/generator/parameters.py",
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "billing_designed",
+      "id": "billing",
+      "label": "Billing surcharge",
+      "pass_mark": null,
+      "recovered": "billing_recovered",
+      "sources": [
+        "data/generator/parameters.py",
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "mix_positive_designed",
+      "id": "mix_positive",
+      "label": "Share of positive comments",
+      "pass_mark": "mix_positive_pass",
+      "recovered": "mix_positive_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "mix_neutral_designed",
+      "id": "mix_neutral",
+      "label": "Share of neutral comments",
+      "pass_mark": "mix_neutral_pass",
+      "recovered": "mix_neutral_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "mix_negative_designed",
+      "id": "mix_negative",
+      "label": "Share of negative comments",
+      "pass_mark": "mix_negative_pass",
+      "recovered": "mix_negative_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    },
+    {
+      "designed": "mix_mixed_designed",
+      "id": "mix_mixed",
+      "label": "Share of mixed comments",
+      "pass_mark": "mix_mixed_pass",
+      "recovered": "mix_mixed_recovered",
+      "sources": [
+        "data/generator/validation/2026-10-08/report.json"
+      ]
+    }
+  ]
+}

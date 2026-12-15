@@ -22,7 +22,6 @@ SENTIMENT_LABELS: tuple[SentimentLabel, ...] = ("positive", "neutral", "negative
 SiteRegion = Literal["northeast", "southeast", "central", "west"]
 Bucket = Literal["month", "quarter"]
 MAX_EXAMPLES = 5
-MAX_SPAN_DAYS = 731
 
 _SHARE_PATTERN = r"^\d+\.\d{4}$"
 

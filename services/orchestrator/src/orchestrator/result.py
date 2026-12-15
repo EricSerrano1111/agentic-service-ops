@@ -133,7 +133,8 @@ def extract_answer(task: Task) -> tuple[str, ReportingAnswer]:
     if not texts or len(data) != 1:
         raise TaskFailed(task.id, state, "completed task is missing its text or data part", None)
     try:
-        # Only the reporting agent is routed to today, so its contract is known here.
+        # This extractor reads the reporting agent's contract; the sentiment and forecast agents
+        # have their own extractors.
         answer = ReportingAnswer.model_validate(data[0])
     except ValidationError as exc:
         raise TaskFailed(

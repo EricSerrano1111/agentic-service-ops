@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 from pathlib import Path
 
 import httpx
+import pytest
 from api_gateway.app import create_app
 from api_gateway.config import Settings
 from api_gateway.invites import FileInviteStore, Invite, hash_token
@@ -19,6 +21,18 @@ ORIGIN = "https://testserver"
 KEY = "k" * 48
 NOW = dt.datetime(2026, 10, 12, 12, 0, tzinfo=dt.UTC)
 JSON_HEADERS = {"Origin": ORIGIN, "Content-Type": "application/json"}
+REAL_EXPORT = Path(__file__).resolve().parents[3] / "web" / "out"
+
+
+def require_real_export() -> Path:
+    """`web/out`, the built UI export. Without one the test skips, as it does on a checkout that
+    has not built the UI; with `REQUIRE_UI_EXPORT=1` (CI's `ui-build` job, which copies the export
+    out of the gateway image's build stage) a missing export is a failure, so a skip cannot hide."""
+    if not (REAL_EXPORT / "how-it-works" / "index.html").exists():
+        if os.environ.get("REQUIRE_UI_EXPORT") == "1":
+            pytest.fail("REQUIRE_UI_EXPORT=1 but there is no built export at web/out")
+        pytest.skip("no built UI export in this checkout (CI's ui-build job copies it out)")
+    return REAL_EXPORT
 
 
 class Clock:

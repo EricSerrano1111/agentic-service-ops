@@ -3,11 +3,15 @@ under the same access rule: public files, with the API behind the session (ADR-0
 
 from __future__ import annotations
 
+import json
+import os
+import re
+from html import unescape
 from pathlib import Path
 
 import pytest
 from api_gateway import csp
-from gateway_testkit import JSON_HEADERS, Kit
+from gateway_testkit import JSON_HEADERS, Kit, require_real_export
 
 PAGE = """<!DOCTYPE html><html><head><title>t</title>
 <script>self.__next_f=self.__next_f||[];self.__next_f.push([0])</script>
@@ -18,6 +22,7 @@ PAGES = {
     "how-it-works/index.html": "how",
     "faq/index.html": "faq",
     "results/index.html": "results",
+    "data-and-models/index.html": "datamodels",
 }
 
 
@@ -38,7 +43,7 @@ def kit(tmp_path, export) -> Kit:
     return Kit(tmp_path, static_dir=export)
 
 
-@pytest.mark.parametrize("path", ["/", "/how-it-works/", "/faq/", "/results/"])
+@pytest.mark.parametrize("path", ["/", "/how-it-works/", "/faq/", "/results/", "/data-and-models/"])
 def test_each_page_is_served_without_a_session_with_the_same_policy(kit, path):
     r = kit.client.get(path)
     assert r.status_code == 200
@@ -54,10 +59,12 @@ def test_the_pages_are_static_files_and_the_api_stays_behind_the_session(kit):
     assert "<body>how</body>" in kit.client.get("/how-it-works/").text
     assert "<body>faq</body>" in kit.client.get("/faq/").text
     assert "<body>results</body>" in kit.client.get("/results/").text
+    assert "<body>datamodels</body>" in kit.client.get("/data-and-models/").text
     kit.sign_in()
     assert kit.client.get("/api/session").status_code == 200
     assert kit.client.get("/faq/").status_code == 200  # the same file signed in or out
     assert kit.client.get("/results/").status_code == 200
+    assert kit.client.get("/data-and-models/").status_code == 200
 
 
 def test_a_path_without_the_trailing_slash_redirects_to_the_page(kit):
@@ -133,11 +140,84 @@ def test_an_unknown_path_is_a_404_carrying_the_export_page_and_the_policy(kit):
 
 
 def test_the_real_export_if_built_has_the_pages_and_no_inline_styles():
-    real = Path(__file__).resolve().parents[3] / "web" / "out"
-    if not (real / "how-it-works" / "index.html").exists():
-        pytest.skip("no built UI export in this checkout (built in the image)")
+    real = require_real_export()
     assert (real / "faq" / "index.html").exists()
     assert csp.scan(real)["inline_style_attributes"] == 0
+
+
+REAL_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _visible_text(html: str) -> str:
+    """What a reader sees: no scripts, styles, comments or tags, entities decoded."""
+    html = re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", "", html, flags=re.S)
+    return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
+
+
+def test_the_real_export_if_built_renders_the_data_and_models_page():
+    export = require_real_export()
+    page = export / "data-and-models" / "index.html"
+    assert page.exists(), "the export has no /data-and-models/ page"
+    html = page.read_text(encoding="utf-8")
+    shown = _visible_text(html)
+    figures = json.loads((REAL_ROOT / "web/data/data_models.json").read_text(encoding="utf-8"))
+    for fid in ("data_window", "rows_service_requests", "clf_macro_f1", "fc_served", "lm_name"):
+        assert figures["figures"][fid]["text"] in shown, fid
+    for heading in ("The data", "Who can read what", "The models", "Caveats and links"):
+        assert heading in shown, heading
+    assert "All data in this system is synthetic." in shown
+    assert "Every evaluation figure, with its source, is on the Evaluation results page." in shown
+    assert 'href="/results/"' in html
+    nav = (export / "index.html").read_text(encoding="utf-8")
+    assert 'href="/data-and-models/"' in nav and "Data and models" in _visible_text(nav)
+
+
+def test_the_real_export_if_hashed_lists_every_inline_script_of_the_new_page():
+    export = require_real_export()
+    hashes = export / csp.HASHES_FILE
+    if not hashes.exists():
+        if os.environ.get("REQUIRE_UI_EXPORT") == "1":
+            pytest.fail("REQUIRE_UI_EXPORT=1 but the export has no csp-hashes.json")
+        pytest.skip("the export has not been through the image's CSP step (build stage)")
+    listed = json.loads(hashes.read_text(encoding="utf-8"))["script_hashes"]
+    page = export / "data-and-models" / "index.html"
+    assert page.exists()
+    own = csp.scan(page.parent)  # the page's own inline scripts
+    assert own["script_hashes"] and set(own["script_hashes"]) <= set(listed)
+
+
+# ------------------------------------------------------- no internal IDs (owner rule, 2026-12-06)
+
+#: An ADR, limitation, risk, finding or requirement number, or a prompt or router version name.
+INTERNAL_ID = re.compile(r"\b(?:ADR|L|R|F|FR|NFR)-\d|route_v|parse_v|qa_interp")
+
+
+def test_the_shown_text_helper_keeps_text_and_drops_scripts_and_attributes():
+    html = '<p title="ADR-1">shown <b>FR-03</b></p><script>route_v6</script><!-- R-07 -->'
+    assert _visible_text(html) == "shown FR-03"
+    assert INTERNAL_ID.search(_visible_text(html)) and not INTERNAL_ID.search("Macro F1, volume_v2")
+
+
+def test_no_internal_id_appears_in_the_shown_text_of_any_public_page_of_the_export():
+    """Every page the export holds (the ask page, the three prose pages, the two data pages and
+    the 404): scripts, styles, comments and attributes are not shown text, so they are not read."""
+    export = require_real_export()
+    pages = sorted(export.rglob("*.html"))
+    assert {p.relative_to(export).as_posix() for p in pages} >= {
+        "index.html",
+        "how-it-works/index.html",
+        "faq/index.html",
+        "results/index.html",
+        "data-and-models/index.html",
+        "404.html",
+    }
+    hits = {}
+    for page in pages:
+        shown = _visible_text(page.read_text(encoding="utf-8"))
+        found = [shown[max(0, m.start() - 30) : m.end() + 30] for m in INTERNAL_ID.finditer(shown)]
+        if found:
+            hits[page.relative_to(export).as_posix()] = found
+    assert hits == {}, hits
 
 
 # ---------------------------------------------------------------- robots.txt (D15a, F6)
@@ -163,9 +243,7 @@ def test_robots_txt_is_public_and_served_as_text(tmp_path, export):
 
 
 def test_the_real_export_if_built_carries_robots_txt():
-    real = Path(__file__).resolve().parents[3] / "web" / "out"
-    if not (real / "how-it-works" / "index.html").exists():
-        pytest.skip("no built UI export in this checkout (built in the image)")
+    real = require_real_export()
     assert (real / "robots.txt").read_bytes() == ROBOTS.encode("ascii")
 
 
