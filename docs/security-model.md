@@ -339,6 +339,8 @@ root logger, so SDK loggers use it too (`packages/common/src/common/logging.py`)
 
 *2026-12-15 (D15a; owner-decided 2026-12-15; assistant-drafted.)* **Crawlers: `robots.txt` on the public page.** On 2026-11-23, during the rehearsal, nine page requests from a self-declared crawler reached the gateway with no sign-in and no question (`docs/deploy-window-log.md`, 2026-11-23). The gateway now serves `/robots.txt` without a session, `User-agent: *` and `Disallow: /`, as a static file in the UI export. It is a request to well-behaved crawlers, not access control: it stops nothing, and a crawler can ignore it. What guards the system is unchanged: the invite link, the session on every `/api/` route, the daily and per-session question caps. The static pages hold no data. HTML responses also carry `X-Robots-Tag: noindex`, set beside the other headers in the gateway's one header middleware; it asks search engines not to list the page and is no more a control than `robots.txt` is.
 
+*2026-12-15 (D15; assistant-drafted.)* **Deployed; verified live.** Both ship in build `669a7545-0abd-45ab-9384-726d2d08b5a5` (gateway revision `00007-dcp`). Read with no session on the gateway's deterministic host: `GET /robots.txt` answered 200 `text/plain` with a body byte-identical to `web/public/robots.txt` (`User-agent: *`, `Disallow: /`), and `GET /` carried `x-robots-tag: noindex`. Nothing about what guards the system changed (`docs/deploy-window-log.md`, 2026-12-15).
+
 ### Earlier to-do list, closed
 
 The list headed "Still to write (Sprint 3, with `04`)" is closed as of 2026-10-04: the MCP and
