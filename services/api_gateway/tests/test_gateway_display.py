@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import httpx
 import pytest
 from api_gateway.interpret import (
@@ -402,10 +404,12 @@ HTML_503 = "<!doctype html><title>503 Service Unavailable</title><p>The service 
     ids=["500", "503", "429"],
 )
 def test_an_orchestrator_reply_that_is_not_json_is_an_upstream_error_not_unreachable(
-    kit, caplog, status, page
+    kit, caplog, monkeypatch, status, page
 ):
     """L-108, data dictionary section 6 rule 5: the orchestrator answered, so it is not
     "unreachable" (503); an unrecognised reply gets the generic sentence, as 502."""
+    # An earlier Alembic `fileConfig` in the same session disables existing loggers.
+    monkeypatch.setattr(logging.getLogger("gateway.upstream"), "disabled", False)
     kit.upstream.status = status
     kit.upstream.raw_html = page
     kit.sign_in()
