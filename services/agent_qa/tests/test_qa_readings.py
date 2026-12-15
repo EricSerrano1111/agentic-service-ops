@@ -170,8 +170,8 @@ def environment(monkeypatch, prompt: str) -> None:
     monkeypatch.setenv("QA_INTERP_PROMPT", prompt)
 
 
-def test_the_default_is_v2_and_the_setting_names_the_prompt_and_its_reading():
-    assert PROMPT_NAME == "qa_interp_v2" == Settings.interp_prompt
+def test_the_default_is_v4c_and_the_setting_names_the_prompt_and_its_reading():
+    assert PROMPT_NAME == "qa_interp_v4c" == Settings.interp_prompt
     assert _interp_prompt(None) == _interp_prompt("") == PROMPT_NAME
     for name, variant in READING_VARIANTS.items():
         assert _interp_prompt(name) == name

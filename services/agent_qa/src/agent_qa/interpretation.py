@@ -38,10 +38,10 @@ from schemas import (
 
 log = logging.getLogger("agent_qa")
 
-#: The default prompt, when `QA_INTERP_PROMPT` is unset. v1 and v2 both failed their gate; v2 is
-#: the one shipped, in advisory mode, because it caught more wrong readings (39 of 42 against 37
-#: in the first run; ADR-089, L-74). It stays the default until ADR-130's gate decides.
-PROMPT_NAME = "qa_interp_v2"
+#: The default prompt, when `QA_INTERP_PROMPT` is unset: ADR-130's fallback, which passed its
+#: gate on 2026-12-14 after `qa_interp_v4` failed it (L-74). Its reading carries no period, so the
+#: check doesn't judge one. It runs in advisory mode.
+PROMPT_NAME = "qa_interp_v4c"
 
 ReadingVariant = Literal["dates", "period", "no_period"]
 #: The prompts `QA_INTERP_PROMPT` may name, and the reading each one is given (ADR-130).
