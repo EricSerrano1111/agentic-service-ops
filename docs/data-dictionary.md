@@ -486,6 +486,8 @@ The worked examples do not change under E, because A equals W's end today, so E 
 - **Build choices (a) to (e): confirmed as written (owner-decided 2026-12-09).** For (e), the sentiment span cap is limitation L-114 in `docs/evaluation-report.md`.
 - **R7 (approved 2026-12-09, with `range_backwards` shortened).** `range_outside_data` and `period_not_supported` are approved as drafted. `range_backwards` is now exactly: "That period ends before it starts: the question asks for {asked}. Please ask again with the earlier date first." (the old text said the same thing twice). The change is to the template in `packages/periods/src/periods/text.py` and its tests; no prompt changed.
 
+*2026-12-15 (D17; ADR-131; owner-decided 2026-12-15; assistant-drafted.)* **Build choice (e) is superseded by ADR-131 once it is deployed.** The sentiment tool's span cap (`MAX_SPAN_DAYS`, 731 days) is removed in both scoring modes, so the full history (the effective window, 1,092 days for the default window) is answered, not refused as `invalid_range`. The window check still bounds every range; on-demand mode keeps its 250-per-request scoring cap. The build is merged but not deployed, so until the deploy the cap stands in the running service and (e) is true of it. Limitation L-114 closes on deploy.
+
 ### Sentiment answers (rules written 2026-10-09 from ADR-066, ADR-067, ADR-068 and ADR-087, so the sentiment agent and the QA agent share one written spec)
 
 Where an ADR is silent and the agent's code is the only implementation, the code's behaviour is written down here as the rule; those points are marked *(code)*. Nothing below is new behaviour.

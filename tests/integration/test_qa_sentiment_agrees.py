@@ -233,6 +233,11 @@ CASES = {
     "monthly-two-years-trend": SentimentRequest(
         period=PeriodRange.of_days(D(2024, 9, 1), D(2026, 8, 30)), want_trend=True
     ),
+    # ADR-131: the whole window in one request (no span cap). Local and live-check only: it needs
+    # the real stored predictions, so it skips in CI.
+    "monthly-full-window-trend": SentimentRequest(
+        period=PeriodRange.of_days(DATASET_WINDOW_START, DATASET_WINDOW_END), want_trend=True
+    ),
     "one-month-no-trend-possible": SentimentRequest(
         period=PeriodRange.of_days(D(2026, 7, 1), D(2026, 7, 31)), want_trend=True
     ),

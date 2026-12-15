@@ -31,7 +31,6 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
 from schemas import (
     MAX_EXAMPLES,
-    MAX_SPAN_DAYS,
     SENTIMENT_LABELS,
     Bucket,
     FeedbackExample,
@@ -100,17 +99,11 @@ def _parse_date(name: str, raw: str) -> dt.date:
 def parse_scope(
     start: str, end: str, region: str | None, window_start: dt.date, window_end: dt.date
 ) -> Scope:
-    """Strict `YYYY-MM-DD`, start <= end, at most 731 days, inside the dataset window."""
+    """Strict `YYYY-MM-DD`, start <= end, inside the dataset window (no length cap: ADR-131)."""
     s, e = _parse_date("start", start), _parse_date("end", end)
     if s > e:
         raise InvalidInput(
             f"start ({s}) is after end ({e})", argument="start,end", kind="start_after_end"
-        )
-    if (e - s).days + 1 > MAX_SPAN_DAYS:
-        raise InvalidInput(
-            f"range {s} to {e} spans more than {MAX_SPAN_DAYS} days",
-            argument="start,end",
-            kind="span_too_long",
         )
     if s < window_start or e > window_end:
         raise InvalidInput(
