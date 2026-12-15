@@ -326,10 +326,14 @@ class FakeClient:
     """`LLMClient` for the harness: answers every call, or raises what it is given. `verdict`
     maps a call's trace id to `(faithful, differs_in)`."""
 
+    @property
+    def settings(self):  # the mode the harness set for this run
+        mode = harness.os.environ["LLM_MODE"]
+        return SimpleNamespace(mode=mode, default_model="gemini-3.5-flash-lite")
+
     def __init__(self, errors: dict[int, Exception] | None = None, verdict=None):
         self.verdict = verdict or (lambda _trace: (True, []))
         self.traces: list[str] = []
-        self.settings = SimpleNamespace(mode="free", default_model="gemini-3.5-flash-lite")
         self.totals = SimpleNamespace(requests=0, calls=0)
         self.errors = errors or {}
 

@@ -60,8 +60,8 @@ PAID_KEY_VAR = "GOOGLE_AI_API_KEY_PAID"
 AS_OF = dt.date(2026, 8, 30)
 GAP_S = 8.5
 LOST_WAIT_S = 600
-DAY_STOP = 380
-SESSION_CAP = {"smoke": 450, "dev": 450, "confirm": 960}
+DAY_STOP = 10_000
+SESSION_CAP = {"smoke": 450, "dev": 450, "confirm": 1_050}
 RUNS = {"smoke": 1, "dev": 1, "confirm": 3}
 PROMPTS = ("qa_interp_v4", "qa_interp_v4c", "qa_interp_v5")
 V2_PROMPT, B_PROMPT, C_PROMPT = "qa_interp_v2", "qa_interp_v4", "qa_interp_v4c"
@@ -276,9 +276,10 @@ async def run(args: argparse.Namespace) -> int:
     from dotenv import load_dotenv
 
     load_dotenv(ROOT / ".env", override=False)
-    os.environ.pop(PAID_KEY_VAR, None)  # ADR-048: never in this process
-    assert PAID_KEY_VAR not in os.environ
-    os.environ["LLM_MODE"] = "free"
+    mode = "paid" if args.phase == "confirm" else "free"
+    if mode == "free":
+        os.environ.pop(PAID_KEY_VAR, None)  # ADR-048: only the confirmation run may hold it
+    os.environ["LLM_MODE"] = mode
 
     ledger = Path(args.ledger)
     lines = ledger_lines(ledger)
@@ -309,8 +310,8 @@ async def run(args: argparse.Namespace) -> int:
     names = [V2_PROMPT, B_PROMPT] if confirm and args.prompt == B_PROMPT else [args.prompt]
 
     client = LLMClient.from_env("qa")
-    if client.settings.mode != "free":
-        raise SystemExit("free key only")
+    if client.settings.mode != mode:
+        raise SystemExit(f"{mode} key expected")
     model = client.settings.default_model
     thinking = client.thinking_level_for(model)
     interpreters = {name: Interpreter(client, load_interp_prompt(name)) for name in names}
@@ -344,7 +345,7 @@ async def run(args: argparse.Namespace) -> int:
             "reading_variant": interpreter.variant,
             "model": model,
             "thinking_level": thinking,
-            "key": "free",
+            "key": mode,
             "as_of": AS_OF.isoformat(),
             "k": k,
             "pairs_files": files,
@@ -358,7 +359,7 @@ async def run(args: argparse.Namespace) -> int:
     print(
         f"{args.phase}: {len(pairs)} pairs x k={k} x {len(names)} prompt(s), "
         f"{sum(len(c) for _n, _p, c in units)} calls to make, {len(waiting)} lost awaiting their "
-        f"retry; model {model} (free key), thinking {thinking}, prompts "
+        f"retry; model {model} ({mode} key), thinking {thinking}, prompts "
         + ", ".join(f"{n} ({i.prompt.sha})" for n, i in interpreters.items())
         + f"; session {args.session}: {used(lines, session=args.session)} of {cap} requests used, "
         f"{used(lines, date=today())} today"

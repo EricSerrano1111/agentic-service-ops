@@ -155,3 +155,152 @@ Readings digests (every confirmation and forecast pair's id and rendered model i
 | `qa_interp_v4c` | `a57f84182ae7560a916ba80cae2851731a20b7790e5b1b4b239284e5d813a437` |
 
 The same values are in `freeze.json`, which the harness reads.
+
+## Owner rulings before the confirmation runs
+
+*Written 2026-12-14, 19:40 CST (2026-12-15 UTC) by the assistant in session D14b, before any confirmation call. The owner dates
+these rulings 2026-12-15. Nothing above this heading is edited; where a ruling here differs from
+the text above, the ruling applies.*
+
+### What differs from the text above
+
+| Above | Now |
+|---|---|
+| Free key | The paid key, for `--phase confirm` only (ADR-048's explicit paid mode) |
+| Ceiling of 960 requests | 1,050, retries included, counted by the ledger across processes under session `D14b` |
+| Per-day stop of 380 | Doesn't apply on the paid key: `DAY_STOP = 10_000`. The ledger already holds 380 requests on the current Pacific day, so the value had to exceed 380 + 1,050 |
+| Spend | The ceiling is the cap: at D14a's dearest call ($0.001138) it bounds spend at $1.19. `LLM_MAX_SPEND_USD=1.50` is the client's backstop only, and it counts per process |
+| Default changed with the records | B1 (results, every hash matching), then B2 (the default and its tests) |
+
+### D14a's readings, confirmed (owner-decided 2026-12-15; assistant-drafted)
+
+- No early stop for B's three runs.
+- "Mutated field" means a field that actually differs from the correct pair.
+- `f-f07-bad` and `f-f13-bad` count a catch on either changed category.
+- Invalid output counts against the prompt that produced it.
+- The default switch comes with an allowance in `test_eval_freeze` and does not re-record
+  `freeze_s5.json`.
+- If the ceiling stops a run, the gate is undecided and the owner rules.
+
+### Labels
+
+Relabelled "assistant-drafted; owner-confirmed 2026-12-15" (the original lines are not edited):
+the phrase "expected from the prompts, not measured" (above, and in ADR-130's amendment), the L-74
+sentence on what a pass means, and ADR-130's p10 to p12 mutation line.
+
+### The paid key
+
+> Owner amendment (owner-decided 2026-12-15, before any confirmation call; assistant-drafted): run the confirmation gate on the paid key (ADR-048's explicit paid mode: its own key, a required cap; ADR-041 precedent).
+>
+> Reason: the free tier's daily quota would spread the gate over two or three days. The model and thinking level are unchanged, the deployed QA already uses the paid key (ADR-104), and v2 and B run interleaved on the same key, so the comparison is unaffected.
+> Caps: the request ceiling stays 1,050. Add a spend cap of $1.50 at list price, counted from the client's own metering; stop at the pair boundary if it would be exceeded. The 380-a-day stop doesn't apply on the paid key. If it's hard-coded in frozen run.py, treat it like the ceiling: change only that one constant, re-record the hash, and show the one-line diffs.
+> The paid key goes only to the local harness process, never into a container or a file in the repo. Confirm the mode from the client's log on the first call.
+> Record this in plan.md's rulings section and as a dated note under ADR-130 in commit A, together with the earlier rulings.
+> Cancel the 02:05 timer. Proceed now: state check (skip the after-02:00 condition; the paid quota is separate), commit A, wait for CI to go green, then run. Report the spend at the end.
+
+The approval below replaces its "stop at the pair boundary" spend rule and its one-constant limit.
+
+> Owner ruling (owner-decided 2026-12-15, before any confirmation call; assistant-drafted): approved as proposed.
+>
+> Change the frozen run.py exactly as shown in your diff: DAY_STOP 10,000, the confirmation ceiling 1,050, paid mode for --phase confirm only (development still drops the paid key), and the mode in the ledger and summary text. Update the confirmation tests' stub client to report the run's mode: a one-line change, reported as a changed assertion. No other file changes. The unit and services suites pass before commit A.
+> Re-record run.py's hash in freeze.json. Record the old and new hashes, the full diff, and the stale docstring (still "free key only" and 960) in plan.md's rulings section. Record the paid-key amendment (my previous message's text) as a dated note under ADR-130.
+> Spend: the request ceiling of 1,050 is the cap. At the dearest call recorded ($0.001138) it bounds spend at $1.19, below $1.50, and the ledger enforces it across processes. Set LLM_MAX_SPEND_USD=1.50 as the client's backstop only. If the backstop stops a call mid-pair, the session stops: that pair is unresolved, as under A1, and the gate is undecided. Report it. Never score a stopped pair.
+> The paid key is read from the gitignored .env by the harness process only. Confirm mode=paid from the client's log on the first confirmation call; if it isn't, stop.
+> Then proceed: commit A, push, wait for CI to go green, then run B against v2. Run C only if B fails. Report the total spend from the client's log.
+
+### After the gate
+
+> Default after the gate: the freeze covers the confirmation runs. Once the gate is decided it has done its job. Order:
+> commit B1: the results and the summary, with every hash still matching freeze.json (verify and report);
+> commit B2, only if B or C passes: the PROMPT_NAME default in interpretation.py plus the two tests that expect qa_interp_v2, nothing else, each changed assertion reported;
+> freeze.json gets a dated note that the freeze ended at B1.
+>
+> If both fail, there is no B2.
+>
+> Result location: raw results stay in evals/results/adr130/confirm/, where the frozen harness writes them. summary.md and the tables go in evals/results/adr130/gate/, linking to them.
+
+> Owner ruling (owner-decided 2026-12-15; assistant-drafted): if B or C passes, B2 is: the PROMPT_NAME default, plus the tests that pin the old default, and nothing else. Specifically:
+>
+> test_qa_interpretation and test_qa_readings, updated to the new default.
+> test_eval_freeze: add the allowance the D14b plan describes, for the QA interpretation default only, citing ADR-130. Don't re-record freeze_s5.json.
+> test_qa_service's reading test: update it to what the new default sends, and keep its purpose. It must still assert that the production reading contains no figure, and must now also assert it contains no date string (ADR-130 decision 1). Don't pin it to v2: it should test what production sends.
+>
+> Report every changed assertion (before → after → why). Leave the run.py docstring as it is, noted in plan.md. The freeze-ended note goes in B1.
+
+The second ruling is the later one: B2 covers the four tests that pin the old default, not two.
+
+### The one change to a frozen file
+
+`evals/qa_interp/run.py`, re-recorded in `freeze.json`. No other frozen file changed; the prompts,
+pairs, scoring and reading digests stay as frozen, and the table above keeps the old hash.
+
+- Old: `cefc684a9fb0b497fde6a9f61e9500b6c5536fdfe6e7fea05a847818fc54168f`
+- New: `2f3a4a93b5fbc5aafcc829521a9d79a43358a9cf7502635d167964c1940b5aca`
+
+```diff
+diff --git a/evals/qa_interp/run.py b/evals/qa_interp/run.py
+index 2bda369..c9c7bab 100644
+--- a/evals/qa_interp/run.py
++++ b/evals/qa_interp/run.py
+@@ -60,8 +60,8 @@ PAID_KEY_VAR = "GOOGLE_AI_API_KEY_PAID"
+ AS_OF = dt.date(2026, 8, 30)
+ GAP_S = 8.5
+ LOST_WAIT_S = 600
+-DAY_STOP = 380
+-SESSION_CAP = {"smoke": 450, "dev": 450, "confirm": 960}
++DAY_STOP = 10_000
++SESSION_CAP = {"smoke": 450, "dev": 450, "confirm": 1_050}
+ RUNS = {"smoke": 1, "dev": 1, "confirm": 3}
+ PROMPTS = ("qa_interp_v4", "qa_interp_v4c", "qa_interp_v5")
+ V2_PROMPT, B_PROMPT, C_PROMPT = "qa_interp_v2", "qa_interp_v4", "qa_interp_v4c"
+@@ -276,9 +276,10 @@ async def run(args: argparse.Namespace) -> int:
+     from dotenv import load_dotenv
+ 
+     load_dotenv(ROOT / ".env", override=False)
+-    os.environ.pop(PAID_KEY_VAR, None)  # ADR-048: never in this process
+-    assert PAID_KEY_VAR not in os.environ
+-    os.environ["LLM_MODE"] = "free"
++    mode = "paid" if args.phase == "confirm" else "free"
++    if mode == "free":
++        os.environ.pop(PAID_KEY_VAR, None)  # ADR-048: only the confirmation run may hold it
++    os.environ["LLM_MODE"] = mode
+ 
+     ledger = Path(args.ledger)
+     lines = ledger_lines(ledger)
+@@ -309,8 +310,8 @@ async def run(args: argparse.Namespace) -> int:
+     names = [V2_PROMPT, B_PROMPT] if confirm and args.prompt == B_PROMPT else [args.prompt]
+ 
+     client = LLMClient.from_env("qa")
+-    if client.settings.mode != "free":
+-        raise SystemExit("free key only")
++    if client.settings.mode != mode:
++        raise SystemExit(f"{mode} key expected")
+     model = client.settings.default_model
+     thinking = client.thinking_level_for(model)
+     interpreters = {name: Interpreter(client, load_interp_prompt(name)) for name in names}
+@@ -344,7 +345,7 @@ async def run(args: argparse.Namespace) -> int:
+             "reading_variant": interpreter.variant,
+             "model": model,
+             "thinking_level": thinking,
+-            "key": "free",
++            "key": mode,
+             "as_of": AS_OF.isoformat(),
+             "k": k,
+             "pairs_files": files,
+@@ -358,7 +359,7 @@ async def run(args: argparse.Namespace) -> int:
+     print(
+         f"{args.phase}: {len(pairs)} pairs x k={k} x {len(names)} prompt(s), "
+         f"{sum(len(c) for _n, _p, c in units)} calls to make, {len(waiting)} lost awaiting their "
+-        f"retry; model {model} (free key), thinking {thinking}, prompts "
++        f"retry; model {model} ({mode} key), thinking {thinking}, prompts "
+         + ", ".join(f"{n} ({i.prompt.sha})" for n, i in interpreters.items())
+         + f"; session {args.session}: {used(lines, session=args.session)} of {cap} requests used, "
+         f"{used(lines, date=today())} today"
+```
+
+**Stale docstring, left as it is by ruling:** `run.py`'s module docstring still says "Free key
+only" (the paid key "is removed from the environment"), "960 for `confirm`", and that no pair is
+started "once 380 requests have been made on one Pacific day". All three are superseded by the
+diff above.
+
+**To run:** set `LLM_MAX_SPEND_USD=1.50` in the shell, then the commands under "D14b".

@@ -4655,3 +4655,32 @@ After a start, one question through the gateway confirms the data path before th
 - Dated notes written with this entry (the originals are not edited): data dictionary §6 rule 8 (the kind is judged by the advisory check once this is in effect) and rule 10 (the chip wording and the legend); a correction under L-74 in `docs/evaluation-report.md`; `docs/sprint-log.md`.
 - **(a) allows one false reject among a run's answer correct pairs; a second fails that run.** The limit is a fixed 1, not a rate (owner-decided 2026-12-14, replacing a stricter reading of the first draft). If the gate fails on (a), C runs under the same limit.
 - Not edited here: the Status cells of ADR-089 and ADR-128 and the entries themselves; `docs/academic/` files.
+
+*2026-12-14 (owner-decided 2026-12-15; assistant-drafted; written in session D14b at 19:40 CST (2026-12-15 UTC), before any confirmation call). **The confirmation gate runs on the paid key; D14a's readings confirmed.** The text above is not edited.*
+- ***The paid-key amendment, as given:***
+
+> Owner amendment (owner-decided 2026-12-15, before any confirmation call; assistant-drafted): run the confirmation gate on the paid key (ADR-048's explicit paid mode: its own key, a required cap; ADR-041 precedent).
+>
+> Reason: the free tier's daily quota would spread the gate over two or three days. The model and thinking level are unchanged, the deployed QA already uses the paid key (ADR-104), and v2 and B run interleaved on the same key, so the comparison is unaffected.
+> Caps: the request ceiling stays 1,050. Add a spend cap of $1.50 at list price, counted from the client's own metering; stop at the pair boundary if it would be exceeded. The 380-a-day stop doesn't apply on the paid key. If it's hard-coded in frozen run.py, treat it like the ceiling: change only that one constant, re-record the hash, and show the one-line diffs.
+> The paid key goes only to the local harness process, never into a container or a file in the repo. Confirm the mode from the client's log on the first call.
+> Record this in plan.md's rulings section and as a dated note under ADR-130 in commit A, together with the earlier rulings.
+> Cancel the 02:05 timer. Proceed now: state check (skip the after-02:00 condition; the paid quota is separate), commit A, wait for CI to go green, then run. Report the spend at the end.
+
+- ***As approved,*** which replaces the amendment's pair-boundary spend rule and its one-constant limit:
+
+> Owner ruling (owner-decided 2026-12-15, before any confirmation call; assistant-drafted): approved as proposed.
+>
+> Change the frozen run.py exactly as shown in your diff: DAY_STOP 10,000, the confirmation ceiling 1,050, paid mode for --phase confirm only (development still drops the paid key), and the mode in the ledger and summary text. Update the confirmation tests' stub client to report the run's mode: a one-line change, reported as a changed assertion. No other file changes. The unit and services suites pass before commit A.
+> Re-record run.py's hash in freeze.json. Record the old and new hashes, the full diff, and the stale docstring (still "free key only" and 960) in plan.md's rulings section. Record the paid-key amendment (my previous message's text) as a dated note under ADR-130.
+> Spend: the request ceiling of 1,050 is the cap. At the dearest call recorded ($0.001138) it bounds spend at $1.19, below $1.50, and the ledger enforces it across processes. Set LLM_MAX_SPEND_USD=1.50 as the client's backstop only. If the backstop stops a call mid-pair, the session stops: that pair is unresolved, as under A1, and the gate is undecided. Report it. Never score a stopped pair.
+> The paid key is read from the gitignored .env by the harness process only. Confirm mode=paid from the client's log on the first confirmation call; if it isn't, stop.
+> Then proceed: commit A, push, wait for CI to go green, then run B against v2. Run C only if B fails. Report the total spend from the client's log.
+
+- ***What changed in the frozen harness:*** `evals/qa_interp/run.py` only, from `cefc684a9fb0` to `2f3a4a93b5fb`: paid mode for `--phase confirm`, the confirmation ceiling 1,050 (was 960), `DAY_STOP` 10,000 (was 380), and the mode in the result metadata and summary line. Full diff and both hashes in `evals/results/adr130/gate/plan.md`, "Owner rulings before the confirmation runs". Prompts, pairs, scoring and reading digests are unchanged.
+- ***D14a's readings, confirmed:*** no early stop for B's three runs; a mutated field is one that differs from the correct pair; `f-f07-bad` and `f-f13-bad` count a catch on either changed category; invalid output counts against the prompt that produced it; the default switch comes with an allowance in `test_eval_freeze` and does not re-record `freeze_s5.json`; a ceiling stop leaves the gate undecided for the owner.
+- ***After the gate:*** commit B1 (results, every hash matching), then B2 only if B or C passes (the `PROMPT_NAME` default and the four tests that pin the old one). The freeze ends at B1.
+
+*2026-12-14 (session D14b). The phrase "expected from the prompts, not measured" in "Amendment after development, before confirmation" above: assistant-drafted; owner-confirmed 2026-12-15.*
+
+*2026-12-14 (session D14b). The p10 to p12 mutation line above: assistant-drafted; owner-confirmed 2026-12-15.*

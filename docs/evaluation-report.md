@@ -1903,3 +1903,5 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **A pass therefore leaves the weaknesses in place:** on development pairs `v4` caught 4 of 17 wrong sentiment fields, and the check has no sentiment trend, example or bucket rules in `v2`, `v4` or `v4c`. Roadmap: those rules, and testing a higher thinking level.
 - **Frozen:** B = `qa_interp_v4`, fallback `qa_interp_v4c`; `evals/results/adr130/gate/plan.md` and `freeze.json`. The default is still `v2`.
 
+
+*2026-12-14 (session D14b). In the L-74 update above, "the ADR-130 gate is amended and pre-registered, not run", the sentence on what a pass would mean ("so a pass will say the new reading is not worse than production on those, not that the check is good", and the point after it on the weaknesses a pass leaves): assistant-drafted; owner-confirmed 2026-12-15.*
