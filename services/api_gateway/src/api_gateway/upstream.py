@@ -82,19 +82,31 @@ class Orchestrator:
 
     async def ask(self, question: str, *, trace_id: str | None = None) -> tuple[int, dict]:
         """(status, JSON body). Raises `OrchestratorUnavailable`; the cause is never passed
-        on, since a transport error can name an internal host."""
+        on, since a transport error can name an internal host.
+
+        A reply whose body is not JSON (an unhandled 500, or a Cloud Run HTML error page) is
+        `(status, {})`: the orchestrator answered, so it is not "unreachable", and the caller
+        gives it the generic `upstream_error` (data dictionary section 6, "Answer display (UI)",
+        rule 5, L-108). The log line names the status, never the body."""
         headers = {TRACE_ID_HEADER: trace_id} if trace_id else {}
         try:
             if self._tokens is not None:
                 headers["Authorization"] = f"Bearer {await self._tokens.token()}"
             resp = await self._client.post(self._url, json={"question": question}, headers=headers)
-            body = resp.json()
         except httpx.TimeoutException as exc:
             log.warning("orchestrator call timed out", extra={"error": type(exc).__name__})
             raise OrchestratorTimeout from None
         except Exception as exc:
             log.warning("orchestrator call failed", extra={"error": type(exc).__name__})
             raise OrchestratorUnavailable from None
+        try:
+            body = resp.json()
+        except ValueError:  # JSONDecodeError and UnicodeDecodeError are both ValueErrors
+            log.warning(
+                "orchestrator reply was not JSON",
+                extra={"status": resp.status_code, "error": "non_json_body"},
+            )
+            return resp.status_code, {}
         return resp.status_code, body if isinstance(body, dict) else {}
 
     async def aclose(self) -> None:

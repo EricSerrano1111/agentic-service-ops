@@ -307,7 +307,7 @@ def create_app(
             raise Reject(
                 503, "service_unavailable", "The service is temporarily unavailable. Try again."
             ) from None
-        if status == 200:
+        if status == 200 and body:  # a 200 with no JSON object is not an answer (L-108)
             log.info(
                 "ask answered",
                 extra={

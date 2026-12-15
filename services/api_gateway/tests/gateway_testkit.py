@@ -75,11 +75,17 @@ class Upstream:
     def __init__(self, status: int = 200, body: dict | None = None) -> None:
         self.status, self.body, self.requests = status, body or answered(), []
         self.raise_error: Exception | None = None
+        #: When set, the reply is this text, sent as HTML, instead of `body` as JSON.
+        self.raw_html: str | None = None
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if self.raise_error is not None:
             raise self.raise_error
+        if self.raw_html is not None:
+            return httpx.Response(
+                self.status, content=self.raw_html, headers={"content-type": "text/html"}
+            )
         return httpx.Response(self.status, json=self.body)
 
 
