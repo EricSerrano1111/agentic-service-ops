@@ -232,6 +232,41 @@ def test_two_re_asks_then_degraded_with_the_failed_answer_hidden(monkeypatch):
     assert "172" not in body["answer"] and "Not verified" not in body["answer"]
 
 
+@pytest.mark.parametrize(
+    ("second_qa", "status", "warning"),
+    [
+        (qa_failed_task("deadline_exceeded"), "failed", "Time limit reached"),
+        (qa_failed_task("qa_unavailable"), "unavailable", "is not verified"),
+        (httpx.ConnectError("refused"), "unavailable", "is not verified"),
+    ],
+    ids=["deadline", "qa_unavailable", "connect_error"],
+)
+def test_a_re_ask_whose_qa_hop_then_ends_shows_no_answer_after_a_failed_verdict(
+    monkeypatch, second_qa, status, warning
+):
+    """L-109 (reachable only when interpretation can fail an answer, which needs enforce mode):
+    attempt 1 failed verification, so the request has a failed verdict; attempt 2's QA hop then
+    ends in the deadline or an outage. Attempt 2's text must not be shown as "Not verified: ..."
+    beside `qa_status: failed` (ADR-092, rule 3)."""
+    hop = Hop(qa=lambda n: verdict_task(interpretation_fail()) if n == 1 else second_qa)
+    body = ask(routed(monkeypatch, "reporting", hop)).json()
+    assert body["outcome"] == "degraded" and warning in body["warning"]
+    assert body["qa_status"] == status
+    assert len(hop.calls) == 2 and len(hop.qa_calls) == 2  # the re-ask ran and was sent to QA
+    assert "172" not in body["answer"] and "Not verified:" not in body["answer"]
+
+
+def test_advisory_mode_is_unchanged_a_first_attempt_whose_qa_hop_ends_still_shows_its_answer(
+    monkeypatch,
+):
+    """L-109's fix touches only a request that has already had a failed verdict. With no failed
+    verdict (every advisory-mode request) the unverified answer is still shown, marked."""
+    hop = Hop(qa=lambda n: qa_failed_task("deadline_exceeded"))
+    body = ask(routed(monkeypatch, "reporting", hop)).json()
+    assert body["outcome"] == "degraded" and body["qa_status"] == "not_checked"
+    assert "Not verified: As of 2026-08-30: 172 incidents" in body["answer"]
+
+
 def test_the_retry_count_comes_from_settings(monkeypatch):
     hop = Hop(qa=lambda n: verdict_task(interpretation_fail()))
     client = routed(monkeypatch, "reporting", hop, settings=Settings(max_qa_retry_attempts=0))

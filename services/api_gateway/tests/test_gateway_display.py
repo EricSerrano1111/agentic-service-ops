@@ -5,7 +5,13 @@ from __future__ import annotations
 
 import httpx
 import pytest
-from api_gateway.interpret import answer_without_warning, headline, interpreted_as, qa_text
+from api_gateway.interpret import (
+    answer_without_warning,
+    headline,
+    interpreted_as,
+    qa_text,
+    view,
+)
 from gateway_testkit import Kit, answered
 
 
@@ -680,6 +686,35 @@ def test_a_sentiment_period_decline_reads_the_same_way():
         "parsed_request": {"period": {"kind": "named", "unit": "year", "year": 2019}},
     }
     assert "Period: 2019-01-01 to 2019-12-31 (outside the data)" in interpreted_as(body)
+
+
+@pytest.mark.parametrize(
+    ("status", "words"),
+    [
+        ("failed", "Not verified: the answer failed verification and is not shown."),
+        ("unavailable", "Not verified: the checking service was unavailable."),
+    ],
+)
+def test_a_degraded_period_decline_shows_interpreted_as_and_the_existing_verification_line(
+    status, words
+):
+    """D15a, data dictionary section 6 rule 2 (note of 2026-12-15): the line is built from the
+    degraded response's `parsed_request` and `period_decline` as for any period decline, and the
+    verification line follows the wording of rule 3."""
+    body = declined("range_outside_data", "2019-01-01", "2019-12-31") | {
+        "outcome": "degraded",
+        "escalate": True,
+        "warning": "The answer failed verification (checks: x) and is not shown.",
+        "answer": "The answer failed verification (checks: x) and is not shown.",
+        "qa_status": status,
+    }
+    shown = view("When?", body)
+    assert shown["interpreted_as"] == (
+        "Area: incident reporting · Measure: incident count · "
+        "Period: 2019-01-01 to 2019-12-31 (outside the data) · Region: all regions"
+    )
+    assert shown["qa_text"] == words
+    assert shown["headline"] is None
 
 
 def test_no_verification_line_on_a_period_decline():
