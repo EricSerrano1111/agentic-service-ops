@@ -274,7 +274,7 @@ async def test_a_full_window_request_equals_an_independent_sql_count(settings, t
 async def test_a_range_of_more_than_two_years_is_accepted(settings, throwaway):
     version, store = await _score_the_whole_window(settings, throwaway)
     only = _stored_only(settings, store, version)
-    rng = {"start": "2023-09-04", "end": "2025-12-31"}  # 849 days, not the whole window
+    rng = {"start": "2023-09-04", "end": "2025-12-31"}  # 850 days, not the whole window
     for tool, args in ((SUMMARY, rng), (EXAMPLES, {**rng, "limit": 5})):
         is_error, text = await _text(only, tool, args)
         assert not is_error, (tool, text)
