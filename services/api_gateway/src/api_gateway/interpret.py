@@ -39,7 +39,7 @@ METRICS = {
     "sla_compliance": "SLA compliance",
     "first_time_fix_rate": "first-time fix rate",
     "repeat_visit_drivers": "repeat-visit drivers",
-    "unsupported": "measure not recognised",
+    "unsupported": "not recognised",
 }
 DOMAINS = ("reporting", "sentiment", "forecast")
 

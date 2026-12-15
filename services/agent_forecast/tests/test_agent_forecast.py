@@ -525,3 +525,45 @@ async def test_mcp_ready_is_false_when_the_server_is_unreachable():
         raise httpx2.ConnectError("connection refused")
 
     assert await mcp_ready(SETTINGS.mcp_volume_url, transport=httpx2.MockTransport(refuse)) is False
+
+
+# ---------------------------------------- singular for a count of one (data dictionary section 6,
+# "Answer text", note of 2026-12-15): each changed sentence at a count of 1 and at 2
+
+
+def _with_points(points: list[float]) -> ForecastAnswer:
+    base = answer_for(ForecastRequest(horizon_weeks=len(points)))
+    weeks = [
+        w.model_copy(update={"point": p, "lo80": p, "hi80": p})
+        for w, p in zip(base.weeks, points, strict=True)
+    ]
+    return base.model_copy(update={"weeks": weeks, "period_total": sum(points)})
+
+
+def test_a_weekly_point_and_a_total_agree_with_a_rounded_count_of_one_and_two():
+    text = render_answer(_with_points([1.0, 1.0]))
+    assert "- Week of 2026-08-31: about 1 request (80% range 1-1)" in text
+    assert "Total over these 2 weeks: about 2 requests, the sum of the weekly forecasts" in text
+    text = render_answer(_with_points([2.0, 2.0]))
+    assert "- Week of 2026-08-31: about 2 requests (80% range 2-2)" in text
+    assert "Total over these 2 weeks: about 4 requests, the sum of the weekly forecasts" in text
+    text = render_answer(_with_points([0.4, 0.6]))
+    assert "about 0 requests (80% range 0-0)" in text and "about 1 request (80% range 1-1)" in text
+    assert "Total over these 2 weeks: about 1 request, the sum of the weekly forecasts" in text
+
+
+def test_weeks_beyond_the_horizon_agree_with_one_and_two():
+    """The singular's verb was wrong before D15a ("The remaining 1 week fall … aren't forecast")."""
+    one = render_answer(answer_for(ForecastRequest(horizon_weeks=27)))
+    assert (
+        "The remaining 1 week falls beyond the 26-week forecast horizon and isn't forecast." in one
+    )
+    two = render_answer(answer_for(ForecastRequest(horizon_weeks=28)))
+    assert (
+        "The remaining 2 weeks fall beyond the 26-week forecast horizon and aren't forecast." in two
+    )
+
+
+def test_the_request_count_in_the_opening_line_still_agrees_with_one_and_two():
+    assert " 1 week from " in render_answer(answer_for(ForecastRequest(horizon_weeks=1)))
+    assert " 2 weeks from " in render_answer(answer_for(ForecastRequest(horizon_weeks=2)))

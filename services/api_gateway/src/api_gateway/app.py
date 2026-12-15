@@ -183,6 +183,10 @@ def create_app(
         h["Strict-Transport-Security"] = HSTS
         if api:
             h["Cache-Control"] = "no-store"
+        if h.get("content-type", "").startswith("text/html"):
+            # A request to search engines, not a control (docs/security-model.md, note of
+            # 2026-12-15); `/robots.txt` itself is a static file in the UI export.
+            h["X-Robots-Tag"] = "noindex"
         return response
 
     # Outermost: every response, errors and static files included, carries the trace id, and one
@@ -307,7 +311,7 @@ def create_app(
             raise Reject(
                 503, "service_unavailable", "The service is temporarily unavailable. Try again."
             ) from None
-        if status == 200:
+        if status == 200 and body:  # a 200 with no JSON object is not an answer (L-108)
             log.info(
                 "ask answered",
                 extra={

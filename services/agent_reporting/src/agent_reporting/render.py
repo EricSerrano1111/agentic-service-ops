@@ -75,6 +75,11 @@ def _plural(n: int, word: str) -> str:
     return f"{n:,} {word}" + ("" if n == 1 else "s")
 
 
+def _s(n: int) -> str:
+    """ "s" for every count but 1 (data dictionary section 6, "Answer text", note of 2026-12-15)."""
+    return "" if n == 1 else "s"
+
+
 def _span(start, end) -> str:
     return f"from {start.isoformat()} to {end.isoformat()} (inclusive, UTC)"
 
@@ -111,7 +116,7 @@ def _count_groups(summary: IncidentSummary) -> str:
     text = f" By {dimension}, highest first: {listed}."
     rest = summary.group_count - len(shown)
     if rest > 0:
-        text += f" {rest} more {dimension} groups are in the data."
+        text += f" {rest} more {dimension} group{' is' if rest == 1 else 's are'} in the data."
     if summary.truncated:
         text += (
             f" {summary.group_count} groups in total; the top {len(summary.groups)} are in "
@@ -139,18 +144,20 @@ def _incident_rate_overall(r: IncidentRateResult) -> str:
 
 
 def _incident_rate_group(g: GroupRate) -> str:
-    counts = f"{g.numerator:,} of {_plural(g.denominator, 'completed job')}"
     if g.rate is None:
         return f"{g.group}: no completed jobs ({_plural(g.numerator, 'incident')})"
-    return f"{g.group} {g.rate} per 100 ({counts.replace(' of ', ' incidents / ', 1)})"
+    counts = f"{_plural(g.numerator, 'incident')} / {_plural(g.denominator, 'completed job')}"
+    return f"{g.group} {g.rate} per 100 ({counts})"
 
 
-def _share_overall(r, what: str, over: str, success: str, none: str) -> str:
+def _share_overall(r, what: str, over: tuple[str, str], success: tuple[str, str], none: str) -> str:
+    """`over` and `success` are (plural, singular): the singular goes with a denominator of 1."""
     if r.rate is None:
         return f"{none} {_span(r.start, r.end)}, so there is no {what} figure."
+    i = 1 if r.denominator == 1 else 0
     return (
         f"{what[0].upper()}{what[1:]} was {_percent(r.rate)} {_span(r.start, r.end)}: "
-        f"{r.numerator:,} of {r.denominator:,} {over} {success}."
+        f"{r.numerator:,} of {r.denominator:,} {over[i]} {success[i]}."
     )
 
 
@@ -167,15 +174,15 @@ def _overall(figures) -> str:
         return _share_overall(
             figures,
             "SLA compliance",
-            "dispatched requests",
-            "were completed within their SLA window",
+            ("dispatched requests", "dispatched request"),
+            ("were completed within their SLA window", "was completed within its SLA window"),
             "No dispatched requests were completed",
         )
     return _share_overall(
         figures,
         "first-time fix rate",
-        "completed requests",
-        "needed no return visit",
+        ("completed requests", "completed request"),
+        ("needed no return visit", "needed no return visit"),
         "No requests were completed",
     )
 
@@ -196,12 +203,15 @@ def _groups(figures, min_denominator: int) -> str:
         listed = "; ".join(fmt(g) for g in eligible[:TEXT_GROUPS])
         text = f" By {dimension}, worst first: {listed}."
     else:
-        text = f" By {dimension}: no {dimension} has at least {min_denominator} cases to rank."
+        text = (
+            f" By {dimension}: no {dimension} has at least {min_denominator} "
+            f"case{_s(min_denominator)} to rank."
+        )
     if left_out:
         noun = dimension if left_out == 1 else f"{dimension}s"
         text += (
             f" {left_out} {noun} left out of the ranking for fewer than {min_denominator} "
-            "cases; all are in the data."
+            f"case{_s(min_denominator)}; {'it is' if left_out == 1 else 'all are'} in the data."
         )
     if figures.truncated:
         text += (
@@ -248,7 +258,8 @@ def _for_subject(figures, min_denominator: int) -> str:
             return f"{name} completed no dispatched requests {span}, so there is no SLA figure."
         text = (
             f"For {name}, SLA compliance was {_percent(figures.rate)} {span}, based on "
-            f"{_plural(n, noun)}: {figures.numerator:,} completed within their SLA window."
+            f"{_plural(n, noun)}: {figures.numerator:,} completed within "
+            f"{'its' if n == 1 else 'their'} SLA window."
         )
     else:
         noun = "completed request"
@@ -312,8 +323,8 @@ def render_repeat_drivers(r: RepeatDriversResult, min_denominator: int) -> str:
     left_out = len(r.groups) - len(eligible)
     if left_out:
         text += (
-            f" {left_out} with fewer than {min_denominator} jobs left out of the list; all "
-            "are in the data."
+            f" {left_out} with fewer than {min_denominator} job{_s(min_denominator)} left out "
+            f"of the list; {'it is' if left_out == 1 else 'all are'} in the data."
         )
     if r.truncated:
         text += f" {r.group_count} groups in total; the worst {len(r.groups)} are in the data."

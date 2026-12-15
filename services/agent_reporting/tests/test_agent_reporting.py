@@ -1529,3 +1529,135 @@ async def test_the_parse_log_says_an_account_was_named_but_not_which(mcp_calls):
     [parsed] = [x for x in logged if x["msg"] == "question parsed"]
     assert parsed["account_named"] is True and parsed["region"] == "west"
     assert "cedar" not in json.dumps(logged).lower()
+
+
+# ---------------------------------------- singular for a count of one (data dictionary section 6,
+# "Answer text", note of 2026-12-15): each changed sentence at a count of 1 and at 2
+
+_FOUR = ["a", "b", "c", "d"]
+
+
+def _count_groups_text(n_groups: int) -> str:
+    groups = [GroupCount(group=f"g{i}", count=40 - i) for i in range(n_groups)]
+    figures = IncidentSummary(
+        start=JULY[0],
+        end=JULY[1],
+        incident_count=sum(g.count for g in groups),
+        by_severity=SeverityCounts(low=sum(g.count for g in groups), medium=0, high=0),
+        group_by="region",
+        groups=groups,
+        group_count=n_groups,
+    )
+    return render_answer(_metric_answer(figures))
+
+
+def test_count_groups_beyond_the_five_listed_agree_with_one_and_two():
+    assert " 1 more region group is in the data." in _count_groups_text(6)
+    assert " 2 more region groups are in the data." in _count_groups_text(7)
+
+
+def _share_figures(cls, numerator: int, denominator: int):
+    return cls(
+        start=JULY[0],
+        end=JULY[1],
+        group_by=None,
+        numerator=numerator,
+        denominator=denominator,
+        rate=rate_string(numerator, denominator),
+    )
+
+
+def test_an_overall_sla_figure_agrees_with_a_denominator_of_one_and_two():
+    one = render_answer(_metric_answer(_share_figures(SlaComplianceResult, 1, 1)))
+    assert one.endswith("1 of 1 dispatched request was completed within its SLA window.")
+    two = render_answer(_metric_answer(_share_figures(SlaComplianceResult, 1, 2)))
+    assert two.endswith("1 of 2 dispatched requests were completed within their SLA window.")
+
+
+def test_an_overall_first_time_fix_figure_agrees_with_a_denominator_of_one_and_two():
+    one = render_answer(_metric_answer(_share_figures(FirstTimeFixResult, 1, 1)))
+    assert one.endswith("1 of 1 completed request needed no return visit.")
+    two = render_answer(_metric_answer(_share_figures(FirstTimeFixResult, 1, 2)))
+    assert two.endswith("1 of 2 completed requests needed no return visit.")
+
+
+def _incident_rate_by_region(numerator: int, denominator: int) -> str:
+    group = GroupRate(
+        group="west",
+        numerator=numerator,
+        denominator=denominator,
+        rate=rate_string(numerator, denominator),
+    )
+    figures = IncidentRateResult(
+        start=JULY[0],
+        end=JULY[1],
+        group_by="region",
+        numerator=numerator,
+        denominator=denominator,
+        rate=rate_string(numerator, denominator),
+        groups=[group],
+        group_count=1,
+    )
+    return render_answer(_metric_answer(figures), min_denominator=1)
+
+
+def test_an_incident_rate_group_names_the_numerators_noun_by_the_numerator():
+    assert "west 1.0000 per 100 (1 incident / 1 completed job)" in _incident_rate_by_region(1, 1)
+    assert "west 0.5000 per 100 (1 incident / 2 completed jobs)" in _incident_rate_by_region(1, 2)
+    assert "west 1.0000 per 100 (2 incidents / 2 completed jobs)" in _incident_rate_by_region(2, 2)
+
+
+def test_groups_left_out_of_a_ranking_agree_with_one_and_two():
+    one = render_answer(_metric_answer(_groups_figures([3, 40])))
+    assert "1 region left out of the ranking for fewer than 20 cases; it is in the data." in one
+    two = render_answer(_metric_answer(_groups_figures([3, 5, 40])))
+    assert "2 regions left out of the ranking for fewer than 20 cases; all are in the data." in two
+
+
+def test_a_minimum_of_one_says_case_not_cases():
+    only = render_answer(_metric_answer(_groups_figures([40])), min_denominator=1)
+    assert "By region, worst first:" in only  # a ranking exists, so no "no region has" sentence
+    none = render_answer(_metric_answer(_groups_figures([0])), min_denominator=1)
+    assert "no region has at least 1 case to rank." in none
+    left = render_answer(_metric_answer(_groups_figures([0, 40])), min_denominator=1)
+    assert "1 region left out of the ranking for fewer than 1 case; it is in the data." in left
+
+
+def test_repeat_groups_left_out_agree_with_one_and_two():
+    one = _repeat_text("service_type")  # the fixture has one group under 20 jobs
+    assert "1 with fewer than 20 jobs left out of the list; it is in the data." in one
+    figures = fake_repeats(*JULY, "service_type")
+    figures.groups.append(figures.groups[1].model_copy(update={"group": "tiny2"}))
+    answer = _metric_answer(figures, req("repeat_visit_drivers", group_by="service_type", **_JULY))
+    two = render_answer(answer)
+    assert "2 with fewer than 20 jobs left out of the list; all are in the data." in two
+    empty = figures.groups[1].model_copy(update={"group": "empty", "this": _jr(0, 0)})
+    figures.groups.append(empty)
+    one_job = render_answer(answer, min_denominator=1)
+    assert "1 with fewer than 1 job left out of the list; it is in the data." in one_job
+
+
+def test_a_filtered_sla_figure_agrees_with_a_denominator_of_one_and_two():
+    def text(numerator: int, denominator: int) -> str:
+        figures = _share_figures(SlaComplianceResult, numerator, denominator).model_copy(
+            update={"region": "west"}
+        )
+        return render_answer(_metric_answer(figures, req("sla_compliance", region="west", **_JULY)))
+
+    one = text(1, 1)
+    assert "based on 1 dispatched request: 1 completed within its SLA window." in one
+    assert one.endswith("That is too few to compare reliably.")
+    two = text(1, 2)
+    assert "based on 2 dispatched requests: 1 completed within their SLA window." in two
+
+
+def test_the_configured_minimum_says_case_and_job_by_its_own_count():
+    left = render_answer(_metric_answer(_groups_figures([1, 40])), min_denominator=2)
+    assert "1 region left out of the ranking for fewer than 2 cases; it is in the data." in left
+    none = render_answer(_metric_answer(_groups_figures([0, 1])), min_denominator=2)
+    assert "no region has at least 2 cases to rank." in none
+    repeats = fake_repeats(*JULY, "service_type")
+    repeats.groups.append(repeats.groups[1].model_copy(update={"group": "one", "this": _jr(1, 0)}))
+    answer = _metric_answer(repeats, req("repeat_visit_drivers", group_by="service_type", **_JULY))
+    text = render_answer(answer, min_denominator=2)
+    assert "1 with fewer than 2 jobs left out of the list; it is in the data." in text

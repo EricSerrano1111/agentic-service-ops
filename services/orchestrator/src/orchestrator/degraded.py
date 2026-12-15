@@ -42,6 +42,8 @@ class DegradedResult(Exception):
         *,
         failed_checks: tuple[str, ...] = (),
         best_answer: str | None = None,
+        parsed_request: dict | None = None,
+        period_decline: dict | None = None,
     ) -> None:
         super().__init__(trigger)
         self.trigger = trigger
@@ -49,6 +51,11 @@ class DegradedResult(Exception):
         # Codes are machine identifiers; anything else is dropped, never echoed.
         self.failed_checks = tuple(c for c in failed_checks if _CODE.match(c))[:MAX_CODES]
         self.best_answer = best_answer
+        #: Set only for a period decline whose QA check failed or was unavailable, already
+        #: validated, so the UI can still show "Interpreted as" (data dictionary section 6,
+        #: "Answer display (UI)", rule 2, note of 2026-12-15). Null on every other degraded result.
+        self.parsed_request = parsed_request
+        self.period_decline = period_decline
 
 
 def qa_status_for(d: DegradedResult, qa_failed: bool = False) -> str:

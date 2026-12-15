@@ -736,3 +736,25 @@ async def test_mcp_ready_is_false_when_the_server_is_unreachable():
     assert (
         await mcp_ready(SETTINGS.mcp_feedback_url, transport=httpx2.MockTransport(refuse)) is False
     )
+
+
+# ---------------------------------------- singular for a count of one (data dictionary section 6,
+# "Answer text", note of 2026-12-15): each changed sentence at a count of 1 and at 2
+
+
+def test_the_counts_and_flagged_lines_agree_with_one_and_two():
+    req = SentimentRequest(period=PeriodRange.of_days(JULY[0], JULY[1]))
+    one = render_answer(answer(req, summary([bucket("2026-07", 1, 0, flagged=1)])))
+    assert "1 comment: positive 1 (100.0%)" in one
+    assert "1 comment (100.0%) is low-confidence and flagged for review." in one
+    two = render_answer(answer(req, summary([bucket("2026-07", 2, 0, flagged=2)])))
+    assert "2 comments: positive 2 (100.0%)" in two
+    assert "2 comments (100.0%) are low-confidence and flagged for review." in two
+    none = render_answer(answer(req, summary([bucket("2026-07", 3, 0, flagged=0)])))
+    assert "0 comments (0.0%) are low-confidence and flagged for review." in none
+
+
+def test_the_coverage_line_agrees_with_a_total_of_one_and_two():
+    assert coverage_line(0, 1).startswith("Based on 0 of 1 comment in this range;")
+    assert coverage_line(1, 2).startswith("Based on 1 of 2 comments in this range;")
+    assert coverage_line(1, 300).startswith("Based on 1 of 300 comments in this range;")

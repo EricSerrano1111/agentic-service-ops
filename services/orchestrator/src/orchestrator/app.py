@@ -552,6 +552,8 @@ def create_app(
                 d.capability if d.trigger in ("dependency", "qa_unavailable") else None
             ),
             qa_status=qa_status_for(d, state.qa_failed),
+            parsed_request=d.parsed_request,
+            period_decline=d.period_decline,
             route={} if state.decision is None else state.decision.model_dump(mode="json"),
             prompt_version=state.prompt_version,
             trace_id=state.trace_id,
@@ -788,6 +790,19 @@ def create_app(
             qa_status=qa_status,
         )
 
+    def decline_fields(spec: Specialist, attempt: Attempt) -> tuple[dict | None, dict | None]:
+        """`(parsed_request, period_decline)` for a degraded response, only when the attempt is a
+        period decline (a `not_supported` decline carrying a valid `period_decline`); otherwise
+        `(None, None)`, so no other degraded response carries either (data dictionary section 6,
+        rule 2, note of 2026-12-15)."""
+        failure = attempt.failure
+        if failure is None or failure.error_code != "not_supported":
+            return None, None
+        period = validated_period_decline(failure.period_decline)
+        if period is None:
+            return None, None
+        return validated_parsed_request(spec.key, failure.parsed_request), period
+
     async def ask_specialist(
         spec: Specialist, question: str, state: RequestState, base: dict, respond
     ) -> Any:
@@ -806,8 +821,13 @@ def create_app(
             try:
                 verdict = await verify(spec, question, attempt, state)
             except DegradedResult as d:
-                if d.trigger != "qa_failed" and d.best_answer is None:
-                    d.best_answer = attempt.text  # shown, marked "not verified"
+                # Shown, marked "not verified". Not after a failed verdict on an earlier attempt:
+                # a response that failed verification never shows its answer (ADR-092, rule 3;
+                # L-109).
+                if d.trigger != "qa_failed" and d.best_answer is None and not state.qa_failed:
+                    d.best_answer = attempt.text
+                if d.trigger == "qa_unavailable":
+                    d.parsed_request, d.period_decline = decline_fields(spec, attempt)
                 raise
             failed = tuple(c.code for c in verdict.failed)
             log.info(
@@ -825,7 +845,10 @@ def create_app(
                 return pass_through(attempt, spec, respond, "verified")
             state.qa_failed = True
             if verdict.figures_failed or retries >= settings.max_qa_retry_attempts:
-                raise DegradedResult("qa_failed", failed_checks=failed)
+                parsed, period = decline_fields(spec, attempt)
+                raise DegradedResult(
+                    "qa_failed", failed_checks=failed, parsed_request=parsed, period_decline=period
+                )
             retries += 1
             guidance = verdict.guidance
             log.info("qa retry", extra={"domain": spec.key, "retry": retries})

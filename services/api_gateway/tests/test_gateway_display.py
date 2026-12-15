@@ -3,9 +3,17 @@
 
 from __future__ import annotations
 
+import logging
+
 import httpx
 import pytest
-from api_gateway.interpret import answer_without_warning, headline, interpreted_as, qa_text
+from api_gateway.interpret import (
+    answer_without_warning,
+    headline,
+    interpreted_as,
+    qa_text,
+    view,
+)
 from gateway_testkit import Kit, answered
 
 
@@ -74,6 +82,21 @@ def test_a_decline_with_an_unsupported_region_says_region_not_recognised():
     assert interpreted_as(body) == (
         "Area: incident reporting · Measure: SLA compliance · Region: not recognised"
     )
+
+
+def test_a_decline_for_an_unsupported_metric_says_measure_not_recognised_once():
+    """L-110, data dictionary section 6 rule 2's table: the value is "not recognised", so the
+    part reads "Measure: not recognised", not "Measure: measure not recognised"."""
+    body = {
+        "answer": "I can't report that measure.",
+        "outcome": "not_available",
+        "route": {"route": "reporting"},
+        "reporting": None,
+        "parsed_request": {"metric": "unsupported"},
+    }
+    line = interpreted_as(body)
+    assert line == "Area: incident reporting · Measure: not recognised · Region: all regions"
+    assert "measure not recognised" not in line
 
 
 def test_a_sentiment_answer():
@@ -369,6 +392,58 @@ def test_an_unreachable_orchestrator_is_a_503_with_no_cause(kit):
     assert "orchestrator" not in r.text and "connect" not in r.text.lower()
 
 
+HTML_500 = (
+    "<html><body><h1>500 Internal Server Error</h1><p>http://internal-host:8000</p></body></html>"
+)
+HTML_503 = "<!doctype html><title>503 Service Unavailable</title><p>The service is unavailable.</p>"
+
+
+@pytest.mark.parametrize(
+    ("status", "page"),
+    [(500, HTML_500), (503, HTML_503), (429, HTML_503)],
+    ids=["500", "503", "429"],
+)
+def test_an_orchestrator_reply_that_is_not_json_is_an_upstream_error_not_unreachable(
+    kit, caplog, monkeypatch, status, page
+):
+    """L-108, data dictionary section 6 rule 5: the orchestrator answered, so it is not
+    "unreachable" (503); an unrecognised reply gets the generic sentence, as 502."""
+    # An earlier Alembic `fileConfig` in the same session disables existing loggers.
+    monkeypatch.setattr(logging.getLogger("gateway.upstream"), "disabled", False)
+    kit.upstream.status = status
+    kit.upstream.raw_html = page
+    kit.sign_in()
+    with caplog.at_level("WARNING", logger="gateway.upstream"):
+        r = kit.ask()
+    assert r.status_code == 502
+    assert r.json() == {
+        "error": "upstream_error",
+        "detail": "The service could not answer. Please try again.",
+    }
+    assert "internal-host" not in r.text
+    lines = [rec for rec in caplog.records if rec.name == "gateway.upstream"]
+    assert [(rec.status, rec.error) for rec in lines] == [(status, "non_json_body")]
+    assert "internal-host" not in caplog.text and "Internal Server Error" not in caplog.text
+
+
+def test_a_200_whose_body_is_not_json_is_not_shown_as_an_empty_answer(kit):
+    """A 200 with an HTML body used to be `unreachable` (503); with `(200, {})` it would be an
+    empty answer card. It is an unrecognised reply, so it takes the generic 502."""
+    kit.upstream.raw_html = HTML_503
+    kit.sign_in()
+    r = kit.ask()
+    assert r.status_code == 502
+    assert r.json()["error"] == "upstream_error"
+
+
+def test_a_connection_failure_is_still_a_503_after_the_non_json_change(kit):
+    kit.upstream.raise_error = httpx.ConnectError("connect to http://orchestrator:8000 failed")
+    kit.sign_in()
+    r = kit.ask()
+    assert r.status_code == 503
+    assert r.json()["error"] == "service_unavailable"
+
+
 def test_one_post_and_no_retry_per_question(kit):
     kit.upstream.status = 503
     kit.upstream.body = {"error": "model_unavailable", "detail": "Please try again shortly."}
@@ -615,6 +690,35 @@ def test_a_sentiment_period_decline_reads_the_same_way():
         "parsed_request": {"period": {"kind": "named", "unit": "year", "year": 2019}},
     }
     assert "Period: 2019-01-01 to 2019-12-31 (outside the data)" in interpreted_as(body)
+
+
+@pytest.mark.parametrize(
+    ("status", "words"),
+    [
+        ("failed", "Not verified: the answer failed verification and is not shown."),
+        ("unavailable", "Not verified: the checking service was unavailable."),
+    ],
+)
+def test_a_degraded_period_decline_shows_interpreted_as_and_the_existing_verification_line(
+    status, words
+):
+    """D15a, data dictionary section 6 rule 2 (note of 2026-12-15): the line is built from the
+    degraded response's `parsed_request` and `period_decline` as for any period decline, and the
+    verification line follows the wording of rule 3."""
+    body = declined("range_outside_data", "2019-01-01", "2019-12-31") | {
+        "outcome": "degraded",
+        "escalate": True,
+        "warning": "The answer failed verification (checks: x) and is not shown.",
+        "answer": "The answer failed verification (checks: x) and is not shown.",
+        "qa_status": status,
+    }
+    shown = view("When?", body)
+    assert shown["interpreted_as"] == (
+        "Area: incident reporting · Measure: incident count · "
+        "Period: 2019-01-01 to 2019-12-31 (outside the data) · Region: all regions"
+    )
+    assert shown["qa_text"] == words
+    assert shown["headline"] is None
 
 
 def test_no_verification_line_on_a_period_decline():

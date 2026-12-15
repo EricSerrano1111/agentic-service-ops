@@ -103,6 +103,8 @@ def test_a_period_decline_that_fails_qas_check_is_never_shown(monkeypatch):
     assert body["escalate"] is True and "period_matches_definition" in body["warning"]
     assert TEXT not in body["answer"]
     assert len(hop.calls) == 1 and len(hop.qa_calls) == 1  # a figures failure is not re-asked
+    # D15a: the failed decline's text is hidden, but the request and decline still go to the UI.
+    assert body["period_decline"] == BACKWARDS and body["parsed_request"] == PARSED
 
 
 @pytest.mark.parametrize("failure", [qa_failed_task("qa_unavailable"), TimeoutError()])
@@ -111,9 +113,10 @@ def test_qa_unavailable_still_shows_the_decline_marked_not_verified(monkeypatch,
     body = ask(routed(monkeypatch, "reporting", hop)).json()
     assert body["qa_status"] == "unavailable"
     assert body["outcome"] == "degraded" and TEXT in body["answer"]
-    # A degraded response carries no parsed request and no period decline, for any decline: the
-    # "Interpreted as" line is not shown (the existing behaviour, unchanged).
-    assert body["period_decline"] is None and body["parsed_request"] is None
+    # D15a (data dictionary section 6, rule 2, note of 2026-12-15): a period decline whose QA
+    # check was unavailable still carries the validated request and decline, so the UI can show
+    # "Interpreted as". Before, the degraded response dropped both.
+    assert body["period_decline"] == OUTSIDE and body["parsed_request"] == PARSED
     qa_hops = [h for h in body["journey"]["hops"] if h["service"] == "qa"]
     assert [h["status"] for h in qa_hops] in (["failed"], ["timeout"])  # the hop is on record
 
@@ -123,3 +126,72 @@ def test_the_journey_records_the_qa_hop_on_a_period_decline(monkeypatch):
     body = ask(routed(monkeypatch, "reporting", hop)).json()
     steps = {(h["service"], h["step"]) for h in body["journey"]["hops"]}
     assert any(service == "qa" for service, _ in steps), steps
+
+
+# ------------------------------------------------ "Interpreted as" on a degraded period decline
+# D15a (data dictionary section 6, "Answer display (UI)", rule 2, note of 2026-12-15): the two
+# paths where QA's check failed or was unavailable carry the validated `parsed_request` and
+# `period_decline`. Every other degraded response carries neither.
+
+
+@pytest.mark.parametrize("decline", [BACKWARDS, OUTSIDE, UNSUPPORTED])
+def test_a_failed_period_decline_carries_its_request_and_decline(monkeypatch, decline):
+    hop = Hop(
+        lambda n: period_declined(decline),
+        qa=lambda n: verdict_task(failing_verdict("period_matches_definition")),
+    )
+    body = ask(routed(monkeypatch, "reporting", hop)).json()
+    assert body["outcome"] == "degraded" and body["qa_status"] == "failed"
+    assert body["period_decline"] == decline and body["parsed_request"] == PARSED
+    assert TEXT not in body["answer"]  # no figures, and the failed decline is never shown
+
+
+@pytest.mark.parametrize("decline", [BACKWARDS, OUTSIDE, UNSUPPORTED])
+def test_an_unverified_period_decline_carries_its_request_and_decline(monkeypatch, decline):
+    hop = Hop(lambda n: period_declined(decline), qa=lambda n: qa_failed_task("qa_unavailable"))
+    body = ask(routed(monkeypatch, "reporting", hop)).json()
+    assert body["outcome"] == "degraded" and body["qa_status"] == "unavailable"
+    assert body["period_decline"] == decline and body["parsed_request"] == PARSED
+    assert f"Not verified: {TEXT}" in body["answer"]
+
+
+def test_a_decline_that_is_not_a_period_decline_carries_neither(monkeypatch):
+    """A decline for another reason (here, no `period_decline`), QA unavailable or failed."""
+    for qa in (
+        lambda n: qa_failed_task("qa_unavailable"),
+        lambda n: verdict_task(failing_verdict("decline_matches_request")),
+    ):
+        hop = Hop(lambda n: period_declined(None), qa=qa)
+        body = ask(routed(monkeypatch, "reporting", hop)).json()
+        assert body["outcome"] == "degraded"
+        assert body["period_decline"] is None and body["parsed_request"] is None
+
+
+def test_a_degraded_answer_carries_neither(monkeypatch):
+    for qa in (
+        lambda n: qa_failed_task("qa_unavailable"),
+        lambda n: verdict_task(failing_verdict("figures_match_database")),
+    ):
+        hop = Hop(qa=qa)
+        body = ask(routed(monkeypatch, "reporting", hop)).json()
+        assert body["outcome"] == "degraded"
+        assert body["period_decline"] is None and body["parsed_request"] is None
+
+
+def test_a_period_decline_cut_short_by_the_deadline_in_the_qa_hop_carries_neither(monkeypatch):
+    """Only the two QA paths carry the fields: a deadline that ends the request in the QA hop is
+    a third degraded path and stays as it was."""
+    hop = Hop(
+        lambda n: period_declined(BACKWARDS), qa=lambda n: qa_failed_task("deadline_exceeded")
+    )
+    body = ask(routed(monkeypatch, "reporting", hop)).json()
+    assert body["outcome"] == "degraded" and "Time limit reached" in body["warning"]
+    assert body["period_decline"] is None and body["parsed_request"] is None
+
+
+def test_an_invalid_period_decline_on_a_degraded_path_carries_neither(monkeypatch):
+    bad = {"reason": "made_up", "requested_start": None, "requested_end": None}
+    hop = Hop(lambda n: period_declined(bad), qa=lambda n: qa_failed_task("qa_unavailable"))
+    body = ask(routed(monkeypatch, "reporting", hop)).json()
+    assert body["outcome"] == "degraded"
+    assert body["period_decline"] is None and body["parsed_request"] is None

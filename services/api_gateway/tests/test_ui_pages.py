@@ -138,3 +138,40 @@ def test_the_real_export_if_built_has_the_pages_and_no_inline_styles():
         pytest.skip("no built UI export in this checkout (built in the image)")
     assert (real / "faq" / "index.html").exists()
     assert csp.scan(real)["inline_style_attributes"] == 0
+
+
+# ---------------------------------------------------------------- robots.txt (D15a, F6)
+
+ROBOTS = "User-agent: *\nDisallow: /\n"
+REAL_PUBLIC = Path(__file__).resolve().parents[3] / "web" / "public"
+
+
+def test_the_robots_file_in_the_ui_source_asks_every_crawler_to_stay_out():
+    assert (REAL_PUBLIC / "robots.txt").read_bytes() == ROBOTS.encode("ascii")
+
+
+def test_robots_txt_is_public_and_served_as_text(tmp_path, export):
+    """Next.js copies `web/public/` into the export; the static mount then serves it, with no
+    session, beside the pages (docs/security-model.md, note of 2026-12-15)."""
+    (export / "robots.txt").write_bytes((REAL_PUBLIC / "robots.txt").read_bytes())
+    csp.main(["csp", str(export)])
+    client = Kit(tmp_path, static_dir=export).client
+    r = client.get("/robots.txt")
+    assert r.status_code == 200 and r.text == ROBOTS
+    assert r.headers["content-type"].startswith("text/plain")
+    assert "x-robots-tag" not in r.headers
+
+
+def test_the_real_export_if_built_carries_robots_txt():
+    real = Path(__file__).resolve().parents[3] / "web" / "out"
+    if not (real / "how-it-works" / "index.html").exists():
+        pytest.skip("no built UI export in this checkout (built in the image)")
+    assert (real / "robots.txt").read_bytes() == ROBOTS.encode("ascii")
+
+
+def test_html_responses_ask_not_to_be_indexed_and_nothing_else_does(kit):
+    for path in ("/", "/faq/", "/no-such-page/"):
+        assert kit.client.get(path).headers["x-robots-tag"] == "noindex", path
+    kit.sign_in()
+    for path in ("/health", "/healthz", "/api/session"):
+        assert "x-robots-tag" not in kit.client.get(path).headers, path
