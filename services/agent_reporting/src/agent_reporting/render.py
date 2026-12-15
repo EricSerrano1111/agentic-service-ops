@@ -258,7 +258,8 @@ def _for_subject(figures, min_denominator: int) -> str:
             return f"{name} completed no dispatched requests {span}, so there is no SLA figure."
         text = (
             f"For {name}, SLA compliance was {_percent(figures.rate)} {span}, based on "
-            f"{_plural(n, noun)}: {figures.numerator:,} completed within their SLA window."
+            f"{_plural(n, noun)}: {figures.numerator:,} completed within "
+            f"{'its' if n == 1 else 'their'} SLA window."
         )
     else:
         noun = "completed request"

@@ -1773,6 +1773,7 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Why accepted:** no answer, figure or `qa_status` is wrong. The user sees a retryable message, and what is misleading is the diagnosis: an orchestrator crash is shown and logged as "unreachable" (error class `JSONDecodeError`), which could point a live debugging session at the network. **Service code is frozen until after the demonstration (owner-decided 2026-11-11),** so that `main` keeps matching the deployed commit `8ec22db`.
 - **Fix (option), after the demonstration:** treat a non-JSON body as `(status, {})` so it takes the `upstream_error` path, or record the behaviour in rule 5. It needs a gateway redeploy.
 - **Recorded in:** `docs/audits/2026-11-11-project-audit.md`, F-12; data dictionary §6 rule 5.
+
 *2026-12-15 (session D15a; assistant-drafted.)* **Fixed in code (PR #117); closes on deploy.** `services/api_gateway/src/api_gateway/upstream.py` now reads a reply's body after the transport call, and a body that is not JSON gives `(status, {})`, so the gateway answers 502 `upstream_error` with the rule-5 sentence. The log line carries the status and `non_json_body`, never the body. A connection failure is still 503 and a timeout 504. One addition to the option above: a **200** whose body is not a JSON object also takes the 502, so it never shows as an empty answer (`app.py`, `if status == 200 and body`). Tests: an HTML 500, 503 and 429 each give 502; a connection error gives 503; a 200 with an HTML body gives 502. Status: **open until deployed**. The earlier text of this entry is unchanged.
 
 ### L-109 — A failed-interpretation retry that then times out can show an answer under `qa_status: failed` (latent) (2026-11-11)
@@ -1781,6 +1782,7 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Why accepted:** it cannot happen in the deployed configuration. In `advisory` mode the interpretation check never fails an answer (`services/agent_qa/src/agent_qa/config.py:27-30`; ADR-089, L-74), so the re-ask loop does not fire. The contradiction between text and status appears only if the mode is switched to `enforce`, which needs its own decision. Service code is frozen until after the demonstration (owner-decided 2026-11-11).
 - **Fix (option), after the demonstration:** do not attach `best_answer` when `state.qa_failed` is set, or return `not_checked` for the second attempt.
 - **Recorded in:** `docs/audits/2026-11-11-project-audit.md`, F-13; ADR-089, ADR-092.
+
 *2026-12-15 (session D15a; assistant-drafted.)* **Fixed in code (PR #117); closes on deploy.** `ask_specialist` (`services/orchestrator/src/orchestrator/app.py`) no longer attaches `best_answer` once `state.qa_failed` is set, so a re-asked attempt whose QA hop ends in the deadline or an outage is never shown as "Not verified: <answer>" after an earlier failed verdict (ADR-092, rule 3). Advisory mode is unchanged: with no failed verdict the unverified answer is still shown and marked, and the existing QA-loop tests pass without change. A new test reproduces the path with a fake QA (interpretation fail on attempt 1; deadline, `qa_unavailable` or a connection error on attempt 2; each fails without the fix). Where the second hop ends in an outage the status stays `unavailable`, and now no answer is shown beside it. Status: **open until deployed**. The earlier text of this entry is unchanged.
 
 ### L-110 — The "Interpreted as" line reads "Measure: measure not recognised" for an unsupported metric (2026-11-11)
@@ -1794,6 +1796,7 @@ Evidence: the QA-vs-tools integration cases (100) and the new ones pass against 
 - **Why accepted:** a doubled word on a decline; no figure, answer or `qa_status` is affected. Fixing it needs a gateway redeploy, and service code is frozen until after the demonstration (owner-decided 2026-11-11).
 - **Fix (option), after the demonstration:** change `METRICS["unsupported"]` to "not recognised" and add a test, or amend rule 2 with a dated note.
 - **Recorded in:** `docs/audits/2026-11-11-project-audit.md`, F-24; data dictionary §6 rule 2.
+
 *2026-12-15 (session D15a; assistant-drafted.)* **Fixed in code (PR #117); closes on deploy.** `METRICS["unsupported"]` in `services/api_gateway/src/api_gateway/interpret.py` is now "not recognised" (rule 2's table), so the line reads "Measure: not recognised". New test: `test_a_decline_for_an_unsupported_metric_says_measure_not_recognised_once`. Status: **open until deployed**. The earlier text of this entry is unchanged.
 
 ### L-111 — Response time and token cost are not reported for each request type, as NFR-1 asks (2026-11-30)

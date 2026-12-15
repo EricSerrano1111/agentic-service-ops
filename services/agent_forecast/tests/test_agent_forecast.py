@@ -544,6 +544,9 @@ def test_a_weekly_point_and_a_total_agree_with_a_rounded_count_of_one_and_two():
     text = render_answer(_with_points([1.0, 1.0]))
     assert "- Week of 2026-08-31: about 1 request (80% range 1-1)" in text
     assert "Total over these 2 weeks: about 2 requests, the sum of the weekly forecasts" in text
+    text = render_answer(_with_points([2.0, 2.0]))
+    assert "- Week of 2026-08-31: about 2 requests (80% range 2-2)" in text
+    assert "Total over these 2 weeks: about 4 requests, the sum of the weekly forecasts" in text
     text = render_answer(_with_points([0.4, 0.6]))
     assert "about 0 requests (80% range 0-0)" in text and "about 1 request (80% range 1-1)" in text
     assert "Total over these 2 weeks: about 1 request, the sum of the weekly forecasts" in text

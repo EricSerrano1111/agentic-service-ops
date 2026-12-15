@@ -1635,3 +1635,29 @@ def test_repeat_groups_left_out_agree_with_one_and_two():
     figures.groups.append(empty)
     one_job = render_answer(answer, min_denominator=1)
     assert "1 with fewer than 1 job left out of the list; it is in the data." in one_job
+
+
+def test_a_filtered_sla_figure_agrees_with_a_denominator_of_one_and_two():
+    def text(numerator: int, denominator: int) -> str:
+        figures = _share_figures(SlaComplianceResult, numerator, denominator).model_copy(
+            update={"region": "west"}
+        )
+        return render_answer(_metric_answer(figures, req("sla_compliance", region="west", **_JULY)))
+
+    one = text(1, 1)
+    assert "based on 1 dispatched request: 1 completed within its SLA window." in one
+    assert one.endswith("That is too few to compare reliably.")
+    two = text(1, 2)
+    assert "based on 2 dispatched requests: 1 completed within their SLA window." in two
+
+
+def test_the_configured_minimum_says_case_and_job_by_its_own_count():
+    left = render_answer(_metric_answer(_groups_figures([1, 40])), min_denominator=2)
+    assert "1 region left out of the ranking for fewer than 2 cases; it is in the data." in left
+    none = render_answer(_metric_answer(_groups_figures([0, 1])), min_denominator=2)
+    assert "no region has at least 2 cases to rank." in none
+    repeats = fake_repeats(*JULY, "service_type")
+    repeats.groups.append(repeats.groups[1].model_copy(update={"group": "one", "this": _jr(1, 0)}))
+    answer = _metric_answer(repeats, req("repeat_visit_drivers", group_by="service_type", **_JULY))
+    text = render_answer(answer, min_denominator=2)
+    assert "1 with fewer than 2 jobs left out of the list; it is in the data." in text
