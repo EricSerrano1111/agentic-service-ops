@@ -28,6 +28,8 @@ not scheduled.
 | optional, not planned (MVP: No) | 3 |
 | Total | 27 (22 FR, 5 NFR) |
 
+*Current counts (2026-12-14, after the D12 deploy): met 15, partly met 8, not yet built 0, open 1, optional 3 (27). The table above is the 2026-12-01 state.*
+
 ## Unrecorded gaps
 
 Requirements that are partly met or open, where this gap has no ADR or limitation recording it.
