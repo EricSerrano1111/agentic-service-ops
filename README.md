@@ -184,5 +184,5 @@ The six services run on Cloud Run over one Cloud SQL instance, with credentials 
 
 - All data is synthetic and describes no real company or person.
 - Built as a Northwestern University capstone project.
-- **Live demo on request:** the system is invite-only and its database is stopped between sessions, so there is no public link. Contact me on **[LinkedIn](<LINKEDIN_URL>)**.
+- **Live demo on request:** the system is invite-only and its database is stopped between sessions, so there is no public link. Contact me on **[LinkedIn](https://www.linkedin.com/in/eric-serrano-exec/)**.
 - MIT licence; see [LICENSE](LICENSE).
