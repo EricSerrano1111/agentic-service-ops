@@ -108,6 +108,8 @@ The summary table (`docs/sprint-log.md`, "Cumulative Summary") ends at Sprint 6;
 - **F-42:** the unreachable branches of `_llm_error` are removed (nothing imports or tests them). **One behaviour change:** the route fallback, which sent an unnamed route to the reporting agent, is now an explicit `AssertionError` (a 500 if it were ever reached; the route type admits only the six handled ones, so it is not).
 - **The legend's "not run" line** (data dictionary §6 rule 10 note) is in `web/app/lib/journey.mjs` with its exact-text test; it ships with the next deploy.
 
+*2026-12-15 (session D18; owner-decided 2026-12-15; assistant-drafted.)* **The legend's "not run" item (added above, 2026-12-15): Closed 2026-12-15: deployed (build `3068ff8a-ddf6-4c1e-b2f3-b41cb4069b22`); verified live on N6.** The journey's legend on the live N6 answer (the backwards period decline) carries the corrected line, word for word as in `web/app/lib/journey.mjs`, and the chip reads "Interpretation check (advisory): not run". Record: `docs/deploy-window-log.md` (D18 entry).
+
 ## Close-out
 
 *2026-12-08 (owner-decided 2026-12-06; assistant-drafted).*
