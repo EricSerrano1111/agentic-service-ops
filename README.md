@@ -1,54 +1,38 @@
 # Agentic Service Operations Intelligence Platform
 
-Northwestern capstone. A multi-agent system over a synthetic field-service dispatch
-database: an orchestrator routes natural-language intent via A2A to reporting,
-sentiment, and forecast agents, each calling scoped tools through its own MCP server,
-with a QA agent verifying output before it returns.
+**Ask operations questions in plain English and get answers you can trust: a multi-agent system in which no language model produces a figure, and a separate agent independently recalculates each one before you see it.**
 
-Design documents live in [docs/](docs/) — start with
-[architecture.md](docs/architecture.md). Schema detail is in
-[data-dictionary.md](docs/data-dictionary.md); the reasoning behind every locked
-decision is in [decisions-log.md](docs/decisions-log.md).
+## What it does
 
-## Status
+Organisations without a dedicated analytics team often answer operational questions from intuition or a stale report, because every real answer waits on an analyst. This system lets an operations leader type a question and get a checked answer without waiting on an analyst. It handles three kinds of question: **incidents and service quality** (for example, SLA compliance in a region last month), **customer sentiment** (is negative feedback rising, and what do the comments say), and **expected demand** (how many requests to plan for over the coming weeks). It runs over a synthetic field-service dispatch database, and every answer shows how it was interpreted, whether its figures were checked, and the journey the question took through the system.
 
-*Updated 2026-10-18 (S6-R1: dates, the trigger sentence, the diagram and the setup steps).*
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/demo-session-2026-10-30/01-sla-answer.png" alt="An answer card: SLA compliance in the Northeast last month is 88.13%, with the question as interpreted and a line saying the figures were checked."></td>
+    <td width="50%"><img src="docs/screenshots/demo-session-2026-10-30/02-sla-journey.png" alt="The answer journey for the same question: the gateway, the router, the reporting agent and its tool server, the QA agent, and a timeline of each step."></td>
+  </tr>
+</table>
 
-Sprint 5 closed on 2026-10-13. The system is built end to end and deployed: a gateway with
-invite-link sign-in and a single-screen UI, the orchestrator, the reporting, sentiment and forecast
-agents with their MCP servers, and the QA agent that verifies each answer before it returns. It
-runs on Cloud Run over Cloud SQL (`ops-db`, stopped outside announced grading windows,
-ADR-105, ADR-107). Model calls use the paid Gemini key with the free key still mounted beside it
-(ADR-104). One MVP functional requirement is unmet: FR-03, handling
-ambiguous questions, which failed two pre-registered gates (ADR-075, ADR-076, ADR-101). The
-interpretation check is advisory (ADR-102). The deploy YAML has been synced to the paid key
-(`381bd3f`); the build trigger stays disabled outside deploy windows (ADR-105). Sprint 6
-(2026-10-15 to 10-25, ADR-109) is hardening and delivery; the buffer runs 10-26 to 12-05. Sprint
-status is in [docs/sprint-log.md](docs/sprint-log.md); requirement-by-requirement evidence is in
-[docs/requirements-traceability.md](docs/requirements-traceability.md).
+*Screenshots from October 2026; the interface has had small updates since.*
 
-*Updated 2026-11-11 (audit follow-up, finding F-05; assistant-drafted from the records; the paragraph above is the 2026-10-18 status and is left as it was).*
+## How it works, and why
 
-The deployed system is build `8ec22db` (Cloud Build `8b6493d8-5004-4e9a-9627-4e68a9dab296`, 2026-11-11): ADR-120's cold-start hardening is live, and the deploy pipeline's step images are pinned by digest (ADR-121; its first live run passed). The default routing prompt is `route_v6` (ADR-116). FR-03, handling ambiguous questions, stays unmet after three attempts (the gates of ADR-076 and ADR-101, and ADR-114's no-go); `route_v6` asks the user to rephrase for most ambiguous questions and best-fits the rest. Sprint 6 closed on 2026-10-18 (ADR-113). The 6.5 hardening and polish deployed on 2026-10-28 (build `0b96ca2a`), and the evaluation results page (`/results/`) and the fixes of L-105 on 2026-10-30 (build `6f8abad0`). One limitation is open: **L-106**, a failure of cold starts of the reporting service and QA seen on 2026-10-30. On 2026-11-11 it was not reproduced on the old configuration or on ADR-120's, and it is neither mitigated nor fixed (evaluation report, L-106: "ADR-120 is deployed and untested against the failure"). The interpretation check is still advisory (ADR-102), and `ops-db` is stopped between announced windows, with the build trigger disabled outside deploy windows (ADR-105). **Ahead:** the live demonstration (slots are announced about 11-15 to 11-22; the date is `[TBD]`, preferably inside Window B), Window B for graders (2026-12-01 to 12-12, ADR-107, ADR-118), the evaluation report's final pass (12-01) and the final submission with the documentation packet (12-05, ADR-117).
+- **Language models only route and read the question.** Every figure comes from SQL and every date from code, so there is no number for a model to invent.
+- **A separate QA agent checks the figures.** It recalculates them with its own queries; an answer it cannot check is shown marked "not verified" rather than passed off as checked.
+- **Least privilege is enforced by the database.** Each agent reads only the tables and columns it needs through its own database role, and none of them can read customer contact details.
+- **Agents talk over A2A, and each specialist reaches its data through its own scoped MCP tool server.** No agent has a general-purpose database connection.
+- **Evaluations are written down before they run, and failed results stay on record.** Pass marks are committed first, and a failed attempt is reported as a failure, not quietly replaced.
 
-### Deployed architecture
-
-Six Cloud Run services: the **gateway** (FastAPI plus the static UI; the only public ingress; invite
-links, ADR-097), the **orchestrator** (routes by LLM and sends A2A messages), and the **reporting**,
-**sentiment** and **forecast** agents plus the **QA** agent. Each MCP server is a sidecar of its
-agent and the only holder of that domain's database role (ADR-079). Deployed sentiment reads stored,
-offline-scored predictions only (ADR-100). Services authenticate to each other with Cloud Run IAM
-ID tokens (ADR-081). Only the gateway is public. Access for graders is by invite link in announced
-windows; the procedure is [deploy/RUNBOOK_GRADING.md](deploy/RUNBOOK_GRADING.md).
+## Architecture
 
 ```mermaid
 flowchart LR
     U["Browser<br/>invite link, then session cookie"]
 
     subgraph CR["Cloud Run, us-central1"]
-        GW["ops-gateway<br/>FastAPI + static UI<br/>only allUsers invoker"]
+        GW["ops-gateway<br/>FastAPI + static UI<br/>the only public service"]
         ORC["ops-orchestrator<br/>route + QA loop<br/>120 s deadline, breakers, cost cap"]
-        QA["ops-qa<br/>agent_qa, own SQL"]
+        QA["ops-qa<br/>QA agent<br/>recomputes with its own SQL"]
         subgraph REP["ops-reporting"]
             AR["agent_reporting"]
             MI["mcp_incidents"]
@@ -59,12 +43,12 @@ flowchart LR
         end
         subgraph FCT["ops-forecast"]
             AF["agent_forecast"]
-            MV["mcp_volume<br/>volume_v2"]
+            MV["mcp_volume<br/>regression forecast"]
         end
     end
 
-    DB[("Cloud SQL ops-db<br/>PostgreSQL 16<br/>stopped outside announced windows")]
-    GEM["Gemini API<br/>gemini-3.5-flash-lite"]
+    DB[("Cloud SQL ops-db<br/>PostgreSQL 16<br/>stopped between sessions")]
+    GEM["Gemini API<br/>Flash-Lite"]
 
     U -->|HTTPS| GW
     GW -->|"ID token"| ORC
@@ -89,196 +73,116 @@ flowchart LR
     QA -.-> GEM
 ```
 
-How to read it:
+- Solid edges are requests (HTTPS, A2A, MCP, SQL); dotted edges are model calls. The gateway and the three MCP servers make none.
+- The orchestrator owns the QA loop: specialists return drafts to it and never call QA themselves. Each MCP server runs beside its agent, reached over localhost, and holds only its own database role's credential. QA has no tool server and reads with its own role.
+- Only the gateway is open to the public (people sign in with an invite link). Every other service requires an identity token from its caller. No agent's database role has a grant on the customer contacts table, so contact details never reach a model.
+- This is the deployed layout. Locally, Docker Compose runs each MCP server as its own container.
 
-- Solid edges are requests (HTTPS, A2A, MCP, SQL); dotted edges are model calls. The gateway and the
-  three MCP servers make none.
-- The orchestrator owns the QA loop; specialists return drafts to it and never call QA (ADR-055).
-  Each MCP server is a sidecar of its agent, reached over localhost, and holds only its own role's
-  credential (ADR-079). QA has no sidecar and reads with its own role.
-- Only the gateway has an `allUsers` invoker (people sign in by invite link, ADR-097). Every other
-  service requires an IAM ID token from its caller (ADR-081); ingress is open and IAM is the boundary. No runtime role has a grant on
-  `contacts`, so customer PII never reaches a model.
-- This is the deployed topology. Locally, compose runs each MCP server as its own container
-  (ADR-079).
+## Results at a glance
 
-## Local setup
+All figures are from the committed evaluation records, on synthetic data. [The evaluation report](docs/evaluation-report.md) has the method, the sources and the failures behind each row; [the requirements traceability](docs/requirements-traceability.md) has the evidence for each requirement.
 
-Requires Python 3.12, [uv](https://docs.astral.sh/uv/) (CI uses 0.12.19), and (for the
-database) Docker Desktop. `uv.lock` pins every dependency; local, CI and the service
-images all install from it (ADR-047). On Windows, clone to a short path (for example `C:\asops`):
-some dependency file paths exceed 260 characters when the clone is nested deeply, and the unit suite
-then fails at collection.
+| Measure | Result | Caveat |
+|---|---|---|
+| Requirements | 15 met, 8 partly met, 1 open, 3 optional and not planned (27 in all) | The open one is handling ambiguous questions |
+| Sentiment classifier, test score (macro F1) | 0.9713, against 0.9431 for a TF-IDF baseline | Scored against synthetic labels, so it overstates real-world accuracy |
+| Demand forecast, holdout error | 8.8%, against 14.8% for seasonal naive (last 26 weeks) | One holdout period, synthetic data |
+| QA catch rate on seeded faults | 219 of 223 (98.2%) | An upper bound: the faults were written by the same author as the QA checks, not independently. Misreadings of the question passed the figure checks (0 of 71 caught) |
+| Response time | Warm median about 2.6 s; a typical cold first answer about 51 s | Single rehearsal sessions, not rates; warm needs the services kept running |
+| Cost per question | Under $0.002 (about $0.0016 to $0.0017 on average) | Model calls at list price, not a bill; excludes hosting |
+| Production-grade checklist | 11 of 12 items ticked | The twelfth (retries, timeouts, circuit breakers) is tested offline; no breaker has been seen to open live |
 
-What each stage needs:
+## Limitations
 
-| Stage | Needs |
-|---|---|
-| Offline unit tests (`pytest tests/unit services`) | Neither Docker, a key nor the weights |
-| Database layer: Postgres, Alembic, generator and loader, the integration suite | Docker Desktop running. No real key, no weights |
-| Full stack, "Run the system locally" below | A real free-tier Gemini key, and the gitignored sentiment weights under `models/sentiment/bert_v1/`, which are not distributed |
+- **The data is synthetic**, and so are the sentiment labels. Accuracy figures say little about how the models would do on real customers' words.
+- **Ambiguous questions are only partly handled.** This is the one requirement not met: the system asks you to rephrase most ambiguous questions and best-fits the rest, and it falls short of its pass mark.
+- **The check that the question was understood is advisory.** QA verifies the figures for the question as the system read it; if the question was misread consistently, the figures can be checked and still answer the wrong question. The answer shows its reading so you can see it.
+- **The evaluation sets were generated by a model**, not written by hand, so they reflect what a model thought to ask.
+- **The first answer after the system has been idle can take about 50 seconds**, while services start in turn.
+
+## Tech stack
+
+- **Backend:** Python 3.12, FastAPI, the A2A and MCP SDKs; Pydantic contracts shared between services; Alembic migrations.
+- **Data:** PostgreSQL 16 (Cloud SQL in deployment, Docker locally).
+- **Models:** Gemini Flash-Lite for routing, parsing and reading questions; a fine-tuned BERT classifier for sentiment; a regression model for demand forecasts.
+- **Front end:** Next.js, built as a static export and served by the gateway.
+- **Platform:** Cloud Run, Cloud Build, Secret Manager; dependencies pinned with `uv`.
+
+## Repository layout
+
+```
+packages/               shared code: db_models (models, vocabularies, access matrix), common
+                        (JSON-line logging, trace IDs), schemas, a2a_core, llm (model client with
+                        retries, breakers and spend caps), periods, forecast_runtime
+services/               the orchestrator, the gateway, three specialist agents, the QA agent and
+                        three MCP tool servers
+web/                    the single-screen Next.js front end
+data/migrations/        Alembic migrations, identical for local Postgres and Cloud SQL
+data/generator/         parameters, the frozen comment corpus, the generator, loader and validation
+ml/                     sentiment classifier and volume forecast training
+models/                 the serving forecast model files
+evals/                  evaluation sets, harnesses and dated results
+deploy/                 Cloud Run definitions, the build trigger, runbooks, the verify script
+infra/                  placeholders for infrastructure code (empty; the cloud setup is in deploy/)
+ops/                    the alert definition for degraded answers
+scripts/                invite management, builders for the web data pages, session helpers
+tests/                  unit, integration (live grants, MCP figures), end-to-end (opt-in)
+docs/                   design, evaluation, audit and decision records (see the map below)
+.github/workflows/      CI
+docker-compose.yml      the full local stack
+```
+
+## Running it locally
+
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/); the database steps also need Docker. The commands use Windows paths (`.venv\Scripts\python`); on macOS or Linux use `.venv/bin/python`. On Windows, clone to a short path such as `C:\asops`, because some dependency paths exceed the 260-character limit in a deep one.
 
 ```
 uv sync --locked --all-packages --all-extras --python 3.12
 
-copy .env.example .env      # then fill in POSTGRES_*, DB_ROLE_*_USER and DB_ROLE_*_PASSWORD
-```
+# Offline unit tests: no Docker, no key, no model weights
+.venv\Scripts\python -m pytest tests/unit services -q
 
-Also give `GOOGLE_AI_API_KEY` a value in `.env` before the next step. Compose checks the whole file,
-so `docker compose up -d postgres` stops with `required variable GOOGLE_AI_API_KEY is missing a
-value` if it is blank, even though Postgres never uses it. For the database-only steps any
-placeholder works (for example `placeholder`); a real key is needed only for "Run the system
-locally".
-
-`.env` is gitignored and holds every credential. Nothing is hardcoded: Alembic builds
-its connection string from `POSTGRES_ADMIN_USER` / `POSTGRES_ADMIN_PASSWORD` /
-`POSTGRES_HOST` / `POSTGRES_PORT` / `POSTGRES_DB`, and each role's name and password come
-from `DB_ROLE_*_USER` and `DB_ROLE_*_PASSWORD` — both required, never defaulted (ADR-028). In deployment the same variables come from GCP Secret Manager.
-
-```
+# Database layer: copy .env.example to .env and fill it in, then
 docker compose up -d postgres
 .venv\Scripts\python -m alembic upgrade head
-```
-
-That applies every migration in `data/migrations/versions/`, beginning with the schema, the first five
-least-privilege roles (ADR-063 later made it seven: four runtime and three offline) with the
-grants from [data-dictionary.md §7](docs/data-dictionary.md), the column-level narrowing
-of the sentiment and forecast grants (ADR-027, ADR-035), two schema changes to the
-ground-truth tables (ADR-037, ADR-038), and the site region on `locations` (ADR-051).
-
-To load the synthetic dataset from the committed corpus and validate it:
-
-```
 .venv\Scripts\python data/generator/load.py --corpus data/generator/corpus/feedback_text.jsonl
 .venv\Scripts\python data/generator/validate.py
+.venv\Scripts\python -m pytest tests/integration -q
 ```
 
-Local development uses Docker Postgres; the deployed system uses Cloud SQL. The same
-migrations run against both, and the deployed database holds the same generated dataset
-(a data-parity check on 2026-10-13 matched the local one).
+Compose checks the whole `.env`, so give `GOOGLE_AI_API_KEY` any placeholder value for the database-only steps. Running the full stack so that questions are answered needs a real Gemini API key and the sentiment model weights, which are not distributed with this repository. [docs/local-development.md](docs/local-development.md) covers the full stack, recovering the local Docker environment, and a walk through the database permission boundaries.
 
-## Run the system locally
+## Tests and CI
 
-*Updated 2026-10-14. This section began as the walking-skeleton walkthrough; the stack is now the
-full system.* `docker compose up -d --build` builds and starts Postgres, the three MCP servers, the
-four agents, the orchestrator and the gateway. A routed, parsed and verified answer needs a model
-key in `.env` (`GOOGLE_AI_API_KEY`; `LLM_MODE` blank means the free key, ADR-104 describes the paid
-mode) and, for the sentiment MCP server, the gitignored model weights under `/models/` (ADR-066).
-Without the weights nothing answers end to end: `mcp_feedback` verifies them against the manifest
-at start-up and refuses to start, `agent_sentiment` waits for it, the orchestrator waits for all four
-agents and the gateway for the orchestrator. Compose does not pass `MCP_FEEDBACK_SCORING` through,
-so `.env` cannot switch the server to the deployed stored-predictions mode. The reporting, forecast
-and QA services do not depend on the sentiment pair and can be started by name
-(`docker compose up -d --build mcp_incidents agent_reporting`), but nothing routes to them without
-the orchestrator. The fastest end-to-end check is the orchestrator's CLI:
+GitHub Actions ([ci.yml](.github/workflows/ci.yml)) runs on every push and on pull requests to `main`: lint and format checks with `ruff`; the offline unit suite (about 3,000 tests); and the integration suite, which runs the migrations and `alembic check` against a PostgreSQL 16 service container, loads the dataset, and then probes every database role for every table and column against the access matrix (about 1,100 tests). On pull requests a fourth job builds the UI in the gateway's image (install, helper tests, the static export, `npm audit`) and runs the gateway tests against the real export. Nothing in CI calls a model or needs a secret. Test counts are as of December 2026; `main` is protected and requires these checks to pass (read from the branch protection settings on 2026-11-11).
 
-```
-docker compose up -d postgres
-.venv\Scripts\python -m alembic upgrade head
-.venv\Scripts\python data/generator/load.py --corpus data/generator/corpus/feedback_text.jsonl
-docker compose up -d --build
-.venv\Scripts\python -m orchestrator ask "How many incidents were reported last quarter?"
-```
+## Deployment
 
-The gateway needs `GATEWAY_SESSION_KEY` and an invite
-(`.venv\Scripts\python scripts/invites.py create --label me --days 7` prints the link once). Only the
-orchestrator and the gateway publish host ports, both on loopback. The agent and orchestrator
-containers hold no database credentials; each MCP server holds only its own role. Every service logs
-JSON lines carrying the same `trace_id`. To follow one request across services, run
-`docker compose logs orchestrator agent_reporting mcp_incidents`. The e2e tests check this against the
-running stack:
+The six services run on Cloud Run over one Cloud SQL instance, with credentials in Secret Manager mounted only into the container that needs them. A Cloud Build trigger deploys on a push to `main`; it is kept disabled except during a deploy session, and the images its steps use are pinned by digest. The pipeline ends with a verification step that checks the deployed state (who may invoke each service, its service account, that it serves the new revision) and asks one live question before the build counts as passed. Access is by invite link only, and the database is stopped between sessions. The runbooks are in [deploy/](deploy/): [the deploy guide](deploy/README.md), [the full-system runbook](deploy/RUNBOOK_V.md), [the access runbook for reviewers](deploy/RUNBOOK_GRADING.md) and [the demo runbook](deploy/RUNBOOK_DEMO.md).
 
-```
-$env:RUN_E2E=1; .venv\Scripts\python -m pytest tests/e2e -q -rs
-```
+## Documentation map
 
-## Local environment recovery
+- [docs/architecture.md](docs/architecture.md): the design, agent by agent: data flow, the layers of defence, the definition of production-grade, and the evaluation strategy.
+- [docs/decisions-log.md](docs/decisions-log.md): why each design decision was made, with the alternatives considered. Entries are superseded, never rewritten.
+- [docs/data-dictionary.md](docs/data-dictionary.md): every table, column and controlled vocabulary, and which database role may read what.
+- [docs/security-model.md](docs/security-model.md): each security control, marked built or planned, with its evidence.
+- [docs/evaluation-report.md](docs/evaluation-report.md): how each part was measured, the results, and what failed.
+- [docs/requirements-traceability.md](docs/requirements-traceability.md): every requirement with its status and evidence.
+- [docs/production-grade-audit.md](docs/production-grade-audit.md): the production-grade checklist audited item by item, with the criteria written before the evidence.
+- [docs/risk-register.md](docs/risk-register.md): risks and known limitations, each with a status and dated updates.
+- [docs/sprint-log.md](docs/sprint-log.md): what was planned, shipped and changed, sprint by sprint.
+- [docs/deploy-window-log.md](docs/deploy-window-log.md): a record of each deploy session: what ran, what was observed, what it cost.
+- [docs/local-development.md](docs/local-development.md): the full local setup, the local stack, environment recovery, and the permission-boundary walkthrough.
+- [docs/final-pass-checklist.md](docs/final-pass-checklist.md): the checklist for the final read-through of the evaluation report.
+- [docs/session-plan-2026-10-17.md](docs/session-plan-2026-10-17.md): the run sheet for the first hands-on verification session.
+- [docs/ui-claims-2026-10-22.md](docs/ui-claims-2026-10-22.md): each claim the interface makes about itself, with the document that supports it.
+- [docs/audits/](docs/audits/): a read-only audit of the whole project (2026-11-11).
+- [docs/academic/](docs/academic/): the project's written documents: proposal and business case, requirements, planning, design, test scenarios and production support.
+- [docs/screenshots/](docs/screenshots/): interface screenshots, by date.
 
-The local stack (Docker Desktop on WSL2) has run out of memory more than once (R-17). The
-setup below is the owner's, recorded 2026-10-05 and owner-verified the same day;
-`.wslconfig` is machine configuration and is not in this repo.
+## Notes
 
-**Symptoms:** Docker or WSL fails, or the machine becomes unresponsive.
-
-**Prevention:**
-- Keep `memory=6GB` and `autoMemoryReclaim=dropcache` set in `.wslconfig`, and keep Docker's
-  data on `D:` (the disk image is at `D:\DockerData\DockerDesktopWSL`).
-- Stop the stack (`docker compose down`) before heavy jobs: BERT training or scoring,
-  full-stack rebuilds, eval runs. Check free memory before a long run or a full-stack rebuild.
-
-**Recovery:** restart Windows. Do not use `wsl --shutdown`. After the restart, bring the
-stack back with `docker compose up -d --build`; the first start is slower on a cold file
-cache (29.4 s against 14.9 s for `mcp_feedback`, L-36).
-
-## Verifying the database layer
-
-```
-.venv\Scripts\python -m pytest tests/unit services -q   # no database needed
-.venv\Scripts\python -m pytest tests/integration -q   # live grants; skips if no database (REQUIRE_INTEGRATION_DB=1 makes skips fail)
-.venv\Scripts\python -m alembic check          # "No new upgrade operations detected."
-```
-
-`alembic check` matters more than usual here: the initial migration was written by
-hand (no database was reachable at the time), so it is the authoritative proof that
-the migration and `packages/db_models/` agree. If it reports pending operations, the
-migration is wrong, not the models.
-
-### Confirming the security boundary
-
-The least-privilege claim is worth demonstrating rather than asserting. Connect as
-each role and check that the walls are where the access matrix says they are:
-
-```sql
--- as app_sentiment: its entire world is four columns of one table
-SELECT feedback_text FROM service_feedback LIMIT 1;   -- succeeds
-SELECT rating FROM service_feedback LIMIT 1;          -- ERROR: permission denied (R-04)
-SELECT * FROM incidents LIMIT 1;                      -- ERROR: permission denied
-SELECT * FROM sentiment_labels LIMIT 1;               -- ERROR: permission denied
-
--- as app_reporting: can aggregate ratings, cannot read the customer's words
-SELECT avg(rating) FROM service_feedback;             -- succeeds
-SELECT feedback_text FROM service_feedback LIMIT 1;   -- ERROR: permission denied
-
--- as any agent role: customer PII is unreachable
-SELECT * FROM contacts LIMIT 1;                       -- ERROR: permission denied
-```
-
-Those failures are the point of the design: the sentiment agent cannot verify itself
-against its own ground truth, cannot see the rating QA checks it against, staff-written
-incident notes cannot reach the sentiment pipeline, and customer PII never enters an
-LLM context window. Each is enforced by a database grant rather than a code convention
-— see ADR-023, ADR-025 and ADR-027.
-
-`tests/integration/test_access_matrix_grants.py` automates this: it logs in as every
-role and probes every table for reads and for INSERT/UPDATE/DELETE, plus every column
-of `service_feedback` and `service_requests`, with the expected outcome computed from
-`db_models.access_matrix`. CI runs it on every push against a Postgres 16 service container.
-
-## Repository layout
-
-*Updated 2026-10-14.* See [architecture.md §11](docs/architecture.md).
-
-```
-packages/db_models/     SQLAlchemy models, controlled vocabularies, §7 access matrix
-packages/common/        JSON-line logging and trace-id propagation
-packages/schemas/       Pydantic contracts shared across services
-packages/a2a_core/      shared A2A server and client plumbing
-packages/llm/           model client: retries, breaker, spend caps, free and paid modes
-packages/forecast_runtime/  the forecast model's serving code
-services/mcp_incidents/ mcp_feedback/ mcp_volume/   one MCP server per domain, each as its own role
-services/agent_reporting/ agent_sentiment/ agent_forecast/   the specialist agents
-services/agent_qa/      the QA agent: independent recomputation and checks
-services/orchestrator/  POST /ask, the router, the bounded revision loop, the CLI
-services/api_gateway/   invite-link sign-in, limits and the static UI (web/ builds the export)
-web/                    the single-screen Next.js front end
-data/migrations/        Alembic: identical local and Cloud SQL
-data/generator/         parameters, frozen feedback corpus, generator, loader, validation
-ml/                     sentiment classifier and volume forecast training
-evals/                  routing, parse, QA, golden and generated evaluation sets and results
-deploy/                 Cloud Run definitions, runbooks, verify.py
-tests/                  unit, integration (live grants, MCP figures), e2e (RUN_E2E=1)
-.github/workflows/      CI: lint, unit, integration (CD trigger disabled, ADR-105)
-docker-compose.yml      the full local stack
-```
-
-*Note 2026-11-11 (audit follow-up, finding F-23; assistant-drafted; the layout above is unchanged).* CI also runs a fourth job, `ui-build`, on pull requests only: it builds the UI stage of the gateway image (`npm ci`, the helper tests, the Next.js export, `npm audit`; `.github/workflows/ci.yml:135-144`, ADR-117). The `lint`, `unit` and `integration` jobs run on every push and on pull requests to `main`. `main` requires all four checks (read-only `gh api repos/{owner}/{repo}/branches/main/protection`, 2026-11-11).
+- All data is synthetic and describes no real company or person.
+- Built as a Northwestern University capstone project.
+- **Live demo on request:** the system is invite-only and its database is stopped between sessions, so there is no public link. Contact me on **[LinkedIn](<LINKEDIN_URL>)**.
+- MIT licence; see [LICENSE](LICENSE).

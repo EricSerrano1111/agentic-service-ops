@@ -445,3 +445,13 @@ def test_the_internal_id_pattern_catches_what_it_should():
         assert INTERNAL_ID.search(f"see {bad} here"), bad
     for fine in ("Macro F1 score", "bert_v1", "volume_v2", "2026-10-08", "gemini-3.5-flash-lite"):
         assert not INTERNAL_ID.search(fine), fine
+
+
+def test_the_readme_has_no_internal_id():
+    """Owner rule, 2026-12-06, extended to the README on 2026-12-16: it is public-facing, so no
+    decision, limitation, risk, finding or requirement number and no prompt name anywhere in its
+    text (code blocks, the diagram and link targets included). It links to the documents instead."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert len(text.splitlines()) > 100
+    hits = [m.group(0) for m in INTERNAL_ID.finditer(text)]
+    assert not hits, hits
